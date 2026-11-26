@@ -29,6 +29,10 @@
                 return fetch(url, {method: 'POST', credentials: 'same-origin',
                                    headers: {'Content-Type': 'application/json'},
                                    body: JSON.stringify(body)});
+            }).then(function (r) {
+                // wynik zapisany = kasa za grę już jest - odświeżamy licznik w menu (nie tylko przy rekordzie)
+                if (r.ok && window.gta && window.gta.refreshCash) window.gta.refreshCash(200);
+                return r;
             });
         },
         // dla navigator.sendBeacon przy zamykaniu strony (bez czekania)

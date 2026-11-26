@@ -7,7 +7,7 @@ from spotipy.oauth2 import SpotifyOAuth
 import json
 from datetime import datetime, timedelta
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import func, true
+from sqlalchemy import func, select, true
 import re
 import unicodedata
 import uuid
@@ -4041,12 +4041,27 @@ def create_app():
                                my_standing=all_standings.get(current_user.id, {'points': 0, 'games': 0, 'cash': 0}),
                                richest=[(cash_users[uid], entry) for uid, entry in top_cash if uid in cash_users])
 
-    standings_cache = {'at': 0, 'data': None}
+    standings_cache = {'at': 0, 'data': None, 'stamp': None}
+
+    def standings_stamp():
+        """Odcisk tabel wyników (liczba i najwyższe id) i stawek kasy - jednym szybkim zapytaniem.
+        Każdy worker gunicorna ma własny cache, więc nowy wynik zapisany w innym workerze
+        poznajemy po zmianie odcisku (wcześniej kasa za grę bez rekordu potrafiła nie dojść)."""
+        parts = []
+        for game in game_catalog():
+            model = game['model']
+            parts.append(select(func.count(model.id)).scalar_subquery())
+            parts.append(select(func.max(model.id)).scalar_subquery())
+        row = db.session.execute(select(*parts)).one()
+        settings = site_settings()
+        return tuple(row) + (settings['cash_per_hof_point'], settings['cash_per_game'])
 
     def standings():
         """{user_id: {'place', 'points', 'games', 'cash'}} z rankingu ogólnego Hall of Fame (bieżąca edycja).
-        Liczone najwyżej raz na minutę na workera - korona i kasa są w menu na każdej stronie."""
-        if standings_cache['data'] is not None and time.time() - standings_cache['at'] < 60:
+        Przeliczane, gdy przybył/zniknął wynik w którejś grze albo zmieniły się stawki (i co 10 min na zapas)."""
+        stamp = standings_stamp()
+        if (standings_cache['data'] is not None and standings_cache['stamp'] == stamp
+                and time.time() - standings_cache['at'] < 600):
             return standings_cache['data']
         rankings, result = [], {}
         for game in game_catalog():
@@ -4060,7 +4075,7 @@ def create_app():
         per_point, per_game = max(0, site_settings()['cash_per_hof_point']), max(0, site_settings()['cash_per_game'])
         for entry in result.values():
             entry['cash'] = per_point * entry['points'] + per_game * entry['games']
-        standings_cache.update(at=time.time(), data=result)
+        standings_cache.update(at=time.time(), data=result, stamp=stamp)
         return result
 
     def user_cash(user_id):
