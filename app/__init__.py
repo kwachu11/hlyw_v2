@@ -4045,13 +4045,20 @@ def create_app():
                 if old_data:
                     previous_champions.append({'game': game, 'leader': old_data[0]})
         # sekcja "Jak liczy się kasa?": wyliczenie dla zalogowanego i 5 najbogatszych
+        # kasa = z gier + wynik w kasynie (tak samo jak w menu - user_money), inaczej kwoty się nie zgadzały
         all_standings = standings()
-        top_cash = sorted((item for item in all_standings.items() if item[1]['cash']), key=lambda item: -item[1]['cash'])[:5]
+        casino = {w.user_id: w.balance for w in CasinoWallet.query.filter(CasinoWallet.balance != 0)}
+        empty = {'points': 0, 'games': 0, 'bonus': 0, 'cash': 0}
+        money_rows = {uid: dict(all_standings.get(uid, empty), casino=casino.get(uid, 0),
+                                money=all_standings.get(uid, empty)['cash'] + casino.get(uid, 0))
+                      for uid in set(all_standings) | set(casino)}
+        top_cash = sorted((item for item in money_rows.items() if item[1]['money'] > 0), key=lambda item: -item[1]['money'])[:5]
         cash_users = {u.id: u for u in User.query.filter(User.id.in_([uid for uid, _ in top_cash])).all()} if top_cash else {}
+        my_row = money_rows.get(current_user.id, dict(empty, casino=0, money=0))
         return render_template('hall_of_fame.html', champions=champions,
                                previous_champions=previous_champions, overall=overall_ranking(rankings),
                                edition_start=CURRENT_EDITION_START,
-                               my_standing=all_standings.get(current_user.id, {'points': 0, 'games': 0, 'bonus': 0, 'cash': 0}),
+                               my_standing=my_row,
                                cash_good=[(g['name'], GAME_CASH_GOOD[g['slug']]) for g in game_catalog() if g['slug'] in GAME_CASH_GOOD],
                                richest=[(cash_users[uid], entry) for uid, entry in top_cash if uid in cash_users])
 

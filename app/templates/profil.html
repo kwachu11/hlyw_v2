@@ -14,6 +14,8 @@
                 {{ profile_standing.points }} pkt w Hall of Fame × {{ '{:,}'.format(cash_per_point) }} $
                 + {{ profile_standing.games|plural('gra', 'gry', 'gier') }} × {{ cash_per_game }} $
                 + {{ profile_standing.bonus|money }} $ premii za wyniki
+                {% set casino_result = profile_cash - profile_standing.cash %}
+                {% if casino_result %}{{ '+' if casino_result > 0 else '−' }} {{ (casino_result|abs)|money }} $ w kasynie{% endif %}
                 · <a href="{{ url_for('hall_of_fame') }}#kasa">jak to działa?</a>
             </div>
         </div>

@@ -91,7 +91,8 @@
                             (miejsca 1-10 w każdej grze dają od 10 do 1 pkt),</li>
                         <li><span class="hl-cash-amount">{{ cash_per_game }} $</span> za każdą rozegraną grę,</li>
                         <li>do <span class="hl-cash-amount">{{ cash_game_bonus }} $</span> premii za wynik w każdej grze - całą przy dobrym wyniku,
-                            mniej proporcjonalnie (połowa dobrego wyniku = połowa premii).</li>
+                            mniej proporcjonalnie (połowa dobrego wyniku = połowa premii),</li>
+                        <li>plus wygrane i minus przegrane w <a href="{{ url_for('casino') }}">kasynie</a>.</li>
                     </ul>
                     {% if cash_game_bonus %}
                     <p class="small mb-2">Dobry wynik (pełna premia):
@@ -106,7 +107,10 @@
                         <div>{{ my_standing.points }} pkt × {{ '{:,}'.format(cash_per_point) }} $ = <b>{{ (my_standing.points * cash_per_point)|money }} $</b></div>
                         <div>{{ my_standing.games|plural('gra', 'gry', 'gier') }} × {{ cash_per_game }} $ = <b>{{ (my_standing.games * cash_per_game)|money }} $</b></div>
                         <div>premia za wyniki = <b>{{ my_standing.bonus|money }} $</b></div>
-                        <div class="hl-cash-calc-sum">Razem: <span class="hl-cash-amount">${{ my_standing.cash|money }}</span></div>
+                        {% if my_standing.casino %}
+                        <div>wynik w kasynie = <b>{{ '+' if my_standing.casino > 0 else '-' }}{{ (my_standing.casino|abs)|money }} $</b></div>
+                        {% endif %}
+                        <div class="hl-cash-calc-sum">Razem: <span class="hl-cash-amount">${{ my_standing.money|money }}</span></div>
                     </div>
                 </div>
             </div>
@@ -120,7 +124,7 @@
                         <span class="hl-medal">{{ ['🥇', '🥈', '🥉'][loop.index0] if loop.index <= 3 else loop.index }}</span>
                         <img src="{{ u.photo|avatar_url }}" class="hl-avatar" width="32" height="32" alt="">
                         <a href="{{ url_for('profil', user_id=u.id) }}">{{ u.username }}</a>{{ crown(u.id) }}
-                        <span class="hl-cash-amount ml-auto">${{ entry.cash|money }}</span>
+                        <span class="hl-cash-amount ml-auto">${{ entry.money|money }}</span>
                     </li>
                     {% else %}
                     <li class="list-group-item text-muted">Nikt jeszcze nie zarobił - zagraj w coś!</li>
