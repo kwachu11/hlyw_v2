@@ -139,7 +139,8 @@ SITE_SETTINGS = [
     ('countdown_hide_days', 'int', 7, 'Schowaj po tylu dniach od daty', 'Licznik (premiera, turniej...)'),
     ('casino_on', 'bool', True, 'Kasyno otwarte (zamknięte widzi tylko admin)', 'Kasyno'),
     ('cash_per_hof_point', 'int', 100, 'Kasa $ za każdy punkt w Hall of Fame', 'Kasyno'),
-    ('cash_per_game', 'int', 5, 'Kasa $ za każdą rozegraną grę', 'Kasyno'),
+    ('cash_per_game', 'int', 10, 'Kasa $ za każdą rozegraną grę (podstawa, nawet za 0 pkt)', 'Kasyno'),
+    ('cash_game_bonus', 'int', 90, 'Premia $ za wynik w grze - cała przy „dobrym wyniku” danej gry (GAME_CASH_GOOD), mniej proporcjonalnie', 'Kasyno'),
     ('casino_min_bet', 'int', 10, 'Najmniejsza stawka', 'Kasyno'),
     ('casino_max_bet', 'int', 1000000, 'Największa stawka (na jedno rozdanie / zakręcenie)', 'Kasyno'),
     ('poker_big_blind', 'int', 20, 'Poker: duża ciemna (mała = połowa; wpisowe 20-100 dużych ciemnych)', 'Kasyno'),
@@ -292,6 +293,18 @@ GAME_SCORE_LIMITS = {          # gra: (zapas, punktów na sekundę)
     'formula': (10, 20),
     'gorka': (50, 25),         # wynik = dystans w metrach; maks. prędkość ~18 m/s
     'skok': (0, 0),            # Turbo Skok sprawdza czas przejazdu osobno (SKOK_TRACKS), punkty liczy serwer
+}
+# „Dobry wynik” w każdej grze - za tyle punktów (i więcej) gra daje całą premię cash_game_bonus z /panel,
+# za mniej proporcjonalnie (połowa wyniku = połowa premii). Wyrównuje różne skale punktów w grach.
+GAME_CASH_GOOD = {
+    'snake': 30,               # jabłka
+    'tetris': 8000,            # ok. 20-30 linii z rosnącym poziomem
+    'dino': 5000,              # ok. minuty biegu
+    'ice_tower': 2000,         # ok. 100+ pięter z kombo
+    'kolko_krzyzyk': 15,       # seria kilku wygranych
+    'formula': 100,            # wyprzedzone auta
+    'skok': 1500,              # przejazd 1,5x szybciej niż czas wzorcowy (1000 pkt = wzorcowy)
+    'gorka': 1000,
 }
 # Turbo Skok - wyścig platformowy na czas. Trasy (układ w templates/skok.html): klucz -> (nazwa, czas wzorcowy ms,
 # najkrótszy możliwy czas ms). Punkty za przejazd = 1000 * wzorcowy / czas (szybciej = więcej), najwyżej 3000.
@@ -4005,7 +4018,7 @@ def create_app():
                           'current': player_place(game['model'], game['current'], user.id),
                           'previous': player_place(game['model'], game['previous'], user.id) if game['previous'] is not None else None})
         return render_template('profil.html', profile_user=user, stats=stats, profile_cash=user_money(user.id),
-                               profile_standing=standings().get(user.id, {'points': 0, 'games': 0, 'cash': 0}))
+                               profile_standing=standings().get(user.id, {'points': 0, 'games': 0, 'bonus': 0, 'cash': 0}))
 
     def overall_ranking(rankings):
         """Ranking ogólny: za miejsca 1-10 w każdej grze 10, 9, ... 1 pkt."""
@@ -4038,7 +4051,8 @@ def create_app():
         return render_template('hall_of_fame.html', champions=champions,
                                previous_champions=previous_champions, overall=overall_ranking(rankings),
                                edition_start=CURRENT_EDITION_START,
-                               my_standing=all_standings.get(current_user.id, {'points': 0, 'games': 0, 'cash': 0}),
+                               my_standing=all_standings.get(current_user.id, {'points': 0, 'games': 0, 'bonus': 0, 'cash': 0}),
+                               cash_good=[(g['name'], GAME_CASH_GOOD[g['slug']]) for g in game_catalog() if g['slug'] in GAME_CASH_GOOD],
                                richest=[(cash_users[uid], entry) for uid, entry in top_cash if uid in cash_users])
 
     standings_cache = {'at': 0, 'data': None, 'stamp': None}
@@ -4054,27 +4068,42 @@ def create_app():
             parts.append(select(func.max(model.id)).scalar_subquery())
         row = db.session.execute(select(*parts)).one()
         settings = site_settings()
-        return tuple(row) + (settings['cash_per_hof_point'], settings['cash_per_game'])
+        return tuple(row) + (settings['cash_per_hof_point'], settings['cash_per_game'], settings['cash_game_bonus'])
 
     def standings():
-        """{user_id: {'place', 'points', 'games', 'cash'}} z rankingu ogólnego Hall of Fame (bieżąca edycja).
+        """{user_id: {'place', 'points', 'games', 'bonus', 'cash'}} z rankingu ogólnego Hall of Fame (bieżąca edycja).
+        bonus = premia $ za wyniki gier (każda gra: cash_game_bonus × min(wynik, GAME_CASH_GOOD) / GAME_CASH_GOOD).
         Przeliczane, gdy przybył/zniknął wynik w którejś grze albo zmieniły się stawki (i co 10 min na zapas)."""
         stamp = standings_stamp()
         if (standings_cache['data'] is not None and standings_cache['stamp'] == stamp
                 and time.time() - standings_cache['at'] < 600):
             return standings_cache['data']
-        rankings, result = [], {}
+        settings = site_settings()
+        per_point, per_game = max(0, settings['cash_per_hof_point']), max(0, settings['cash_per_game'])
+        bonus = max(0, settings['cash_game_bonus'])
+        rankings, result, bonus_sum = [], {}, {}
         for game in game_catalog():
-            ranking_data, _ = game_ranking(game['model'], game['current'])
+            model = game['model']
+            ranking_data, _ = game_ranking(model, game['current'])
             rankings.append(ranking_data)
             for row in ranking_data:
-                entry = result.setdefault(row.id, {'place': None, 'points': 0, 'games': 0})
+                entry = result.setdefault(row.id, {'place': None, 'points': 0, 'games': 0, 'bonus': 0})
                 entry['games'] += row.attempts
+            good = GAME_CASH_GOOD.get(game['slug'])
+            if good and bonus:
+                # suma wyników przyciętych do „dobrego wyniku” - jednym zapytaniem na grę (min/max 2-arg = skalarne w SQLite)
+                capped = func.sum(func.min(func.max(model.points, 0), good))
+                for created_by, total in db.session.query(model.created_by, capped).filter(game['current']).group_by(model.created_by):
+                    try:
+                        uid = int(created_by)
+                    except (TypeError, ValueError):
+                        continue
+                    bonus_sum[uid] = bonus_sum.get(uid, 0) + bonus * (total or 0) / good
         for place, entry in enumerate(overall_ranking(rankings), 1):
             result[entry['id']].update(place=place, points=entry['points'])
-        per_point, per_game = max(0, site_settings()['cash_per_hof_point']), max(0, site_settings()['cash_per_game'])
-        for entry in result.values():
-            entry['cash'] = per_point * entry['points'] + per_game * entry['games']
+        for uid, entry in result.items():
+            entry['bonus'] = int(bonus_sum.get(uid, 0))
+            entry['cash'] = per_point * entry['points'] + per_game * entry['games'] + entry['bonus']
         standings_cache.update(at=time.time(), data=result, stamp=stamp)
         return result
 
@@ -4122,7 +4151,8 @@ def create_app():
         if not current_user.is_authenticated:
             return {}
         return {'my_cash': user_money(current_user.id),
-                'cash_per_point': site_settings()['cash_per_hof_point'], 'cash_per_game': site_settings()['cash_per_game']}
+                'cash_per_point': site_settings()['cash_per_hof_point'], 'cash_per_game': site_settings()['cash_per_game'],
+                'cash_game_bonus': site_settings()['cash_game_bonus']}
 
     wanted_cache = {'at': 0, 'data': None}
 

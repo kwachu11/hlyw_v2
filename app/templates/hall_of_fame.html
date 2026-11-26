@@ -89,8 +89,14 @@
                     <ul class="hl-cash-rules">
                         <li><span class="hl-cash-amount">{{ '{:,}'.format(cash_per_point) }} $</span> za każdy punkt w rankingu ogólnym z tabeli wyżej
                             (miejsca 1-10 w każdej grze dają od 10 do 1 pkt),</li>
-                        <li><span class="hl-cash-amount">{{ cash_per_game }} $</span> za każdą rozegraną grę.</li>
+                        <li><span class="hl-cash-amount">{{ cash_per_game }} $</span> za każdą rozegraną grę,</li>
+                        <li>do <span class="hl-cash-amount">{{ cash_game_bonus }} $</span> premii za wynik w każdej grze - całą przy dobrym wyniku,
+                            mniej proporcjonalnie (połowa dobrego wyniku = połowa premii).</li>
                     </ul>
+                    {% if cash_game_bonus %}
+                    <p class="small mb-2">Dobry wynik (pełna premia):
+                        {% for name, good in cash_good %}<b>{{ name }}</b> {{ good|money }} pkt{{ ', ' if not loop.last else '.' }}{% endfor %}</p>
+                    {% endif %}
                     <p class="text-muted small mb-3">
                         Liczy się bieżąca edycja (w Snake, Tetrisie i Dino od {{ edition_start.strftime('%d.%m.%Y') }}).
                         Kasa jest liczona na bieżąco z rankingów - jak ktoś Cię wyprzedzi, spadnie też Twoja kasa.
@@ -99,6 +105,7 @@
                         <div class="hl-cash-calc-title">Twoje konto</div>
                         <div>{{ my_standing.points }} pkt × {{ '{:,}'.format(cash_per_point) }} $ = <b>{{ (my_standing.points * cash_per_point)|money }} $</b></div>
                         <div>{{ my_standing.games|plural('gra', 'gry', 'gier') }} × {{ cash_per_game }} $ = <b>{{ (my_standing.games * cash_per_game)|money }} $</b></div>
+                        <div>premia za wyniki = <b>{{ my_standing.bonus|money }} $</b></div>
                         <div class="hl-cash-calc-sum">Razem: <span class="hl-cash-amount">${{ my_standing.cash|money }}</span></div>
                     </div>
                 </div>

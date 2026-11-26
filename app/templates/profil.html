@@ -13,6 +13,7 @@
             <div class="text-muted small">
                 {{ profile_standing.points }} pkt w Hall of Fame × {{ '{:,}'.format(cash_per_point) }} $
                 + {{ profile_standing.games|plural('gra', 'gry', 'gier') }} × {{ cash_per_game }} $
+                + {{ profile_standing.bonus|money }} $ premii za wyniki
                 · <a href="{{ url_for('hall_of_fame') }}#kasa">jak to działa?</a>
             </div>
         </div>

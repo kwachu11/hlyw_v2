@@ -399,7 +399,7 @@
 
   <details class="hk-rules">
     <summary>Zasady</summary>
-    <p class="mt-2 mb-1">Grasz kasą $ z paska w menu - tą samą, którą zarabiasz w grach ({{ cash_per_game }} $ za każdą grę, {{ cash_per_point|money }} $ za punkt w Hall of Fame). Wygrane w kasynie ją powiększają, przegrane zmniejszają. Kasa jest tylko na zabawę - nie da się jej kupić ani wymienić. Stawka na jedno rozdanie / zakręcenie: {{ min_bet|money }}-{{ max_bet|money }} $.</p>
+    <p class="mt-2 mb-1">Grasz kasą $ z paska w menu - tą samą, którą zarabiasz w grach ({{ cash_per_game }}-{{ cash_per_game + cash_game_bonus }} $ za każdą grę zależnie od wyniku, {{ cash_per_point|money }} $ za punkt w Hall of Fame). Wygrane w kasynie ją powiększają, przegrane zmniejszają. Kasa jest tylko na zabawę - nie da się jej kupić ani wymienić. Stawka na jedno rozdanie / zakręcenie: {{ min_bet|money }}-{{ max_bet|money }} $.</p>
     <p class="mb-1"><b>Blackjack:</b> 6 talii, krupier dobiera do 16 i stoi na każdej 17. Blackjack płaci 3:2, zwykła wygrana 1:1. Podwojenie przy dwóch kartach, rozdzielenie pary (do 4 rąk, rozdzielone asy dostają po jednej karcie).</p>
     <p class="mb-1"><b>Ruletka:</b> wspólny stół dla wszystkich - koło kręci się co {{ roulette_times[0] }} s, zakłady przyjmujemy przez pierwsze {{ roulette_times[1] }} s rundy, na stole widać żetony i avatary innych graczy. Europejska, jedno zero. Numer 35:1, split (dwa sąsiednie numery - kreska między nimi) 17:1, rząd 3 numerów (lewa krawędź rzędu) 11:1, róg 4 numerów (punkt styku) 8:1, dwa rzędy (lewa krawędź między rzędami) 5:1, tuzin i kolumna 2:1, kolor / parzyste / połówki 1:1 (przy zerze przegrywają).</p>
     <p class="mb-1"><b>Poker Texas Hold'em:</b> wspólny stół do 6 osób, bez limitu (no-limit). Siadasz z wpisowym z portfela, po wstaniu kasa wraca. Rozdanie zaczyna się, gdy przy stole są co najmniej 2 osoby. Na ruch masz 25 s - po czasie automatycznie czekasz albo pasujesz, a po dwóch takich razach z rzędu jesteś „nieobecny” (bez kart, po 3 minutach wstajesz). Przy all-in działają pule boczne.</p>
@@ -532,8 +532,8 @@
   function renderEarn() {
     // kasę zdobywa się w grach - przy pustym portfelu podpowiedź, gdzie ją zarobić
     $('hk-daily-info').innerHTML = state.balance < MIN_BET
-      ? 'Mało kasy? <a href="{{ url_for('games') }}">Zagraj w gry</a> - {{ cash_per_game }} $ za każdą grę, {{ cash_per_point|money }} $ za punkt w Hall of Fame.'
-      : 'Kasę zdobywasz w <a href="{{ url_for('games') }}">grach</a>: {{ cash_per_game }} $ za grę, {{ cash_per_point|money }} $ za punkt w Hall of Fame.';
+      ? 'Mało kasy? <a href="{{ url_for('games') }}">Zagraj w gry</a> - {{ cash_per_game }}-{{ cash_per_game + cash_game_bonus }} $ za każdą grę (więcej za lepszy wynik), {{ cash_per_point|money }} $ za punkt w Hall of Fame.'
+      : 'Kasę zdobywasz w <a href="{{ url_for('games') }}">grach</a>: {{ cash_per_game }}-{{ cash_per_game + cash_game_bonus }} $ za grę, {{ cash_per_point|money }} $ za punkt w Hall of Fame.';
   }
   function renderHistory() {
     $('hk-history').innerHTML = history.length ? history.map((h) =>
