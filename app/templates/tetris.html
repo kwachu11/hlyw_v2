@@ -19,6 +19,14 @@
   .tt-mode button{border:2px solid #000;background:#fff;color:#000;font-weight:800;font-size:.85rem;padding:5px 14px;touch-action:manipulation}
   .tt-mode button:first-child{border-radius:10px 0 0 10px}.tt-mode button:last-child{border-radius:0 10px 10px 0;border-left:0}
   .tt-mode button.active{background:#ffcc00}
+  /* klawiatura: standardowe / proste sterowanie (tylko komputer) */
+  .tt-kmode{display:flex;margin:12px auto 0;justify-content:center;align-items:center;gap:8px;font-size:.85rem;font-weight:800}
+  .tt-kmode button{width:auto;border:2px solid #000;background:#fff;color:#000;font-weight:800;font-size:.85rem;padding:5px 14px}
+  .tt-kmode button:first-of-type{border-radius:10px 0 0 10px}.tt-kmode button:last-of-type{border-radius:0 10px 10px 0;border-left:0;margin-left:-8px}
+  .tt-kmode button.active{background:#ffcc00}
+  .touch .tt-kmode{display:none}
+  .tt-keys-simple{display:none}
+  .k-simple .tt-keys-std{display:none}.k-simple .tt-keys-simple{display:inline}
   .tt-bar button,.tt-bar a{touch-action:manipulation}
   /* urządzenia dotykowe */
   .touch .tt-mode{display:flex}
@@ -69,9 +77,17 @@
     <button type="button" data-mode="pad">🎮 Przyciski</button>
   </div>
 
+  <div class="tt-kmode" role="group" aria-label="Sterowanie klawiaturą">
+    <span>Sterowanie:</span>
+    <button type="button" data-kmode="std" title="Spacja zrzuca klocek, ↑ / X obraca, Z obraca w lewo">Standardowe</button>
+    <button type="button" data-kmode="simple" title="Spacja / ↑ obraca, X zrzuca klocek, Z obraca w lewo">Proste</button>
+  </div>
+
   <div class="tt-help">
-    <span class="tt-keys"><kbd>←</kbd> <kbd>→</kbd> ruch &nbsp;•&nbsp; <kbd>↓</kbd> szybciej &nbsp;•&nbsp; <kbd>↑</kbd> / <kbd>X</kbd> obrót
-    (<kbd>Z</kbd> w lewo) &nbsp;•&nbsp; <kbd>Spacja</kbd> zrzuć<br>
+    <span class="tt-keys"><span class="tt-keys-std"><kbd>←</kbd> <kbd>→</kbd> ruch &nbsp;•&nbsp; <kbd>↓</kbd> szybciej &nbsp;•&nbsp; <kbd>↑</kbd> / <kbd>X</kbd> obrót
+    (<kbd>Z</kbd> w lewo) &nbsp;•&nbsp; <kbd>Spacja</kbd> zrzuć na dół<br></span>
+    <span class="tt-keys-simple"><kbd>←</kbd> <kbd>→</kbd> ruch &nbsp;•&nbsp; <kbd>↓</kbd> szybciej &nbsp;•&nbsp; <kbd>Spacja</kbd> / <kbd>↑</kbd> obrót
+    (<kbd>Z</kbd> w lewo) &nbsp;•&nbsp; <kbd>X</kbd> zrzuć na dół<br></span>
     <kbd>C</kbd> / <kbd>Shift</kbd> schowek &nbsp;•&nbsp; <kbd>P</kbd> / <kbd>Esc</kbd> pauza &nbsp;•&nbsp; <kbd>Enter</kbd> start<br></span>
     <span class="tt-touchhelp">Przesuń palcem w bok — klocek jedzie za palcem. Przeciągnij w dół, żeby przyspieszyć,
     szybko machnij w dół, żeby zrzucić, machnij w górę — schowek. Dotknięcie obraca klocek.<br></span>
@@ -114,9 +130,12 @@ const LOCK = 500, MAX_RESETS = 15;      // czas na poprawki po dotknięciu dna
 const SOFT_MS = 35, CLEAR_MS = 220;
 const LINE_PTS = [0, 100, 300, 500, 800];
 const LINE_NAMES = ['', '', 'PODWÓJNA!', 'POTRÓJNA!', 'TETRIS!'];
-const KEYS = {ArrowLeft:'left', a:'left', A:'left', ArrowRight:'right', d:'right', D:'right',
+const KEYS_STD = {ArrowLeft:'left', a:'left', A:'left', ArrowRight:'right', d:'right', D:'right',
               ArrowDown:'down', s:'down', S:'down', ArrowUp:'rotate', w:'rotate', W:'rotate', x:'rotate', X:'rotate',
               z:'rotateL', Z:'rotateL', q:'rotateL', Q:'rotateL', ' ':'drop', c:'hold', C:'hold', Shift:'hold'};
+// „Proste” (zgłoszenie: Spacja ma obracać) - zamienione tylko Spacja i X, reszta jak w standardowym
+const KEYS_SIMPLE = Object.assign({}, KEYS_STD, {' ':'rotate', x:'drop', X:'drop'});
+let KEYS = KEYS_STD;
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0;
 const BIG = "'Pricedown',Impact,sans-serif", FONT = "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
 const MENU_COLOR = '#ffcc00';
@@ -562,6 +581,24 @@ document.addEventListener('keyup', e => {
   if (a) { if (playing()) e.preventDefault(); release(a); }
 });
 addEventListener('blur', releaseAll);
+
+// wybór sterowania klawiaturą, zapamiętany w przeglądarce
+function setKeyMode(mode, remember){
+  if (mode !== 'simple') mode = 'std';
+  releaseAll();
+  KEYS = mode === 'simple' ? KEYS_SIMPLE : KEYS_STD;
+  wrapEl.classList.toggle('k-simple', mode === 'simple');
+  document.querySelectorAll('.tt-kmode button').forEach(b => b.classList.toggle('active', b.dataset.kmode === mode));
+  if (remember) try { localStorage.setItem('tetris-keys', mode); } catch (e) {}
+}
+document.querySelectorAll('.tt-kmode button').forEach(b => b.addEventListener('click', () => {
+  setKeyMode(b.dataset.kmode, true);
+  b.blur();          // inaczej Spacja „kliknęłaby” przycisk zamiast sterować klockiem
+  cv.focus({preventScroll: true});
+}));
+let savedKeyMode = 'std';
+try { savedKeyMode = localStorage.getItem('tetris-keys') || 'std'; } catch (e) {}
+setKeyMode(savedKeyMode, false);
 
 // po przegranej krótka blokada, żeby ostatni ruch nie odpalił od razu nowej gry
 const canRestart = () => state === 'idle' || (state === 'over' && performance.now() - diedAt > 1000);
