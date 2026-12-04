@@ -163,6 +163,7 @@ CHAT_REACTIONS = ['❤️', '😂', '😮', '😢', '😡', '👍']   # reakcje 
 # Maile konta (potwierdzenie rejestracji, reset hasła) przychodzą zawsze.
 CONFIRM_LINK_HOURS = 48                        # ważność linku aktywacyjnego; bez kliknięcia nie da się zalogować
 CONFIRM_RESEND_GAP = timedelta(minutes=2)      # „wyślij link jeszcze raz” najwyżej raz na tyle
+USER_SEEN_EVERY = timedelta(minutes=5)         # User.last_seen zapisywany najwyżej raz na tyle (bez zapisu przy każdym kliknięciu)
 MAIL_CATEGORIES = [
     ('mention', '💬 Oznaczenia na czacie', 'gdy ktoś oznaczy Cię na czacie przez @nick'),
     ('events', '📅 Wydarzenia i turnieje', 'zaproszenia na wydarzenia z kalendarza i turnieje FIFA'),
@@ -733,6 +734,12 @@ def create_app():
         confirmed_on = db.Column(db.DateTime, nullable=True)
         is_admin = db.Column(db.String(10), default="0")
         mail_prefs = db.Column(db.Text)      # JSON: lista wyłączonych rodzajów maili (MAIL_CATEGORIES); puste = wszystkie
+        # zarządzanie kontami (/panel/uzytkownicy): zablokowane konto nie zaloguje się, a zalogowane wylatuje przy następnym kliknięciu
+        blocked = db.Column(db.Boolean, nullable=False, default=False)
+        blocked_reason = db.Column(db.String(300))
+        blocked_at = db.Column(db.DateTime)
+        created_at = db.Column(db.DateTime, default=datetime.utcnow)   # konta sprzed 04.12.2026 nie mają daty
+        last_seen = db.Column(db.DateTime)                             # ostatnie kliknięcie na stronie (zapis co USER_SEEN_EVERY)
 
     class Albums(db.Model):
         __tablename__ = 'albums'
@@ -1259,6 +1266,11 @@ def create_app():
             ('user', 'mail_prefs', "TEXT"),
             ('casino_wallet', 'seen_at', "DATETIME"),
             ('casino_wallet', 'seen_game', "VARCHAR(20)"),
+            ('user', 'blocked', "BOOLEAN NOT NULL DEFAULT 0"),
+            ('user', 'blocked_reason', "VARCHAR(300)"),
+            ('user', 'blocked_at', "DATETIME"),
+            ('user', 'created_at', "DATETIME"),
+            ('user', 'last_seen', "DATETIME"),
         ] if db.engine.dialect.name == 'sqlite' else []):
             existing = [row[1] for row in db.session.execute(db.text(f'PRAGMA table_info({table})'))]
             if column not in existing:
@@ -1676,9 +1688,144 @@ def create_app():
     def is_video(path):
         return (path or '').rsplit('.', 1)[-1].lower() in {'mp4', 'mov', 'webm'}
 
+    # ===================== Zarządzanie użytkownikami (/panel/uzytkownicy) =====================
+    # Tabele, w których konto zostawia ślad. „Lekkie” to rzeczy tworzone automatycznie (oglądanie kamery, bilety gier,
+    # portfel kasyna, log maili) - kasujemy je razem z kontem. Cokolwiek innego (czat, gry, zdjęcia...) = konta nie usuwamy,
+    # bo strona pokazuje autora przy tych wpisach - wtedy zostaje blokada.
+    USER_REF_COLUMNS = {'user_id', 'created_by', 'status_by', 'updated_by', 'home_player_id', 'away_player_id'}
+    USER_LIGHT_TABLES = {'presence', 'camera_visit', 'game_run', 'mail_log', 'casino_wallet', 'skok_profile'}
+    USER_TABLE_LABELS = {
+        'message': 'czat', 'chat_reaction': 'reakcje czatu', 'news': 'newsy', 'news_reaction': 'reakcje newsów',
+        'albums': 'albumy', 'images': 'zdjęcia', 'image_like': 'lajki zdjęć', 'calendar': 'wydarzenia',
+        'participant': 'zapisy', 'fifa_participant': 'FIFA', 'report': 'zgłoszenia', 'comment': 'komentarze',
+        'print_request': 'druk 3D', 'print_photo': 'zdjęcia wydruków', 'print_photo_like': 'lajki wydruków',
+        'snake': 'Snake', 'tetris': 'Tetris', 'dino': 'Dino', 'ice_tower': 'Ice Tower', 'kolko_krzyzyk': 'Kółko i krzyżyk',
+        'formula': 'Formuła', 'gorka': 'Górka', 'skok': 'Turbo Skok', 'quiz_response': 'quiz', 'tm_time': 'Trackmania',
+        'casino_bet': 'kasyno', 'roulette_bet': 'ruletka', 'tournament_match': 'mecze', 'upgrade': 'ulepszenia',
+        'carousel_image': 'karuzela', 'site_setting': 'ustawienia', 'filament': 'filamenty'}
+
+    def user_ref_columns():
+        """[(model, kolumna)] wszystkich kolumn wskazujących na konto (FK do user.id albo id zapisane w created_by itp.)."""
+        cols = []
+        for mapper in db.Model.registry.mappers:
+            cls = mapper.class_
+            table = mapper.local_table
+            if cls is User or getattr(cls, '__bind_key__', None) or table is None:
+                continue
+            for col in table.columns:
+                if col.name in USER_REF_COLUMNS or any(fk.target_fullname == 'user.id' for fk in col.foreign_keys):
+                    cols.append((cls, col))
+        return cols
+
+    def user_footprints():
+        """{user_id: {nazwa tabeli: liczba wierszy}} - jedno GROUP BY na kolumnę zamiast zapytań per konto."""
+        result = {}
+        for cls, col in user_ref_columns():
+            try:
+                rows = db.session.query(col, func.count()).group_by(col).all()
+            except Exception:
+                db.session.rollback()
+                continue
+            for key, count in rows:
+                try:
+                    uid = int(str(key).strip())
+                except (TypeError, ValueError):
+                    continue
+                per = result.setdefault(uid, {})
+                per[col.table.name] = per.get(col.table.name, 0) + count
+        return result
+
+    def admin_only():
+        if current_user.is_admin == "0":
+            flash('To jest tylko dla admina.', 'danger')
+            return redirect(url_for('index'))
+        return None
+
+    @app.route('/panel/uzytkownicy')
+    @login_required
+    def panel_users():
+        if (deny := admin_only()):
+            return deny
+        users = User.query.order_by(User.id.desc()).all()
+        prints = user_footprints()
+        rows = []
+        for u in users:
+            per = prints.get(u.id, {})
+            content = {t: n for t, n in per.items() if t not in USER_LIGHT_TABLES}
+            rows.append({'user': u, 'content': content, 'content_total': sum(content.values()),
+                         'light_total': sum(n for t, n in per.items() if t in USER_LIGHT_TABLES)})
+        counts = {'all': len(users), 'blocked': sum(1 for u in users if u.blocked),
+                  'unconfirmed': sum(1 for u in users if not u.confirmed),
+                  'admins': sum(1 for u in users if u.is_admin != "0")}
+        return render_template('panel_uzytkownicy.html', rows=rows, counts=counts, labels=USER_TABLE_LABELS)
+
+    @app.route('/panel/uzytkownicy/<int:user_id>/<action>', methods=['POST'])
+    @login_required
+    def panel_user_action(user_id, action):
+        if (deny := admin_only()):
+            return deny
+        user = db.session.get(User, user_id) or abort(404)
+        back = redirect(url_for('panel_users') + f'#u{user.id}')
+        if user.id == current_user.id and action in ('zablokuj', 'admin', 'usun'):
+            flash('Tego nie zrobisz na własnym koncie.', 'warning')
+            return back
+        if action == 'aktywuj':
+            if not user.confirmed:
+                user.confirmed, user.confirmed_on = True, datetime.utcnow()
+                flash(f'Konto {user.username} aktywowane ręcznie.', 'success')
+        elif action == 'wyslij-link':
+            if user.confirmed:
+                flash(f'Konto {user.username} jest już aktywne.', 'info')
+            else:
+                send_confirmation_email(user)
+                flash(f'Wysłano link aktywacyjny do {user.username} ({user.email}).', 'success')
+        elif action == 'zablokuj':
+            user.blocked, user.blocked_at = True, datetime.utcnow()
+            user.blocked_reason = ' '.join((request.form.get('reason') or '').split())[:300] or None
+            flash(f'Konto {user.username} zablokowane - wyloguje się przy następnym kliknięciu.', 'success')
+        elif action == 'odblokuj':
+            user.blocked, user.blocked_at, user.blocked_reason = False, None, None
+            flash(f'Konto {user.username} odblokowane.', 'success')
+        elif action == 'admin':
+            user.is_admin = "0" if user.is_admin != "0" else "1"
+            flash(f'{user.username}: ' + ('nadano admina.' if user.is_admin != "0" else 'odebrano admina.'), 'success')
+        elif action == 'usun':
+            per = user_footprints().get(user.id, {})
+            content = {t: n for t, n in per.items() if t not in USER_LIGHT_TABLES}
+            if content:
+                flash(f'Konto {user.username} ma wpisy na stronie ('
+                      + ', '.join(f'{USER_TABLE_LABELS.get(t, t)}: {n}' for t, n in content.items())
+                      + ') - zamiast usuwać, zablokuj je.', 'warning')
+                return back
+            for cls, col in user_ref_columns():           # same lekkie ślady (kamera, bilety gier, portfel, log maili)
+                if col.table.name in USER_LIGHT_TABLES:
+                    db.session.query(cls).filter(col.in_([user.id, str(user.id)])).delete(synchronize_session=False)
+            name = user.username
+            db.session.delete(user)
+            db.session.commit()
+            flash(f'Konto {name} usunięte.', 'success')
+            return redirect(url_for('panel_users'))
+        else:
+            abort(404)
+        db.session.commit()
+        return back
+
     @login_manager.user_loader
     def load_user(user_id):
-        return User.query.get(int(user_id))
+        user = User.query.get(int(user_id))
+        return None if user is None or user.blocked else user   # zablokowany = wylogowany przy następnym kliknięciu
+
+    @app.before_request
+    def remember_last_seen():
+        # „ostatnio na stronie” w /panel/uzytkownicy - zapis najwyżej co USER_SEEN_EVERY
+        if current_user.is_authenticated and not (request.endpoint or '').startswith('static'):
+            now = datetime.utcnow()
+            if not current_user.last_seen or now - current_user.last_seen > USER_SEEN_EVERY:
+                try:
+                    db.session.query(User).filter_by(id=current_user.id).update({'last_seen': now})
+                    db.session.commit()
+                except Exception:
+                    db.session.rollback()
 
     @app.errorhandler(404)
     def page_not_found(e):
@@ -1751,6 +1898,9 @@ def create_app():
                 user = matches[0] if matches else None
             if not user:
                 flash('Niepoprawna nazwa użytkownika / e-mail lub hasło', 'danger')
+            elif user.blocked:
+                flash('To konto jest zablokowane' + (f': {user.blocked_reason}' if user.blocked_reason else '.')
+                      + ' Napisz do admina, jeśli to pomyłka.', 'danger')
             elif not user.confirmed:
                 # konto bez kliknięcia w link aktywacyjny - nie wpuszczamy (boty z fałszywym mailem nie przejdą)
                 session['unconfirmed_id'] = user.id

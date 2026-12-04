@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-2"><a href="{{ url_for('control_panel') }}">&larr; Panel sterowania</a></div>
+<h2>👥 Użytkownicy</h2>
+<p class="text-muted small mb-2">
+    Kont: {{ counts.all }} · nieaktywnych (bez kliknięcia w link): {{ counts.unconfirmed }} · zablokowanych: {{ counts.blocked }}
+    · adminów: {{ counts.admins }}.
+    Zablokowane konto nie zaloguje się, a zalogowane wylatuje przy następnym kliknięciu - jego wpisy zostają na stronie.
+    Usunąć można tylko konto bez wpisów (czat, gry, zdjęcia...), np. bota zaraz po rejestracji.
+</p>
+
+<div class="d-flex flex-wrap align-items-center mb-3" style="gap:.5rem">
+    <input type="search" class="form-control form-control-sm" id="u-search" placeholder="Szukaj: nick, e-mail, #id" style="max-width:260px">
+    <div class="hl-source-switch" role="radiogroup" aria-label="Filtr" id="u-filter">
+        <button type="button" class="active" data-f="all">Wszyscy</button>
+        <button type="button" data-f="unconfirmed">Nieaktywni</button>
+        <button type="button" data-f="blocked">Zablokowani</button>
+        <button type="button" data-f="admin">Admini</button>
+        <button type="button" data-f="empty">Bez wpisów</button>
+    </div>
+</div>
+
+<div class="table-responsive">
+<table class="table table-sm table-dark hl-users">
+    <thead>
+        <tr><th>#</th><th>Użytkownik</th><th>Status</th><th>Założone</th><th>Ostatnio</th><th>Wpisy</th><th>Akcje</th></tr>
+    </thead>
+    <tbody>
+    {% for r in rows %}
+    {% set u = r.user %}
+    <tr id="u{{ u.id }}" class="{{ 'hl-u-blocked' if u.blocked }}"
+        data-search="{{ ('#' ~ u.id ~ ' ' ~ u.username ~ ' ' ~ u.email)|lower }}"
+        data-unconfirmed="{{ 0 if u.confirmed else 1 }}" data-blocked="{{ 1 if u.blocked else 0 }}"
+        data-admin="{{ 1 if u.is_admin != '0' else 0 }}" data-empty="{{ 1 if not r.content_total else 0 }}">
+        <td class="text-muted">{{ u.id }}</td>
+        <td class="text-nowrap">
+            <img src="{{ url_for('static', filename='images/profile_pics/' ~ (u.photo or 'default.jpg')) }}" alt="" class="hl-u-avatar">
+            <a href="{{ url_for('profil', user_id=u.id) }}">{{ u.username }}</a>{% if u.id == current_user.id %} <span class="text-muted small">(Ty)</span>{% endif %}
+            <div class="small text-muted">{{ u.email }}</div>
+        </td>
+        <td>
+            {% if u.blocked %}<span class="badge badge-danger" title="{{ u.blocked_reason or '' }}">⛔ zablokowane</span>
+                {% if u.blocked_reason %}<div class="small text-muted">{{ u.blocked_reason }}</div>{% endif %}
+            {% elif not u.confirmed %}<span class="badge badge-warning">✉️ nieaktywne</span>
+            {% else %}<span class="badge badge-success">aktywne</span>{% endif %}
+            {% if u.is_admin != '0' %}<span class="badge badge-info">admin</span>{% endif %}
+        </td>
+        <td class="small text-nowrap">{{ (u.created_at or u.confirmed_on)|when if (u.created_at or u.confirmed_on) else '—' }}</td>
+        <td class="small text-nowrap">{{ u.last_seen|when if u.last_seen else '—' }}</td>
+        <td class="small">
+            {% if r.content_total %}
+                <span title="{% for t, n in r.content|dictsort %}{{ labels.get(t, t) }}: {{ n }}{{ ', ' if not loop.last }}{% endfor %}">
+                    {{ r.content_total }}
+                    <span class="text-muted">({% for t, n in (r.content|dictsort(by='value', reverse=true))[:2] %}{{ labels.get(t, t) }} {{ n }}{{ ', ' if not loop.last }}{% endfor %}{{ '…' if r.content|length > 2 }})</span>
+                </span>
+            {% else %}<span class="text-muted">brak</span>{% endif %}
+        </td>
+        <td class="hl-u-actions">
+            {% set act = url_for('panel_user_action', user_id=u.id, action='') %}
+            {% if not u.confirmed %}
+            <form method="post" action="{{ act }}aktywuj"><button class="btn btn-sm btn-outline-success" title="Aktywuj bez maila">✅ Aktywuj</button></form>
+            <form method="post" action="{{ act }}wyslij-link"><button class="btn btn-sm btn-outline-secondary" title="Wyślij jeszcze raz link aktywacyjny">✉️ Link</button></form>
+            {% endif %}
+            {% if u.id != current_user.id %}
+                {% if u.blocked %}
+                <form method="post" action="{{ act }}odblokuj"><button class="btn btn-sm btn-outline-success">🔓 Odblokuj</button></form>
+                {% else %}
+                <details class="hl-u-block">
+                    <summary class="btn btn-sm btn-outline-warning">⛔ Zablokuj</summary>
+                    <form method="post" action="{{ act }}zablokuj" class="mt-1">
+                        <input type="text" name="reason" maxlength="300" class="form-control form-control-sm mb-1" placeholder="Powód (zobaczy go przy logowaniu)">
+                        <button class="btn btn-sm btn-warning">Zablokuj</button>
+                    </form>
+                </details>
+                {% endif %}
+                <form method="post" action="{{ act }}admin"
+                      onsubmit="return confirm({{ ((('Odebrać admina użytkownikowi ' if u.is_admin != '0' else 'Dać admina użytkownikowi ') ~ u.username ~ '?'))|tojson|forceescape }})">
+                    <button class="btn btn-sm btn-outline-info">{{ '👑 Odbierz admina' if u.is_admin != '0' else '👑 Admin' }}</button>
+                </form>
+                {% if not r.content_total %}
+                <form method="post" action="{{ act }}usun"
+                      onsubmit="return confirm({{ ('Usunąć na zawsze konto ' ~ u.username ~ '? Tego nie da się cofnąć.')|tojson|forceescape }})">
+                    <button class="btn btn-sm btn-outline-danger">🗑️ Usuń</button>
+                </form>
+                {% endif %}
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+<p class="text-muted small" id="u-none" hidden>Nikt nie pasuje do filtra.</p>
+
+<style>
+.hl-users td { vertical-align: middle; }
+.hl-u-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; margin-right: 6px; }
+.hl-u-blocked td { opacity: .65; }
+.hl-u-actions { min-width: 250px; max-width: 330px; }
+.hl-u-actions form, .hl-u-actions details { display: inline-block; margin: 2px 2px 2px 0; vertical-align: top; }
+.hl-u-actions .btn { width: auto; }
+.hl-u-block summary { list-style: none; }
+.hl-u-block summary::-webkit-details-marker { display: none; }
+.hl-u-block[open] form { white-space: normal; min-width: 220px; }
+</style>
+<script>
+(function () {
+    const rows = [...document.querySelectorAll('.hl-users tbody tr')];
+    const search = document.getElementById('u-search');
+    const none = document.getElementById('u-none');
+    let filter = 'all';
+    function apply() {
+        const q = search.value.trim().toLowerCase();
+        let shown = 0;
+        rows.forEach(tr => {
+            const ok = (!q || tr.dataset.search.includes(q)) && (filter === 'all' || tr.dataset[filter] === '1');
+            tr.hidden = !ok;
+            if (ok) shown++;
+        });
+        none.hidden = shown > 0;
+    }
+    search.addEventListener('input', apply);
+    document.querySelectorAll('#u-filter button').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#u-filter button').forEach(x => x.classList.toggle('active', x === b));
+        filter = b.dataset.f;
+        apply();
+    }));
+})();
+</script>
+{% endblock %}
