@@ -13,17 +13,18 @@
             {% endfor %}
         </div>
         {% endif %}
-        <div class="hl-stream">
-            <iframe id="camera-frame" src="{{ sources[0][2] }}" allowfullscreen></iframe>
+        <div class="hl-stream" data-source="{{ sources[0][0] }}" data-url="{{ sources[0][2] }}" data-kind="{{ sources[0][3] }}">
+            <iframe id="camera-frame" src="{{ sources[0][2] if sources[0][3] == 'iframe' else 'about:blank' }}" allowfullscreen></iframe>
             <div class="hl-stream-offline" id="camera-offline" hidden>
                 <div>
                     <div class="hl-stream-offline-title">brak sygnału</div>
-                    Podgląd drukarki nie jest jeszcze podłączony.
+                    Podgląd nie jest jeszcze podłączony.
                 </div>
             </div>
             <span class="hl-live">NA ŻYWO</span>
             <span class="hl-clock" id="hl-clock"></span>
             <button type="button" class="hl-stop" id="camera-stop" title="Zatrzymaj" aria-label="Zatrzymaj" hidden>⏹ Stop</button>
+            <button type="button" class="hl-stop hl-sound" id="camera-sound" title="Włącz dźwięk" aria-label="Włącz dźwięk" hidden>🔇</button>
             <button type="button" class="hl-fs-btn" id="camera-fs" title="Pełny ekran" aria-label="Pełny ekran" hidden>⛶</button>
             <button type="button" class="hl-play" id="camera-play" hidden>▶ Oglądaj na żywo</button>
         </div>
@@ -367,9 +368,25 @@ if (!customElements.get('video-rtc')) customElements.define('video-rtc', class e
     }
     // drukarka: tylko obraz na żywo + własne Play/Stop. Stop realnie rozłącza (zamyka websocket, zwalnia bufor/RAM i łącze).
     let printerUrl = null;
+    let withSound = false;                             // przycisk dźwięku tylko przy kamerze (drukarka nie ma mikrofonu)
     const stopBtn = document.getElementById('camera-stop');
     const playBtn = document.getElementById('camera-play');
     const fsBtn = document.getElementById('camera-fs');
+    const soundBtn = document.getElementById('camera-sound');
+    function updateSound() {                           // 🔇/🔊 - przeglądarka może wyciszyć autoodtwarzanie, użytkownik włącza dźwięk sam
+        if (!soundBtn) return;
+        const v = videoEl && videoEl.video;
+        const muted = !v || v.muted;
+        soundBtn.textContent = muted ? '🔇' : '🔊';
+        soundBtn.title = soundBtn.ariaLabel = muted ? 'Włącz dźwięk' : 'Wycisz';
+    }
+    if (soundBtn) soundBtn.addEventListener('click', () => {
+        const v = videoEl && videoEl.video;
+        if (!v) return;
+        v.muted = !v.muted;
+        if (!v.muted) v.play().catch(() => {});
+        updateSound();
+    });
     function stopVideo() {
         if (videoEl) { videoEl.remove(); videoEl = null; }  // usunięcie z DOM zamyka websocket i zwalnia bufor MSE
     }
@@ -383,13 +400,16 @@ if (!customElements.get('video-rtc')) customElements.define('video-rtc', class e
         if (videoEl.video) {
             videoEl.video.controls = false;            // bez natywnego suwaka - tylko nasze Play/Stop
             if (printerUrl && printerUrl.includes('/api/ws')) videoEl.video.poster = printerUrl.replace('/api/ws', '/api/frame.jpeg');
+            videoEl.video.addEventListener('volumechange', updateSound);
         }
         videoEl.src = printerUrl;
+        updateSound();
     }
     function setPrinterPlaying(playing) {
         streamBox.classList.toggle('is-stopped', !playing);
         if (stopBtn) stopBtn.hidden = !playing;
         if (fsBtn) fsBtn.hidden = !playing;
+        if (soundBtn) soundBtn.hidden = !playing || !withSound;
         if (playBtn) playBtn.hidden = playing;
         if (playing) startPrinterVideo();
         else stopVideo();
@@ -398,6 +418,7 @@ if (!customElements.get('video-rtc')) customElements.define('video-rtc', class e
         streamBox.classList.remove('is-stopped');
         if (stopBtn) stopBtn.hidden = true;
         if (fsBtn) fsBtn.hidden = true;
+        if (soundBtn) soundBtn.hidden = true;
         if (playBtn) playBtn.hidden = true;
     }
     function goFullscreen() {
@@ -433,14 +454,18 @@ if (!customElements.get('video-rtc')) customElements.define('video-rtc', class e
         if (!url) {                                    // brak adresu - "brak sygnału"
             frame.src = 'about:blank'; frame.hidden = true;
             offline.hidden = false;
-        } else if (kind === 'video') {                 // drukarka - obraz na żywo przez odtwarzacz go2rtc (MSE, fallback MJPEG)
-            frame.src = 'about:blank'; frame.hidden = true;   // zatrzymaj iframe kamery
+        } else if (kind === 'video') {                 // kamera/drukarka - obraz na żywo przez odtwarzacz go2rtc (MSE, fallback MJPEG)
+            frame.src = 'about:blank'; frame.hidden = true;   // zatrzymaj iframe
             printerUrl = url;
             offline.hidden = true;
-            psStart();                                 // panel statusu działa niezależnie od Play/Stop
-            loadPrints();                              // sekcja "Ostatnie wydruki"
+            const isPrinter = btn.dataset.source === 'drukarka';
+            withSound = !isPrinter;
+            if (isPrinter) {
+                psStart();                             // panel statusu działa niezależnie od Play/Stop
+                loadPrints();                          // sekcja "Ostatnie wydruki"
+            }
             setPrinterPlaying(true);                   // startuje od razu; Stop realnie rozłącza
-        } else {                                       // osadzony player (kamera, rtsp.me) - bez zmian, własne sterowanie
+        } else {                                       // osadzony player (rtsp.me) - własne sterowanie
             frame.src = url; frame.hidden = false;
             offline.hidden = true;
         }
@@ -449,7 +474,9 @@ if (!customElements.get('video-rtc')) customElements.define('video-rtc', class e
     sourceButtons.forEach(b => b.addEventListener('click', () => showSource(b)));
     let saved = null;
     try { saved = localStorage.getItem('hl-camera-source'); } catch (e) {}
-    sourceButtons.forEach(b => { if (b.dataset.source === saved) showSource(b); });
+    const savedBtn = [...sourceButtons].find(b => b.dataset.source === saved);
+    if (savedBtn) showSource(savedBtn);
+    else if (streamBox.dataset.kind === 'video') showSource(sourceButtons[0] || streamBox);   // pierwsze źródło to strumień go2rtc - uruchom (iframe ładuje się sam)
 
     function renderMessages(messages) {
         // przewijamy w dół tylko, gdy użytkownik już był na dole - nie przeszkadzamy w czytaniu starszych

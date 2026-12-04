@@ -305,6 +305,8 @@ a.hl-stat:hover { color: #ffcc00; text-decoration: none; }
            padding: 12px 22px; background: var(--gta-yellow, #f1c40f); color: #111; font-weight: 700; font-size: 1.05rem; cursor: pointer;
            font-family: var(--gta-font-ui, inherit); letter-spacing: .02em; }
 .hl-play:hover { background: var(--gta-yellow-dark, #d4a90c); }
+.hl-stop.hl-sound { left: 92px; }   /* 🔇/🔊 obok Stop (kamera) */
+.hl-stop.hl-sound:hover { background: rgba(0,0,0,.85); }
 .hl-stop[hidden], .hl-play[hidden] { display: none; }
 .hl-fs-btn { position: absolute; bottom: 10px; right: 10px; z-index: 4; width: auto; border: 0; border-radius: 4px; padding: 7px 12px;
              background: rgba(0,0,0,.6); color: #fff; font-size: 1.1rem; line-height: 1; cursor: pointer; }

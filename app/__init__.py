@@ -380,7 +380,8 @@ TM_POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
 # Rodzaje aktywności, o których przychodzą powiadomienia (gry pomijamy - byłoby ich za dużo)
 NOTIFY_KINDS = {'news', 'event', 'chat', 'photos', 'upgrade', 'tm', 'user', 'camera', 'album', 'match', 'print'}
 CAMERA_VISIT_GAP = timedelta(minutes=2)   # dłuższa przerwa w oglądaniu kamery = nowe wejście
-CAMERA_STREAM_URL = 'https://rtsp.me/embed/62bBnQNN'   # drugi obraz (drukarka) - PRINTER_STREAM_URL w .env
+CAMERA_STREAM_URL = 'https://rtsp.me/embed/62bBnQNN'   # zapasowy player kamery (rtsp.me), gdy brak CAMERA_STREAM_URL w .env
+# z CAMERA_STREAM_URL w .env (np. https://drukarka.hlyw.pl/api/ws?src=kamera) kamera idzie przez go2rtc na malince, jak drukarka
 GAME_RUN_MAX_AGE = timedelta(hours=6)   # dłużej nikt nie gra jednej partii
 GAME_RUN_STARTS_PER_MINUTE = 40
 # Ulepszenie jest "nowe" (plakietka w menu i na liście) przez tyle dni
@@ -2160,7 +2161,9 @@ def create_app():
         # źródła obrazu: (klucz, etykieta, adres, typ); typ 'iframe' = osadzony player (kamera),
         # 'video' = natywny strumień H.264 przez odtwarzacz go2rtc (MSE, fallback MJPEG) - adres websocketu /api/ws.
         # Przełącznik pojawia się dopiero z PRINTER_STREAM_URL w .env (np. https://drukarka.hlyw.pl/api/ws?src=drukarka).
-        sources = [('kamera', '📷 Kamera HLYW', CAMERA_STREAM_URL, 'iframe')]
+        cam_url = os.getenv('CAMERA_STREAM_URL')
+        sources = [('kamera', '📷 Kamera HLYW', cam_url, 'video') if cam_url
+                   else ('kamera', '📷 Kamera HLYW', CAMERA_STREAM_URL, 'iframe')]
         if os.getenv('PRINTER_STREAM_URL'):
             sources.append(('drukarka', '🖨️ Kamera Drukarka', os.getenv('PRINTER_STREAM_URL'), 'video'))
         # panel statusu drukarki (temperatury, filamenty, co się drukuje) - JSON z serwisu na Raspberry; pokazuje się tylko gdy ustawione
