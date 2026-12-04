@@ -369,7 +369,16 @@ if (!customElements.get('video-rtc')) customElements.define('video-rtc', class e
     // drukarka: tylko obraz na żywo + własne Play/Stop. Stop realnie rozłącza (zamyka websocket, zwalnia bufor/RAM i łącze).
     let printerUrl = null;
     let withSound = false;                             // przycisk dźwięku tylko przy kamerze (drukarka nie ma mikrofonu)
-    const CAMERA_SOUND = {{ 'true' if site.camera_sound else 'false' }};   // przełącznik w /panel - bez dźwięku go2rtc w ogóle nie wysyła audio
+    let cameraSound = {{ 'true' if site.camera_sound else 'false' }};   // przełącznik w /panel - bez dźwięku go2rtc w ogóle nie wysyła audio
+    let currentKey = null, currentKind = null;         // oglądane źródło (do zmiany dźwięku w trakcie oglądania)
+    function setCameraSound(on) {                      // admin przełączył dźwięk w /panel - odśwież oglądaną kamerę bez przeładowania strony
+        if (on === cameraSound) return;
+        cameraSound = on;
+        if (currentKind !== 'video' || currentKey === 'drukarka') return;
+        withSound = on;
+        if (videoEl) setPrinterPlaying(true);          // nowe połączenie z dźwiękiem albo bez (krótkie mrugnięcie obrazu)
+        else if (soundBtn) soundBtn.hidden = true;     // zatrzymane - przycisk pokaże się (albo nie) po ▶
+    }
     const stopBtn = document.getElementById('camera-stop');
     const playBtn = document.getElementById('camera-play');
     const fsBtn = document.getElementById('camera-fs');
@@ -449,6 +458,7 @@ if (!customElements.get('video-rtc')) customElements.define('video-rtc', class e
         });
         const url = btn.dataset.url;
         const kind = btn.dataset.kind || 'iframe';
+        currentKey = btn.dataset.source; currentKind = url ? kind : null;
         stopVideo();
         psStop();
         hidePrinterControls();
@@ -461,7 +471,7 @@ if (!customElements.get('video-rtc')) customElements.define('video-rtc', class e
             printerUrl = url;
             offline.hidden = true;
             const isPrinter = btn.dataset.source === 'drukarka';
-            withSound = !isPrinter && CAMERA_SOUND;
+            withSound = !isPrinter && cameraSound;
             if (isPrinter) {
                 psStart();                             // panel statusu działa niezależnie od Play/Stop
                 loadPrints();                          // sekcja "Ostatnie wydruki"
@@ -927,6 +937,7 @@ if (!customElements.get('video-rtc')) customElements.define('video-rtc', class e
 
     function loadActiveUsers() {
         fetch('/get_active_users').then(r => r.json()).then(data => {
+            if (typeof data.camera_sound === 'boolean') setCameraSound(data.camera_sound);
             const box = document.getElementById('active-users');
             box.innerHTML = '';
             data.users.forEach(u => {

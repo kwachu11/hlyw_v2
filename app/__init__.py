@@ -5769,7 +5769,9 @@ def create_app():
     @login_required
     def get_active_users():
         """Zwraca listę aktywnych użytkowników"""
-        return jsonify({"users": [{"username": u.username, "photo": u.photo} for u in camera_viewers()]})
+        # camera_sound - przełącznik z /panel; strona kamery odpytuje co 5 s i na bieżąco zabiera/przywraca dźwięk
+        return jsonify({"users": [{"username": u.username, "photo": u.photo} for u in camera_viewers()],
+                        "camera_sound": bool(site_settings()['camera_sound'])})
 
     @app.route('/send_test_mail', methods=['GET', 'POST'])
     @login_required
