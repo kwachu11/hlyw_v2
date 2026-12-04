@@ -1,4 +1,10 @@
-<p>Witaj!</p>
-<p>Kliknij poniższy link, aby potwierdzić swoje konto:</p>
-<p><a href="{{ confirm_url }}">{{ confirm_url }}</a></p>
-<p>Dziękujemy!</p>
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#222;max-width:520px">
+<p>Cześć {{ user.username }}!</p>
+<p>Ktoś (pewnie Ty) założył konto na <b>hlyw.pl</b> na ten adres e-mail. Kliknij przycisk, żeby je aktywować:</p>
+<p style="margin:24px 0">
+<a href="{{ confirm_url }}" style="background:#ff2e88;color:#fff;text-decoration:none;padding:12px 26px;border-radius:6px;font-weight:bold;display:inline-block">✅ Aktywuj konto</a>
+</p>
+<p style="font-size:13px;color:#666">Link jest ważny {{ hours }} h. Jeśli przycisk nie działa, skopiuj adres do przeglądarki:<br>
+<a href="{{ confirm_url }}" style="color:#666;word-break:break-all">{{ confirm_url }}</a></p>
+<p style="font-size:13px;color:#666">To nie Ty? Zignoruj tego maila - bez kliknięcia konto nie zadziała.</p>
+</div>

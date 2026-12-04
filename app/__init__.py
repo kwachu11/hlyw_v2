@@ -161,6 +161,8 @@ CHAT_REACTIONS = ['❤️', '😂', '😮', '😢', '😡', '👍']   # reakcje 
 
 # Rodzaje maili, które użytkownik może wyłączyć (ustawienia konta albo link z maila, bez logowania).
 # Maile konta (potwierdzenie rejestracji, reset hasła) przychodzą zawsze.
+CONFIRM_LINK_HOURS = 48                        # ważność linku aktywacyjnego; bez kliknięcia nie da się zalogować
+CONFIRM_RESEND_GAP = timedelta(minutes=2)      # „wyślij link jeszcze raz” najwyżej raz na tyle
 MAIL_CATEGORIES = [
     ('mention', '💬 Oznaczenia na czacie', 'gdy ktoś oznaczy Cię na czacie przez @nick'),
     ('events', '📅 Wydarzenia i turnieje', 'zaproszenia na wydarzenia z kalendarza i turnieje FIFA'),
@@ -509,25 +511,31 @@ def create_app():
             event_days.setdefault(event.date.day, []).append(event.title)
         return event_days
 
-    def generate_confirmation_token(email):
+    def generate_confirmation_token(user):
+        # id konta + e-mail: jeden e-mail może mieć kilka kont, a link ma aktywować właśnie to jedno
         serializer = URLSafeTimedSerializer(app.config['SECRET_KEY'])
-        return serializer.dumps(email, salt=app.config['SECURITY_PASSWORD_SALT'])
+        return serializer.dumps({'u': user.id, 'e': (user.email or '').strip().lower()},
+                                salt=app.config['SECURITY_PASSWORD_SALT'])
 
-    def confirm_token(token, expiration=3600):
+    def confirm_token(token, expiration=CONFIRM_LINK_HOURS * 3600):
+        """Konto z linku aktywacyjnego albo None (link zły, wygasł albo e-mail konta się zmienił)."""
         serializer = URLSafeTimedSerializer(app.config['SECRET_KEY'])
         try:
-            email = serializer.loads(token, salt=app.config['SECURITY_PASSWORD_SALT'], max_age=expiration)
-        except:
-            return False
-        return email
+            data = serializer.loads(token, salt=app.config['SECURITY_PASSWORD_SALT'], max_age=expiration)
+        except Exception:
+            return None
+        if isinstance(data, dict):
+            user = db.session.get(User, data.get('u'))
+            return user if user and (user.email or '').strip().lower() == data.get('e') else None
+        # stary format linku (sam e-mail)
+        return User.query.filter(func.lower(func.trim(User.email)) == str(data).strip().lower()).first()
 
-    def send_confirmation_email(user_email):
-        token = generate_confirmation_token(user_email)
-        confirm_url = url_for('confirm_email', token=token, _external=True)
-        html = render_template('confirm.html', confirm_url=confirm_url)
-        subject = "Proszę potwierdzić swoje konto"
-        msg = Message_(subject=subject, recipients=[user_email], html=html)
-        mail.send(msg)
+    def send_confirmation_email(user):
+        """Mail z linkiem aktywacyjnym - w tle (dhosting potrzebuje 1-2 s na mail), wynik w MailLog."""
+        confirm_url = url_for('confirm_email', token=generate_confirmation_token(user), _external=True)
+        html = render_template('confirm.html', confirm_url=confirm_url, user=user, hours=CONFIRM_LINK_HOURS)
+        job = (user.id, user.email.strip(), 'Aktywuj konto na hlyw.pl', html)
+        threading.Thread(target=send_mail_jobs, args=([job], 'aktywacja-konta'), daemon=True).start()
 
     def generate_groups_and_matches(tournament, players):
         random.shuffle(players)
@@ -1743,7 +1751,12 @@ def create_app():
                 user = matches[0] if matches else None
             if not user:
                 flash('Niepoprawna nazwa użytkownika / e-mail lub hasło', 'danger')
+            elif not user.confirmed:
+                # konto bez kliknięcia w link aktywacyjny - nie wpuszczamy (boty z fałszywym mailem nie przejdą)
+                session['unconfirmed_id'] = user.id
+                return render_template('login.html', form=form, unconfirmed=user)
             else:
+                session.pop('unconfirmed_id', None)
                 login_user(user, remember=True)  # ciasteczko "remember" - logowanie trzyma 365 dni, też po zamknięciu przeglądarki
                 next_page = request.args.get('next') or request.form.get('next')
                 # Tylko ścieżki lokalne (np. /calendar), żeby nie dało się przekierować na obcą domenę
@@ -1793,6 +1806,10 @@ def create_app():
     @app.route('/register', methods=['GET', 'POST'])
     def register():
         form = RegistrationForm()
+        if request.method == 'POST' and request.form.get('website'):
+            # ukryte pole-pułapka: człowiek go nie widzi, prosty bot wypełnia wszystko - udajemy sukces, nic nie zapisujemy
+            flash('Prawie gotowe! Sprawdź skrzynkę i kliknij link aktywacyjny.', 'success')
+            return redirect(url_for('login'))
         if form.validate_on_submit():
             if User.query.filter_by(username=form.username.data).first():
                 flash('Użytkownik już istnieje', 'danger')
@@ -1803,12 +1820,16 @@ def create_app():
                 return redirect(url_for('register'))
 
             else:
-                new_user = User(username=form.username.data, email=form.email.data,
-                                password=hash_password(form.password.data),
-                                confirmed=True, confirmed_on=datetime.utcnow())
+                # konto nieaktywne do kliknięcia w link z maila (confirmed_on = chwila aktywacji - „nowa osoba” w aktywności)
+                new_user = User(username=form.username.data, email=form.email.data.strip(),
+                                password=hash_password(form.password.data), confirmed=False)
                 db.session.add(new_user)
                 db.session.commit()
-                flash('Zarejestrowano pomyślnie! Możesz się zalogować.', 'success')
+                send_confirmation_email(new_user)
+                session['unconfirmed_id'] = new_user.id
+                session['confirm_sent_at'] = datetime.utcnow().timestamp()
+                flash(f'Prawie gotowe! Wysłaliśmy link aktywacyjny na {new_user.email} - kliknij go, żeby móc się zalogować '
+                      f'(ważny {CONFIRM_LINK_HOURS} h). Nie widzisz maila? Zajrzyj do spamu.', 'success')
                 return redirect(url_for('login'))
         return render_template('register.html', form=form)
 
@@ -2577,37 +2598,34 @@ def create_app():
 
     @app.route('/confirm/<token>')
     def confirm_email(token):
-        try:
-            email = confirm_token(token)
-        except:
-            flash('Link potwierdzający jest nieważny lub wygasł.', 'danger')
+        user = confirm_token(token)
+        if not user:
+            flash('Link aktywacyjny jest nieważny albo wygasł. Zaloguj się, a wyślemy nowy.', 'danger')
             return redirect(url_for('login'))
-
-        # Znajdź użytkownika po emailu
-        user = User.query.filter_by(email=email).first_or_404()
-
         if user.confirmed:
-            flash('Konto już zostało potwierdzone.', 'success')
+            flash('Konto jest już aktywne - możesz się zalogować.', 'success')
         else:
             user.confirmed = True
             user.confirmed_on = datetime.utcnow()
-            db.session.add(user)
             db.session.commit()
-            flash('Twoje konto zostało potwierdzone!', 'success')
-
+            session.pop('unconfirmed_id', None)
+            flash(f'Konto {user.username} aktywne - witaj na Hlywie! Możesz się zalogować.', 'success')
         return redirect(url_for('login'))
 
-    @app.route('/resend_confirmation')
+    @app.route('/resend_confirmation', methods=['POST'])
     def resend_confirmation():
-        email = request.args.get('email')
-        user = User.query.filter_by(email=email).first_or_404()
-
-        if user.confirmed:
-            flash('Twoje konto już zostało potwierdzone.', 'success')
+        # tylko dla konta, które przed chwilą próbowało się zalogować (id w sesji) - nie da się słać maili na cudze adresy
+        user = db.session.get(User, session.get('unconfirmed_id') or 0)
+        if not user:
+            flash('Zaloguj się jeszcze raz, a wyślemy nowy link.', 'warning')
+        elif user.confirmed:
+            flash('Konto jest już aktywne - możesz się zalogować.', 'success')
+        elif datetime.utcnow().timestamp() - session.get('confirm_sent_at', 0) < CONFIRM_RESEND_GAP.total_seconds():
+            flash('Link został wysłany przed chwilą - daj mu minutę i zajrzyj też do spamu.', 'warning')
         else:
-            send_confirmation_email(user.email)
-            flash('Mail potwierdzający został wysłany ponownie.', 'success')
-
+            send_confirmation_email(user)
+            session['confirm_sent_at'] = datetime.utcnow().timestamp()
+            flash(f'Wysłaliśmy nowy link aktywacyjny na {user.email}.', 'success')
         return redirect(url_for('login'))
 
     @app.route('/report', methods=['GET', 'POST'])

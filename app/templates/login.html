@@ -2,6 +2,15 @@
 {% block content %}
 <div class="hl-auth">
     <h2>Logowanie</h2>
+    {% if unconfirmed %}
+    <div class="alert alert-warning">
+        Konto <b>{{ unconfirmed.username }}</b> nie jest jeszcze aktywne. Kliknij link aktywacyjny z maila
+        wysłanego na <b>{{ unconfirmed.email }}</b> (zajrzyj też do spamu).
+        <form method="POST" action="{{ url_for('resend_confirmation') }}" class="mt-2 mb-0">
+            <button type="submit" class="btn btn-sm btn-warning">📧 Wyślij link jeszcze raz</button>
+        </form>
+    </div>
+    {% endif %}
     <form method="POST">
         {{ form.hidden_tag() }}
         <div class="form-group">
