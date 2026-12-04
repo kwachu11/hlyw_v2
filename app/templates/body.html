@@ -1,5 +1,7 @@
 <div class="content" >
     {# pasek, powitanie, baner i sekcje ustawia admin w /panel (zmienna `site`) #}
+    {# kamera wyłączona temu kontu w /panel/uzytkownicy - bez linków do /camera i bez karty „Teraz na kamerze” #}
+    {% set can_camera = not current_user.is_authenticated or current_user.can('camera') %}
     {% if site.marquee_on and site.marquee_text %}
     {% set marquee_text = site.marquee_text %}
     <div class="marquee" id="hl-marquee" data-key="{{ marquee_text }}">
@@ -76,7 +78,7 @@
             </a>
         </div>
         <div class="col-6 col-md-3 mb-3">
-            <a href="{{ url_for('camera') }}" class="hl-stat d-block">
+            <a {% if can_camera %}href="{{ url_for('camera') }}"{% endif %} class="hl-stat d-block">
                 <div class="hl-stat-value">{{ viewers|length }}</div>
                 <div class="hl-stat-label">osób na kamerze</div>
             </a>
@@ -205,7 +207,7 @@
             </div>
             {% endif %}
 
-            {% if stats and site.home_camera %}
+            {% if stats and site.home_camera and can_camera %}
             <div class="card mb-3">
                 <div class="card-header d-flex justify-content-between">
                     <strong>🎥 Teraz na kamerze</strong>
@@ -229,7 +231,7 @@
             <div class="card mb-3">
                 <div class="card-header d-flex justify-content-between">
                     <strong>💬 Ostatnio na czacie</strong>
-                    <a href="{{ url_for('camera') }}">Czat</a>
+                    {% if can_camera %}<a href="{{ url_for('camera') }}">Czat</a>{% endif %}
                 </div>
                 <ul class="list-group list-group-flush">
                     {% for m in latest_messages %}

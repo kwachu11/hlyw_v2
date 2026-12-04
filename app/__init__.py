@@ -261,6 +261,44 @@ MENU_ITEMS = {
     'reports': ('Zgłoszenia', 'view_report_list', ('/report',), None),
     'users': ('Użytkownicy', 'users', ('/users',), None),
 }
+# Uprawnienia kont (/panel/uzytkownicy → 🔧): (klucz, nazwa, trasy zablokowane zawsze, trasy zablokowane tylko przy POST).
+# Domyślnie wszystko wolno; w User.denied (JSON) zapisane są tylko wyłączone. Admin zawsze może wszystko.
+# Przeglądanie (rankingi, galeria, newsy, kalendarz) zostaje - blokujemy robienie rzeczy.
+USER_PERMISSIONS = [
+    ('games', '🎮 Granie w gry', 'gry i zapis wyników (rankingi dalej widzi)',
+     {'snake', 'tetris', 'dino', 'ice_tower', 'kolko_krzyzyk', 'formula', 'gorka', 'skok', 'game_run_start',
+      'save_score', 'save_score_tetris', 'save_score_dino', 'save_score_ice_tower', 'save_score_kolko_krzyzyk',
+      'save_score_formula', 'save_score_gorka', 'save_score_skok', 'skok_ghosts', 'skok_profile_save', 'skok_races',
+      'skok_race_create', 'skok_race_join', 'skok_race_leave', 'skok_race_start', 'skok_race_sync'}, set()),
+    ('casino', '🎰 Kasyno', 'blackjack, bakarat, ruletka, poker',
+     {'casino', 'casino_baccarat', 'casino_blackjack', 'casino_live', 'casino_roulette', 'casino_roulette_state',
+      'poker_action_route', 'poker_state_route'}, set()),
+    ('camera', '📷 Oglądanie kamery', 'strona kamery z podglądem drukarki i czatem',
+     {'camera', 'user_active', 'get_active_users', 'drukarka_okladka', 'drukarka_swiatlo', 'drukarka_wydruki'}, set()),
+    ('chat', '💬 Pisanie na czacie', 'wiadomości i pliki na czacie (czytać może)',
+     {'send_message', 'chat_upload'}, set()),
+    ('photos', '🖼️ Dodawanie zdjęć', 'nowe albumy i zdjęcia w galerii', {'add_album', 'add_image'}, set()),
+    ('news', '📰 Dodawanie newsów', 'nowe newsy', {'add_new'}, set()),
+    ('reactions', '❤️ Reakcje i lajki', 'reakcje pod newsami i na czacie, lajki zdjęć',
+     {'react_news', 'chat_react', 'like_image', 'like_print_photo'}, set()),
+    ('events', '📅 Wydarzenia i turnieje', 'dodawanie wydarzeń, zapisy, wyniki meczów, czasy Trackmanii',
+     {'add_entry', 'join_fifa_event', 'change_fifa_club', 'update_match', 'tm_save_time', 'tm_delete_time',
+      'tm_add_track', 'tm_delete_track'}, {'event'}),
+    ('print', '🖨️ Propozycje druku 3D', 'nowe propozycje, edycja, zdjęcia wydruków',
+     {'print_new', 'print_edit', 'print_delete', 'print_photo_add', 'print_photo_delete', 'print_thumbnail_save'}, set()),
+    ('reports', '📝 Zgłoszenia i komentarze', 'nowe zgłoszenia i komentarze pod nimi',
+     {'add_comment'}, {'report', 'view_report'}),
+    ('quiz', '🧠 Udział w quizie', 'odpowiadanie w quizie', {'quiz_answer'}, set()),
+    ('profile', '👤 Zmiana profilu', 'avatar i ustawienia konta', set(), {'user_settings'}),
+]
+USER_PERMISSION_KEYS = [p[0] for p in USER_PERMISSIONS]
+USER_PERMISSION_NAMES = {p[0]: p[1] for p in USER_PERMISSIONS}
+PERMISSION_BY_ENDPOINT = {}        # endpoint -> (uprawnienie, tylko POST?)
+for _key, _name, _desc, _always, _post in USER_PERMISSIONS:
+    PERMISSION_BY_ENDPOINT.update({e: (_key, False) for e in _always})
+    PERMISSION_BY_ENDPOINT.update({e: (_key, True) for e in _post})
+MENU_PERMISSION = {'camera': 'camera', 'casino': 'casino'}   # zakładki menu chowane bez uprawnienia
+
 MENU_DEFAULT_LAYOUT = [{'key': k} for k in ('home', 'albums', 'news', 'games', 'camera', 'calendar', 'hof', 'upgrades', 'quiz')] + \
     [{'group': 'Dodatki', 'items': [{'key': k} for k in ('casino', 'activity', 'print', 'reports', 'users')]}]
 MENU_MAX_GROUPS = 8
@@ -740,6 +778,16 @@ def create_app():
         blocked_at = db.Column(db.DateTime)
         created_at = db.Column(db.DateTime, default=datetime.utcnow)   # konta sprzed 04.12.2026 nie mają daty
         last_seen = db.Column(db.DateTime)                             # ostatnie kliknięcie na stronie (zapis co USER_SEEN_EVERY)
+        denied = db.Column(db.Text)          # JSON: wyłączone uprawnienia (USER_PERMISSIONS); puste = wszystko wolno
+
+        def denied_set(self):
+            try:
+                return set(json.loads(self.denied or '[]')) & set(USER_PERMISSION_KEYS)
+            except ValueError:
+                return set()
+
+        def can(self, perm):
+            return self.is_admin != "0" or perm not in self.denied_set()
 
     class Albums(db.Model):
         __tablename__ = 'albums'
@@ -1271,6 +1319,7 @@ def create_app():
             ('user', 'blocked_at', "DATETIME"),
             ('user', 'created_at', "DATETIME"),
             ('user', 'last_seen', "DATETIME"),
+            ('user', 'denied', "TEXT"),
         ] if db.engine.dialect.name == 'sqlite' else []):
             existing = [row[1] for row in db.session.execute(db.text(f'PRAGMA table_info({table})'))]
             if column not in existing:
@@ -1483,12 +1532,18 @@ def create_app():
             return {'key': e['key'], 'label': e.get('label') or label, 'url': url_for(endpoint), 'active': active,
                     'badge': badge}
 
+        def allowed(e):     # zakładka bez uprawnienia (np. kamera wyłączona w /panel/uzytkownicy) znika z menu
+            perm = MENU_PERMISSION.get(e.get('key'))
+            return not perm or not current_user.is_authenticated or current_user.can(perm)
+
         menu = []
         for e in menu_layout()[0]:
             if 'group' in e:
-                items = [entry(i) for i in e['items']]
+                items = [entry(i) for i in e['items'] if allowed(i)]
+                if not items:
+                    continue
                 menu.append({'group': e['group'], 'items': items, 'active': any(i['active'] for i in items)})
-            else:
+            elif allowed(e):
                 menu.append(entry(e))
         return {'nav_menu': menu}
 
@@ -1755,9 +1810,11 @@ def create_app():
             rows.append({'user': u, 'content': content, 'content_total': sum(content.values()),
                          'light_total': sum(n for t, n in per.items() if t in USER_LIGHT_TABLES)})
         counts = {'all': len(users), 'blocked': sum(1 for u in users if u.blocked),
+                  'limited': sum(1 for u in users if u.denied_set()),
                   'unconfirmed': sum(1 for u in users if not u.confirmed),
                   'admins': sum(1 for u in users if u.is_admin != "0")}
-        return render_template('panel_uzytkownicy.html', rows=rows, counts=counts, labels=USER_TABLE_LABELS)
+        return render_template('panel_uzytkownicy.html', rows=rows, counts=counts, labels=USER_TABLE_LABELS,
+                               permissions=USER_PERMISSIONS, perm_names=USER_PERMISSION_NAMES)
 
     @app.route('/panel/uzytkownicy/<int:user_id>/<action>', methods=['POST'])
     @login_required
@@ -1786,6 +1843,12 @@ def create_app():
         elif action == 'odblokuj':
             user.blocked, user.blocked_at, user.blocked_reason = False, None, None
             flash(f'Konto {user.username} odblokowane.', 'success')
+        elif action == 'uprawnienia':
+            allowed = set(request.form.getlist('perm'))
+            denied = [k for k in USER_PERMISSION_KEYS if k not in allowed]
+            user.denied = json.dumps(denied) if denied else None
+            flash(f'{user.username}: ' + ('może wszystko.' if not denied else
+                  'wyłączone: ' + ', '.join(USER_PERMISSION_NAMES[k] for k in denied) + '.'), 'success')
         elif action == 'admin':
             user.is_admin = "0" if user.is_admin != "0" else "1"
             flash(f'{user.username}: ' + ('nadano admina.' if user.is_admin != "0" else 'odebrano admina.'), 'success')
@@ -1814,6 +1877,22 @@ def create_app():
     def load_user(user_id):
         user = User.query.get(int(user_id))
         return None if user is None or user.blocked else user   # zablokowany = wylogowany przy następnym kliknięciu
+
+    @app.before_request
+    def check_permissions():
+        # uprawnienia z /panel/uzytkownicy - wyłączona rzecz = strona wraca na główną, a zapytania JS dostają 403
+        rule = PERMISSION_BY_ENDPOINT.get(request.endpoint or '')
+        if not rule or not current_user.is_authenticated or current_user.is_admin != "0":
+            return None
+        perm, post_only = rule
+        if (post_only and request.method != 'POST') or perm not in current_user.denied_set():
+            return None
+        message = f'Admin wyłączył Ci: {USER_PERMISSION_NAMES[perm]}. Napisz do niego, jeśli to pomyłka.'
+        wants_page = request.method == 'GET' and 'text/html' in request.headers.get('Accept', '')
+        if not wants_page:
+            return jsonify({'ok': False, 'error': message}), 403
+        flash(message, 'warning')
+        return redirect(url_for('index'))
 
     @app.before_request
     def remember_last_seen():

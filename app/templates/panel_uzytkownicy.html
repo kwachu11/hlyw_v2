@@ -4,7 +4,8 @@
 <h2>👥 Użytkownicy</h2>
 <p class="text-muted small mb-2">
     Kont: {{ counts.all }} · nieaktywnych (bez kliknięcia w link): {{ counts.unconfirmed }} · zablokowanych: {{ counts.blocked }}
-    · adminów: {{ counts.admins }}.
+    · z ograniczeniami: {{ counts.limited }} · adminów: {{ counts.admins }}.
+    🔧 Uprawnienia = co konto może robić (granie, kamera, czat, zdjęcia...); przeglądanie strony zostaje.
     Zablokowane konto nie zaloguje się, a zalogowane wylatuje przy następnym kliknięciu - jego wpisy zostają na stronie.
     Usunąć można tylko konto bez wpisów (czat, gry, zdjęcia...), np. bota zaraz po rejestracji.
 </p>
@@ -15,6 +16,7 @@
         <button type="button" class="active" data-f="all">Wszyscy</button>
         <button type="button" data-f="unconfirmed">Nieaktywni</button>
         <button type="button" data-f="blocked">Zablokowani</button>
+        <button type="button" data-f="limited">Ograniczeni</button>
         <button type="button" data-f="admin">Admini</button>
         <button type="button" data-f="empty">Bez wpisów</button>
     </div>
@@ -28,7 +30,8 @@
     <tbody>
     {% for r in rows %}
     {% set u = r.user %}
-    <tr id="u{{ u.id }}" class="{{ 'hl-u-blocked' if u.blocked }}"
+    {% set denied = u.denied_set() %}
+    <tr id="u{{ u.id }}" class="{{ 'hl-u-blocked' if u.blocked }}" data-limited="{{ 1 if denied else 0 }}"
         data-search="{{ ('#' ~ u.id ~ ' ' ~ u.username ~ ' ' ~ u.email)|lower }}"
         data-unconfirmed="{{ 0 if u.confirmed else 1 }}" data-blocked="{{ 1 if u.blocked else 0 }}"
         data-admin="{{ 1 if u.is_admin != '0' else 0 }}" data-empty="{{ 1 if not r.content_total else 0 }}">
@@ -44,6 +47,10 @@
             {% elif not u.confirmed %}<span class="badge badge-warning">✉️ nieaktywne</span>
             {% else %}<span class="badge badge-success">aktywne</span>{% endif %}
             {% if u.is_admin != '0' %}<span class="badge badge-info">admin</span>{% endif %}
+            {% if denied and u.is_admin == '0' %}
+            <span class="badge badge-secondary" title="Wyłączone: {% for k in denied|sort %}{{ perm_names[k] }}{{ ', ' if not loop.last }}{% endfor %}">🔧 ograniczone: {{ denied|length }}</span>
+            <div class="small text-muted">bez: {% for p in permissions if p[0] in denied %}{{ p[1].split(' ', 1)[0] }}{% endfor %}</div>
+            {% endif %}
         </td>
         <td class="small text-nowrap">{{ (u.created_at or u.confirmed_on)|when if (u.created_at or u.confirmed_on) else '—' }}</td>
         <td class="small text-nowrap">{{ u.last_seen|when if u.last_seen else '—' }}</td>
@@ -60,6 +67,24 @@
             {% if not u.confirmed %}
             <form method="post" action="{{ act }}aktywuj"><button class="btn btn-sm btn-outline-success" title="Aktywuj bez maila">✅ Aktywuj</button></form>
             <form method="post" action="{{ act }}wyslij-link"><button class="btn btn-sm btn-outline-secondary" title="Wyślij jeszcze raz link aktywacyjny">✉️ Link</button></form>
+            {% endif %}
+            {% if u.id != current_user.id and u.is_admin == '0' %}
+            <details class="hl-u-perms">
+                <summary class="btn btn-sm btn-outline-light">🔧 Uprawnienia{% if denied %} ({{ permissions|length - denied|length }}/{{ permissions|length }}){% endif %}</summary>
+                <form method="post" action="{{ act }}uprawnienia" class="mt-1">
+                    {% for key, name, desc, _a, _p in permissions %}
+                    <label class="hl-u-perm" title="{{ desc }}">
+                        <input type="checkbox" name="perm" value="{{ key }}" {{ 'checked' if key not in denied }}> {{ name }}
+                        <span class="text-muted">- {{ desc }}</span>
+                    </label>
+                    {% endfor %}
+                    <div class="mt-1">
+                        <button type="button" class="btn btn-sm btn-link p-0 mr-2 hl-u-all">zaznacz wszystko</button>
+                        <button type="button" class="btn btn-sm btn-link p-0 mr-2 hl-u-none">odznacz wszystko</button>
+                    </div>
+                    <button class="btn btn-sm btn-primary mt-1">Zapisz uprawnienia</button>
+                </form>
+            </details>
             {% endif %}
             {% if u.id != current_user.id %}
                 {% if u.blocked %}
@@ -99,9 +124,15 @@
 .hl-u-actions { min-width: 250px; max-width: 330px; }
 .hl-u-actions form, .hl-u-actions details { display: inline-block; margin: 2px 2px 2px 0; vertical-align: top; }
 .hl-u-actions .btn { width: auto; }
-.hl-u-block summary { list-style: none; }
-.hl-u-block summary::-webkit-details-marker { display: none; }
+.hl-u-block summary, .hl-u-perms summary { list-style: none; }
+.hl-u-block summary::-webkit-details-marker, .hl-u-perms summary::-webkit-details-marker { display: none; }
 .hl-u-block[open] form { white-space: normal; min-width: 220px; }
+.hl-u-perms[open] { display: block; }
+.hl-u-perms form { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: 4px; padding: 8px; }
+.hl-u-perm { display: block; margin: 3px 0; cursor: pointer; font-family: var(--gta-font-text); font-size: .9rem;
+             letter-spacing: 0; text-transform: none; color: #e6e6ea; line-height: 1.25; }
+.hl-u-perm .text-muted { font-size: .78rem; }
+.hl-u-perms .btn-link { font-family: var(--gta-font-text); text-transform: none; letter-spacing: 0; font-size: .8rem; width: auto; }
 </style>
 <script>
 (function () {
@@ -120,6 +151,11 @@
         none.hidden = shown > 0;
     }
     search.addEventListener('input', apply);
+    document.querySelectorAll('.hl-u-perms').forEach(box => {
+        const set = on => box.querySelectorAll('input[name=perm]').forEach(c => { c.checked = on; });
+        box.querySelector('.hl-u-all').addEventListener('click', () => set(true));
+        box.querySelector('.hl-u-none').addEventListener('click', () => set(false));
+    });
     document.querySelectorAll('#u-filter button').forEach(b => b.addEventListener('click', () => {
         document.querySelectorAll('#u-filter button').forEach(x => x.classList.toggle('active', x === b));
         filter = b.dataset.f;
