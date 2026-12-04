@@ -137,6 +137,7 @@ SITE_SETTINGS = [
     ('countdown_home', 'bool', True, 'Na stronie głównej', 'Licznik (premiera, turniej...)'),
     ('countdown_camera', 'bool', True, 'Na stronie kamery', 'Licznik (premiera, turniej...)'),
     ('countdown_hide_days', 'int', 7, 'Schowaj po tylu dniach od daty', 'Licznik (premiera, turniej...)'),
+    ('camera_sound', 'bool', True, 'Kamera HLYW z dźwiękiem (wyłączone = sam obraz, dźwięk w ogóle nie jest wysyłany)', 'Kamera'),
     ('casino_on', 'bool', True, 'Kasyno otwarte (zamknięte widzi tylko admin)', 'Kasyno'),
     ('cash_per_hof_point', 'int', 100, 'Kasa $ za każdy punkt w Hall of Fame', 'Kasyno'),
     ('cash_per_game', 'int', 10, 'Kasa $ za każdą rozegraną grę (podstawa, nawet za 0 pkt)', 'Kasyno'),

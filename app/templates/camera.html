@@ -369,6 +369,7 @@ if (!customElements.get('video-rtc')) customElements.define('video-rtc', class e
     // drukarka: tylko obraz na żywo + własne Play/Stop. Stop realnie rozłącza (zamyka websocket, zwalnia bufor/RAM i łącze).
     let printerUrl = null;
     let withSound = false;                             // przycisk dźwięku tylko przy kamerze (drukarka nie ma mikrofonu)
+    const CAMERA_SOUND = {{ 'true' if site.camera_sound else 'false' }};   // przełącznik w /panel - bez dźwięku go2rtc w ogóle nie wysyła audio
     const stopBtn = document.getElementById('camera-stop');
     const playBtn = document.getElementById('camera-play');
     const fsBtn = document.getElementById('camera-fs');
@@ -396,6 +397,7 @@ if (!customElements.get('video-rtc')) customElements.define('video-rtc', class e
         videoEl.id = 'camera-video';
         videoEl.background = false;                    // rozłącz, gdy karta nieaktywna (oszczędza łącze)
         videoEl.mode = 'mse,mjpeg';                    // bez webrtc (brak UDP przez tunel) i bez hls
+        videoEl.media = withSound ? 'video,audio' : 'video';   // drukarka / kamera bez dźwięku - prosimy go2rtc tylko o obraz
         streamBox.insertBefore(videoEl, offline);
         if (videoEl.video) {
             videoEl.video.controls = false;            // bez natywnego suwaka - tylko nasze Play/Stop
@@ -459,7 +461,7 @@ if (!customElements.get('video-rtc')) customElements.define('video-rtc', class e
             printerUrl = url;
             offline.hidden = true;
             const isPrinter = btn.dataset.source === 'drukarka';
-            withSound = !isPrinter;
+            withSound = !isPrinter && CAMERA_SOUND;
             if (isPrinter) {
                 psStart();                             // panel statusu działa niezależnie od Play/Stop
                 loadPrints();                          // sekcja "Ostatnie wydruki"
