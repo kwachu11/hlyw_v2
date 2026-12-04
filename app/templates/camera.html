@@ -459,6 +459,7 @@ if (!customElements.get('video-rtc')) customElements.define('video-rtc', class e
         const url = btn.dataset.url;
         const kind = btn.dataset.kind || 'iframe';
         currentKey = btn.dataset.source; currentKind = url ? kind : null;
+        streamBox.classList.toggle('is-camera', currentKind === 'video' && currentKey !== 'drukarka');   // własna data kamery na obrazie
         stopVideo();
         psStop();
         hidePrinterControls();

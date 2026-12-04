@@ -298,6 +298,9 @@ a.hl-stat:hover { color: #ffcc00; text-decoration: none; }
 /* drukarka: własne Play/Stop + stan zatrzymany */
 .hl-stream.is-stopped { background: #000; aspect-ratio: 16 / 9; }   /* trzyma wymiar, gdy brak wideo */
 .hl-stream.is-stopped .hl-live, .hl-stream.is-stopped .hl-clock { display: none; }
+/* kamera HLYW ma własną datę w lewym górnym rogu - bez naszego zegara, „NA ŻYWO” w prawym rogu */
+.hl-stream.is-camera .hl-clock { display: none; }
+.hl-stream.is-camera .hl-live { left: auto; right: 10px; }
 .hl-stop { position: absolute; bottom: 10px; left: 10px; z-index: 4; width: auto; border: 0; border-radius: 4px; padding: 7px 12px;
            background: rgba(0,0,0,.6); color: #fff; font-weight: 700; cursor: pointer; font-family: var(--gta-font-ui, inherit); }
 .hl-stop:hover { background: var(--gta-red, #e74c3c); }
