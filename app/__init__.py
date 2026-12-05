@@ -146,6 +146,7 @@ SITE_SETTINGS = [
     ('casino_max_bet', 'int', 1000000, 'Największa stawka (na jedno rozdanie / zakręcenie)', 'Kasyno'),
     ('poker_big_blind', 'int', 20, 'Poker: duża ciemna (mała = połowa; wpisowe 20-100 dużych ciemnych)', 'Kasyno'),
     ('casino_big_win', 'int', 1000, 'Wygrana od tylu $ trafia do „Co się dzieje” (0 = nigdy)', 'Kasyno'),
+    ('print_status_mail', 'bool', True, 'Mail do autora propozycji przy każdej zmianie statusu', 'Druk 3D'),
 ]
 
 # Załączniki na czacie (jak na Messengerze): rodzaj -> rozszerzenia. Limit = client_max_body_size w nginx (50 MB).
@@ -168,6 +169,7 @@ MAIL_CATEGORIES = [
     ('mention', '💬 Oznaczenia na czacie', 'gdy ktoś oznaczy Cię na czacie przez @nick'),
     ('events', '📅 Wydarzenia i turnieje', 'zaproszenia na wydarzenia z kalendarza i turnieje FIFA'),
     ('news', '📰 Newsy i nowości', 'nowe newsy, albumy w galerii i ulepszenia strony'),
+    ('print', '🖨️ Moje propozycje druku 3D', 'gdy zmieni się status Twojej propozycji (zatwierdzona, w druku, wydrukowana, odrzucona)'),
     ('other', '📣 Inne ogłoszenia', 'stream na kamerze, premiery, gry, druk 3D'),
 ]
 MAIL_CATEGORY_KEYS = [key for key, _, _ in MAIL_CATEGORIES]
@@ -176,6 +178,7 @@ MAIL_CATEGORY_NAMES = {key: name for key, name, _ in MAIL_CATEGORIES}
 # Oznaczenia @nick na czacie: mail do oznaczonego najwyżej raz na tyle czasu (wpis w MailLog o tym temacie).
 CHAT_MENTION_COOLDOWN = timedelta(minutes=10)
 CHAT_MENTION_LOG = 'czat-oznaczenie'
+PRINT_STATUS_LOG = 'druk3d-status'   # MailLog maili do autora propozycji o zmianie statusu
 
 # Maile do użytkowników (/panel/maile). W temacie i treści: {nick}, {link_kamera}, {link_strona}.
 MAIL_TEMPLATES = {
@@ -3969,6 +3972,26 @@ def create_app():
         tasks.sort(key=lambda t: not t['match'])                  # pasujące do propozycji na początek
         return jsonify(ok=True, tasks=tasks[:16])
 
+    def notify_print_status(entry, with_photo=False):
+        """Mail do autora propozycji o nowym statusie - w tle; nie do siebie, nie gdy wyłączone w /panel lub w jego ustawieniach."""
+        user = entry.user
+        address = (user.email or '').strip() if user else ''
+        if (not site_settings()['print_status_mail'] or not user or user.id == current_user.id or not address
+                or not user.confirmed or user.blocked or not wants_mail(user, 'print')):
+            return
+        root = request.url_root
+        if 'hlyw.pl' in root:
+            root = 'https://hlyw.pl/'
+        name, _, icon = PRINT_STATUSES[entry.status]
+        prefs = mail_prefs_url(user, root, 'print')
+        html = render_template('mail_druk3d_status.html', nick=user.username, entry=entry, status=entry.status,
+                               status_name=name, icon=icon, with_photo=with_photo,
+                               url=root.rstrip('/') + url_for('print_detail', request_id=entry.id),
+                               site_url=root, prefs_url=prefs)
+        subject = f'{icon} Twoja propozycja druku „{entry.title}”: {name.lower()}'
+        threading.Thread(target=send_mail_jobs, args=([(user.id, address, subject, html, prefs)], PRINT_STATUS_LOG),
+                         daemon=True).start()
+
     @app.route('/druk3d/<int:request_id>/status', methods=['POST'])
     @login_required
     def print_set_status(request_id):
@@ -3979,7 +4002,8 @@ def create_app():
         elif not form.validate_on_submit():
             flash('Nie udało się zapisać - odśwież stronę i spróbuj ponownie.', 'danger')
         else:
-            if form.status.data != entry.status:
+            status_changed = form.status.data != entry.status
+            if status_changed:
                 entry.status = form.status.data
                 entry.status_at = datetime.utcnow()
                 entry.status_by = current_user.id
@@ -3987,6 +4011,8 @@ def create_app():
             photo_source, photo_error = finish_photo(entry, request.form.get('finish_photo') or '') \
                 if entry.status == 'wydrukowana' else (None, None)
             db.session.commit()
+            if status_changed:
+                notify_print_status(entry, bool(photo_source))
             flash(f'Zapisano. Status: {PRINT_STATUSES[entry.status][0]}.'
                   + (f' Dodano {photo_source}.' if photo_source else ''), 'success')
             if photo_error:
