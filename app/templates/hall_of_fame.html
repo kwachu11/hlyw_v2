@@ -19,7 +19,7 @@
                     <span class="hl-medal">{{ ['🥇', '🥈', '🥉'][loop.index0] }}</span>
                     <img src="{{ row.photo|avatar_url }}" class="hl-avatar" width="32" height="32" alt="">
                     <span>{{ row.username }}{{ crown(row.id) }}</span>
-                    <span class="hl-score">{{ row.high_score }}</span>
+                    <span class="hl-score">{{ game_score(c.game, row.high_score) }}</span>
                 </a>
                 {% else %}
                 <div class="hl-podium-row text-muted">Nikt jeszcze nie grał - pierwsze miejsce czeka!</div>
@@ -71,7 +71,7 @@
                 <div class="flex-grow-1">
                     <div class="hl-leader-score">{{ c.game.name }}</div>
                     <div class="hl-leader-name">👑 {{ c.leader.username }}</div>
-                    <div class="hl-leader-score">rekord: {{ c.leader.high_score }}</div>
+                    <div class="hl-leader-score">rekord: {{ game_score(c.game, c.leader.high_score) }}</div>
                 </div>
                 <img src="{{ c.leader.photo|avatar_url }}" class="hl-avatar" width="40" height="40" alt="">
             </a>

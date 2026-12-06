@@ -32,6 +32,8 @@
     .hl-ai { flex-direction: column; }
     .hl-ai-side { width: auto; }
     .hl-ai-side .list-group { max-height: 150px; overflow-y: auto; }
+    /* list-group to flex-kolumna: bez tego rozmowy ściskały się do ~17 px i tekst był ucięty */
+    .hl-ai-side .list-group-item { flex-shrink: 0; }
     .hl-ai-log { max-height: 60vh; }
 }
 </style>

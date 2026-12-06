@@ -15,6 +15,7 @@ import io
 import zipfile
 from urllib.parse import urlparse
 from sqlalchemy.exc import IntegrityError, OperationalError
+from sqlalchemy.orm import synonym
 from flask import render_template, redirect, url_for, request
 from flask_login import login_user, login_required, logout_user
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -1405,6 +1406,9 @@ def create_app():
         created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
         finished_at = db.Column(db.DateTime, nullable=True)
         user = db.relationship('User')
+        # nazwy jak w tabelach wyników gier - dzięki temu Hlywionerzy wchodzą do game_catalog() (Hall of Fame, liderzy na głównej)
+        points = synonym('won')
+        created_by = synonym('user_id')
 
     # Tworzenie tabel w bazie danych przy starcie aplikacji
     # Kilka workerów (gunicorn) startuje naraz i każdy woła create_all - gdy dwa jednocześnie
@@ -4418,7 +4422,16 @@ def create_app():
             current, previous = edition(model) if has_editions else (true(), None)
             games.append({'name': name, 'model': model, 'slug': slug, 'ranking': 'ranking_' + slug,
                           'icon': 'images/' + slug + '.svg', 'current': current, 'previous': previous})
+        # Hlywionerzy: wynik = wygrana w $, liczą się tylko skończone gry; w „Co się dzieje” mają własny wpis (feed=False)
+        games.append({'name': 'Hlywionerzy', 'model': HlywGame, 'slug': 'hlywionerzy', 'ranking': 'ranking_hlywionerzy',
+                      'icon': 'images/hlywionerzy.svg', 'current': HlywGame.status == 'koniec', 'previous': None,
+                      'money': True, 'feed': False})
         return games
+
+    @app.template_global('game_score')
+    def game_score(game, value):
+        """Wynik do wyświetlenia: punkty albo kwota w $ (Hlywionerzy)."""
+        return f'{money(value)} $' if game.get('money') else value
 
     def player_place(model, condition, user_id):
         """Miejsce, rekord i liczba prób gracza w rankingu - None, gdy nie grał."""
@@ -4434,7 +4447,7 @@ def create_app():
         user = User.query.get_or_404(user_id)
         stats = []
         for game in game_catalog():
-            stats.append({'name': game['name'], 'ranking': game['ranking'], 'has_editions': game['previous'] is not None,
+            stats.append({'name': game['name'], 'ranking': game['ranking'], 'money': game.get('money'), 'has_editions': game['previous'] is not None,
                           'current': player_place(game['model'], game['current'], user.id),
                           'previous': player_place(game['model'], game['previous'], user.id) if game['previous'] is not None else None})
         return render_template('profil.html', profile_user=user, stats=stats, profile_cash=user_money(user.id),
@@ -4491,7 +4504,8 @@ def create_app():
         parts = []
         for game in game_catalog():
             model = game['model']
-            parts.append(select(func.count(model.id)).scalar_subquery())
+            # liczone z warunkiem edycji - skończona gra w Hlywionerów zmienia odcisk, choć nie dodaje wiersza
+            parts.append(select(func.count(model.id)).where(game['current']).scalar_subquery())
             parts.append(select(func.max(model.id)).scalar_subquery())
         row = db.session.execute(select(*parts)).one()
         settings = site_settings()
@@ -5658,6 +5672,8 @@ def create_app():
 
         if want('game'):
             for game in game_catalog():
+                if game.get('feed') is False:
+                    continue
                 model = game['model']
                 top = db.session.query(func.max(model.points)).filter(game['current']).scalar()
                 rows = db.session.query(model.created_by, func.count(), func.max(model.points), func.max(model.created_at)) \

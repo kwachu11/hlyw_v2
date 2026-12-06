@@ -40,7 +40,7 @@
                     <td><a href="{{ url_for(game.ranking) }}">{{ game.name }}</a></td>
                     {% if game.current %}
                     <td class="hl-place">{% if place <= 3 %}<span class="hl-medal-emoji">{{ ['🥇', '🥈', '🥉'][place - 1] }}</span>{% else %}{{ place }}{% endif %} / {{ game.current.players }}</td>
-                    <td>{{ game.current.high_score }}</td>
+                    <td>{{ game_score(game, game.current.high_score) }}</td>
                     <td>{{ game.current.attempts }}</td>
                     {% else %}
                     <td colspan="3" class="text-muted">Jeszcze nie grał(a)</td>
