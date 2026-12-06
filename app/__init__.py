@@ -89,6 +89,24 @@ THUMBNAIL_SIZE = 480  # dłuższy bok miniatury w galerii (px)
 CAROUSEL_SIZE = 1600  # dłuższy bok zdjęcia w karuzeli na stronie głównej (oryginały mają po kilka MB)
 PRINT_THUMB_MAX_BYTES = 10 * 1024 * 1024  # większego obrazka z pliku 3MF nie rozpakowujemy
 
+# ===== Hlyw AI: lokalny model językowy na Raspberry Pi (llama.cpp / llama-server, API zgodne z OpenAI) =====
+# Adres: AI_URL (np. https://drukarka.hlyw.pl/v1) albo wyliczony z PRINTER_STATUS_URL (/status -> /v1);
+# token: AI_TOKEN albo PRINTER_CONTROL_TOKEN (llama-server --api-key). Pi liczy jedno zadanie naraz, więc
+# wszystko (czat i wymyślanie pytań) przechodzi przez jedną kolejkę w bazie, obsługiwaną przez jeden wątek.
+AI_NAME = 'Hlyw AI'
+AI_MAX_INPUT = 2000              # najdłuższa wiadomość od użytkownika (znaki)
+AI_HISTORY_CHARS = 4000          # ile ostatnich znaków rozmowy idzie do modelu (Pi czyta ~20 tokenów/s; 4000 znaków ≈ 1 min)
+AI_MAX_TOKENS = 400              # najdłuższa odpowiedź (Pi pisze ~1,3 tokena/s - to i tak ok. 5 minut)
+AI_STALE = timedelta(minutes=4)  # zadanie „w trakcie” bez postępu tyle czasu = wątek padł (restart gunicorna)
+AI_LEASE_SECONDS = 150           # wątek kolejki odnawia dzierżawę; po tylu sekundach bez odnowienia przejmie inny worker
+                                 # (dłużej niż najdłuższe „myślenie” Pi nad promptem, kiedy nie ma postępu do zapisania)
+AI_SYSTEM_PROMPT = (
+    'Jesteś Hlyw AI - asystentem strony hlyw.pl, na której spotyka się paczka znajomych (gry, galeria, kalendarz, '
+    'kasyno, druk 3D). Odpowiadasz zawsze po polsku, swobodnie i życzliwie. Piszesz zwięźle - zwykle od jednego '
+    'do czterech zdań, dłużej tylko wtedy, gdy ktoś prosi o szczegóły. Najwyżej jedna emotka w odpowiedzi. '
+    'Nie opisujesz swoich gestów ani min słowami w gwiazdkach (żadnego *uśmiech*, *mruga*). '
+    'Jeśli czegoś nie wiesz albo nie jesteś pewien, mówisz to wprost zamiast zmyślać.')
+
 # Panel sterowania (/panel, tylko admin): ustawienia trzymane w tabeli site_setting.
 # (klucz, typ, wartość domyślna, etykieta, grupa). Typy: bool, text, textarea, date (RRRR-MM-DD, puste = bez limitu), int,
 # datetime (RRRR-MM-DDTGG:MM, czas polski = czas serwera).
@@ -147,6 +165,19 @@ SITE_SETTINGS = [
     ('poker_big_blind', 'int', 20, 'Poker: duża ciemna (mała = połowa; wpisowe 20-100 dużych ciemnych)', 'Kasyno'),
     ('casino_big_win', 'int', 1000, 'Wygrana od tylu $ trafia do „Co się dzieje” (0 = nigdy)', 'Kasyno'),
     ('print_status_mail', 'bool', True, 'Mail do autora propozycji przy każdej zmianie statusu', 'Druk 3D'),
+    ('ai_on', 'bool', True, 'Czat Hlyw AI włączony (wyłączony widzi tylko admin)', 'Hlyw AI i Hlywionerzy'),
+    ('ai_daily_limit', 'int', 60, 'Czat: najwięcej wiadomości na osobę dziennie (0 = bez limitu)', 'Hlyw AI i Hlywionerzy'),
+    ('ai_system_prompt', 'textarea', AI_SYSTEM_PROMPT, 'Czat: instrukcja dla modelu (charakter Hlyw AI)',
+     'Hlyw AI i Hlywionerzy'),
+    ('hlyw_on', 'bool', True, 'Hlywionerzy włączeni (wyłączonych widzi tylko admin)', 'Hlyw AI i Hlywionerzy'),
+    ('hlyw_generate', 'bool', True, 'Claude (API) dopisuje nowe pytania, gdy w puli brakuje (potrzebny ANTHROPIC_API_KEY w .env)', 'Hlyw AI i Hlywionerzy'),
+    ('hlyw_pool_target', 'int', 40, 'Ile gotowych pytań trzymać na każdym z 5 poziomów trudności', 'Hlyw AI i Hlywionerzy'),
+    ('hlyw_seconds', 'int', 60, 'Czas na odpowiedź w sekundach (0 = bez limitu)', 'Hlyw AI i Hlywionerzy'),
+    ('hlyw_cash_divisor', 'int', 100, 'Na konto trafia wygrana z gry podzielona przez tyle (100 = 1%: 1,000,000 $ w grze = 10,000 $ na koncie; 1 = całość)',
+     'Hlyw AI i Hlywionerzy'),
+    ('hlyw_daily_cash_games', 'int', 3, 'Ile gier dziennie daje kasę $ (kolejne tylko do rankingu; 0 = bez limitu)',
+     'Hlyw AI i Hlywionerzy'),
+    ('hlyw_report_disable', 'int', 2, 'Pytanie znika z gry po tylu zgłoszeniach „błędne pytanie”', 'Hlyw AI i Hlywionerzy'),
 ]
 
 # Załączniki na czacie (jak na Messengerze): rodzaj -> rozszerzenia. Limit = client_max_body_size w nginx (50 MB).
@@ -252,7 +283,8 @@ MENU_ITEMS = {
     'albums': ('Galeria', 'albums', ('/album', '/add_album', '/add_image'), None),
     'news': ('Breaking News', 'news', ('/news', '/add_new'), None),
     'games': ('🎮 Gry', 'games', ('/games', '/ranking_', '/snake', '/tetris', '/dino', '/ice_tower', '/kolko_krzyzyk',
-                                 '/formula', '/gorka', '/skok'), None),
+                                 '/formula', '/gorka', '/skok', '/hlywionerzy'), None),
+    'ai': ('🤖 Hlyw AI', 'ai_chat', ('/ai',), None),
     'camera': ('Kamera', 'camera', ('/camera',), None),
     'calendar': ('Kalendarz', 'calendar', ('/calendar', '/add_entry', '/event'), None),
     'hof': ('🏆 Hall of Fame', 'hall_of_fame', ('/hall_of_fame', '/profil'), None),
@@ -272,7 +304,9 @@ USER_PERMISSIONS = [
      {'snake', 'tetris', 'dino', 'ice_tower', 'kolko_krzyzyk', 'formula', 'gorka', 'skok', 'game_run_start',
       'save_score', 'save_score_tetris', 'save_score_dino', 'save_score_ice_tower', 'save_score_kolko_krzyzyk',
       'save_score_formula', 'save_score_gorka', 'save_score_skok', 'skok_ghosts', 'skok_profile_save', 'skok_races',
-      'skok_race_create', 'skok_race_join', 'skok_race_leave', 'skok_race_start', 'skok_race_sync'}, set()),
+      'skok_race_create', 'skok_race_join', 'skok_race_leave', 'skok_race_start', 'skok_race_sync',
+      'hlywionerzy', 'hlyw_start', 'hlyw_answer', 'hlyw_lifeline', 'hlyw_quit', 'hlyw_report'}, set()),
+    ('ai', '🤖 Czat Hlyw AI', 'rozmowy z lokalnym AI', {'ai_chat', 'ai_send', 'ai_state', 'ai_stop', 'ai_delete'}, set()),
     ('casino', '🎰 Kasyno', 'blackjack, bakarat, ruletka, poker',
      {'casino', 'casino_baccarat', 'casino_blackjack', 'casino_live', 'casino_roulette', 'casino_roulette_state',
       'poker_action_route', 'poker_state_route'}, set()),
@@ -300,7 +334,7 @@ PERMISSION_BY_ENDPOINT = {}        # endpoint -> (uprawnienie, tylko POST?)
 for _key, _name, _desc, _always, _post in USER_PERMISSIONS:
     PERMISSION_BY_ENDPOINT.update({e: (_key, False) for e in _always})
     PERMISSION_BY_ENDPOINT.update({e: (_key, True) for e in _post})
-MENU_PERMISSION = {'camera': 'camera', 'casino': 'casino'}   # zakładki menu chowane bez uprawnienia
+MENU_PERMISSION = {'camera': 'camera', 'casino': 'casino', 'ai': 'ai'}   # zakładki menu chowane bez uprawnienia
 
 MENU_DEFAULT_LAYOUT = [{'key': k} for k in ('home', 'albums', 'news', 'games', 'camera', 'calendar', 'hof', 'upgrades', 'quiz')] + \
     [{'group': 'Dodatki', 'items': [{'key': k} for k in ('casino', 'activity', 'print', 'reports', 'users')]}]
@@ -351,6 +385,45 @@ GAME_CASH_GOOD = {
     'skok': 1500,              # przejazd 1,5x szybciej niż czas wzorcowy (1000 pkt = wzorcowy)
     'gorka': 1000,
 }
+# ===== Hlywionerzy - teleturniej z pytaniami wymyślanymi przez Hlyw AI =====
+# 12 pytań; kwoty gwarantowane po 2. i 7. pytaniu. Poziom trudności pytania (1-5) zależy od grającej kwoty.
+HLYW_AMOUNTS = [500, 1000, 2000, 5000, 10000, 20000, 40000, 75000, 125000, 250000, 500000, 1000000]
+HLYW_GUARANTEED = {1, 6}         # indeksy w HLYW_AMOUNTS (1,000 $ i 40,000 $)
+HLYW_LEVEL_TIER = [1, 1, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5]
+HLYW_TIERS = {   # poziom: (nazwa, opis dla modelu)
+    1: ('bardzo łatwe', 'bardzo łatwe - odpowiedź zna prawie każde dziecko w Polsce'),
+    2: ('łatwe', 'łatwe - wiedza ogólna, którą ma większość dorosłych'),
+    3: ('średnie', 'średnio trudne - trzeba się trochę znać na temacie'),
+    4: ('trudne', 'trudne - konkretna wiedza, którą ma mniej niż co piąta osoba'),
+    5: ('bardzo trudne', 'bardzo trudne - szczegółowa wiedza dla prawdziwych znawców tematu'),
+}
+HLYW_CATEGORIES = {   # kategoria: tematy (losowany jeden - pytania wychodzą bardziej różnorodne)
+    'Geografia': ['stolice państw', 'polskie miasta', 'rzeki i jeziora', 'góry', 'kontynenty i oceany', 'flagi',
+                  'województwa Polski', 'wyspy'],
+    'Historia Polski': ['królowie Polski', 'II wojna światowa', 'PRL', 'Solidarność', 'bitwy', 'rozbiory',
+                        'odzyskanie niepodległości'],
+    'Historia świata': ['starożytny Rzym', 'starożytny Egipt', 'odkrycia geograficzne', 'I wojna światowa',
+                        'rewolucje', 'wynalazki'],
+    'Piłka nożna': ['reprezentacja Polski', 'mistrzostwa świata', 'Liga Mistrzów', 'Ekstraklasa', 'słynni piłkarze',
+                    'zasady gry', 'kluby europejskie'],
+    'Sport': ['igrzyska olimpijskie', 'skoki narciarskie', 'Formuła 1', 'siatkówka', 'tenis', 'koszykówka',
+              'boks', 'lekkoatletyka'],
+    'Muzyka': ['polscy wykonawcy', 'zespoły rockowe', 'instrumenty', 'muzyka klasyczna', 'hity lat 90.', 'rap'],
+    'Film i seriale': ['polskie filmy', 'filmy Hollywood', 'seriale', 'bajki i animacje', 'aktorzy', 'Oscary'],
+    'Gry komputerowe': ['GTA', 'gry z lat 90.', 'konsole', 'Wiedźmin', 'gry sportowe', 'Minecraft', 'Nintendo'],
+    'Nauka': ['fizyka', 'chemia i pierwiastki', 'ciało człowieka', 'astronomia i kosmos', 'matematyka', 'wynalazcy'],
+    'Przyroda': ['zwierzęta', 'ptaki', 'rośliny', 'dinozaury', 'morza i oceany', 'pogoda'],
+    'Język polski': ['przysłowia', 'lektury szkolne', 'poeci i pisarze', 'ortografia', 'znaczenie słów',
+                     'frazeologizmy'],
+    'Kuchnia': ['polskie potrawy', 'kuchnia włoska', 'przyprawy', 'owoce i warzywa', 'napoje'],
+    'Motoryzacja': ['marki samochodów', 'polskie auta', 'przepisy drogowe', 'budowa samochodu', 'motocykle'],
+    'Technologia': ['komputery', 'internet', 'telefony', 'firmy technologiczne', 'skróty i pojęcia IT'],
+    'Rozmaitości': ['zwyczaje i święta', 'mitologia', 'religie świata', 'waluty', 'znane budowle', 'kolory i sztuka'],
+}
+HLYW_FRIEND_CORRECT = {1: 0.95, 2: 0.85, 3: 0.7, 4: 0.55, 5: 0.4}   # szansa, że „kumpel z telefonu” trafi
+HLYW_AUDIENCE_CORRECT = {1: 72, 2: 58, 3: 46, 4: 36, 5: 29}        # średni % publiczności na dobrą odpowiedź
+HLYW_GRACE_SECONDS = 4           # zapas na opóźnienie sieci przy limicie czasu na odpowiedź
+
 # Turbo Skok - wyścig platformowy na czas. Trasy (układ w templates/skok.html): klucz -> (nazwa, czas wzorcowy ms,
 # najkrótszy możliwy czas ms). Punkty za przejazd = 1000 * wzorcowy / czas (szybciej = więcej), najwyżej 3000.
 SKOK_TRACKS = {
@@ -1271,6 +1344,68 @@ def create_app():
         created_at = db.Column(db.DateTime, default=datetime.utcnow)
         user = db.relationship('User')
 
+    class AiConversation(db.Model):
+        """Rozmowa z Hlyw AI (widzi ją tylko autor)."""
+        id = db.Column(db.Integer, primary_key=True)
+        user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+        title = db.Column(db.String(80), nullable=False, default='Nowa rozmowa')
+        created_at = db.Column(db.DateTime, default=datetime.utcnow)
+        updated_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    class AiMessage(db.Model):
+        """Wiadomość w rozmowie. Odpowiedź AI powstaje jako wiersz 'queued' i jest dopisywana na bieżąco przez wątek
+        kolejki (status 'gen'), aż będzie 'done' / 'error' / 'stopped'. Przeglądarka odpytuje /ai/stan."""
+        id = db.Column(db.Integer, primary_key=True)
+        conversation_id = db.Column(db.Integer, db.ForeignKey('ai_conversation.id'), nullable=False, index=True)
+        user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+        role = db.Column(db.String(10), nullable=False)          # user / assistant
+        content = db.Column(db.Text, nullable=False, default='')
+        status = db.Column(db.String(10), nullable=False, default='done', index=True)
+        stop = db.Column(db.Boolean, nullable=False, default=False)   # użytkownik kliknął „Przerwij”
+        created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+        updated_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    class HlywQuestion(db.Model):
+        """Pytanie do Hlywionerów. answers = JSON z 4 odpowiedziami, correct = indeks dobrej (0-3)."""
+        id = db.Column(db.Integer, primary_key=True)
+        text = db.Column(db.String(300), nullable=False)
+        answers = db.Column(db.Text, nullable=False)
+        correct = db.Column(db.Integer, nullable=False)
+        tier = db.Column(db.Integer, nullable=False, index=True)       # 1-5, HLYW_TIERS
+        category = db.Column(db.String(40), nullable=False, default='')
+        topic = db.Column(db.String(60), nullable=False, default='')
+        active = db.Column(db.Boolean, nullable=False, default=True, index=True)
+        shown = db.Column(db.Integer, nullable=False, default=0)
+        right = db.Column(db.Integer, nullable=False, default=0)
+        reports = db.Column(db.Integer, nullable=False, default=0)
+        created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    class HlywReport(db.Model):
+        """Zgłoszenie „błędne pytanie” - jedno od osoby na pytanie."""
+        id = db.Column(db.Integer, primary_key=True)
+        question_id = db.Column(db.Integer, db.ForeignKey('hlyw_question.id'), nullable=False, index=True)
+        user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+        reason = db.Column(db.String(300), nullable=False, default='')
+        created_at = db.Column(db.DateTime, default=datetime.utcnow)
+        user = db.relationship('User')
+        __table_args__ = (db.UniqueConstraint('question_id', 'user_id'),)
+
+    class HlywGame(db.Model):
+        """Jedna gra w Hlywionerów. Stan (pytania, koła ratunkowe, czas) w JSON; dobre odpowiedzi zna tylko serwer.
+        level = indeks pytania, na którym gracz jest (0-11); won = wygrana w grze ($ z drabinki); cash = $ faktycznie dopisane do portfela
+        (won / hlyw_cash_divisor)."""
+        id = db.Column(db.Integer, primary_key=True)
+        user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+        status = db.Column(db.String(10), nullable=False, default='gra', index=True)   # gra / koniec
+        level = db.Column(db.Integer, nullable=False, default=0)
+        state = db.Column(db.Text, nullable=False, default='{}')
+        won = db.Column(db.Integer, nullable=False, default=0)
+        cash = db.Column(db.Integer, nullable=False, default=0)
+        ending = db.Column(db.String(10), nullable=True)   # wygrana / zla / czas / rezygnacja
+        created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+        finished_at = db.Column(db.DateTime, nullable=True)
+        user = db.relationship('User')
+
     # Tworzenie tabel w bazie danych przy starcie aplikacji
     # Kilka workerów (gunicorn) startuje naraz i każdy woła create_all - gdy dwa jednocześnie
     # zobaczą brak nowej tabeli, drugi dostaje "table already exists". Wtedy ponawiamy:
@@ -1536,6 +1671,9 @@ def create_app():
                     'badge': badge}
 
         def allowed(e):     # zakładka bez uprawnienia (np. kamera wyłączona w /panel/uzytkownicy) znika z menu
+            if e.get('key') == 'ai' and not site_settings()['ai_on'] and \
+                    not (current_user.is_authenticated and current_user.is_admin != "0"):
+                return False    # czat wyłączony w /panel - zakładkę widzi tylko admin
             perm = MENU_PERMISSION.get(e.get('key'))
             return not perm or not current_user.is_authenticated or current_user.can(perm)
 
@@ -4175,7 +4313,12 @@ def create_app():
         if site_settings()['casino_on']:
             top = CasinoWallet.query.filter(CasinoWallet.balance > 0).order_by(CasinoWallet.balance.desc()).first()
             casino_leader = top if top and top.user else None
-        return render_template('games.html', games=games, casino_on=site_settings()['casino_on'], casino_leader=casino_leader)
+        hlyw_leader = None
+        if site_settings()['hlyw_on'] or current_user.is_admin != "0":
+            hlyw_leader = HlywGame.query.filter(HlywGame.status == 'koniec', HlywGame.won > 0) \
+                .order_by(HlywGame.won.desc(), HlywGame.finished_at).first()
+        return render_template('games.html', games=games, casino_on=site_settings()['casino_on'], casino_leader=casino_leader,
+                               hlyw_on=site_settings()['hlyw_on'] or current_user.is_admin != "0", hlyw_leader=hlyw_leader)
 
     @app.route('/tetris', methods=['GET', 'POST'])
     @login_required
@@ -5660,6 +5803,14 @@ def create_app():
                 if q:
                     add('quiz', '🧠', user_id, f'quiz „{q.title}”: {plural(count, "odpowiedź", "odpowiedzi", "odpowiedzi")}',
                         url_for('quiz'), at)
+        if want('hlyw'):     # Hlywionerzy - tylko od drugiej kwoty gwarantowanej (40,000 $) w górę
+            for g in HlywGame.query.filter(HlywGame.finished_at > since,
+                                           HlywGame.won >= HLYW_AMOUNTS[max(HLYW_GUARANTEED)]).all():
+                text = (f'MILIONER! {money(g.won)} $ w Hlywionerach!' if g.won == HLYW_AMOUNTS[-1]
+                        else f'Hlywionerzy: wygrana {money(g.won)} $')
+                add('hlyw', '🏆' if g.won == HLYW_AMOUNTS[-1] else '💰', g.user_id,
+                    text + (f' (+{money(g.cash)} $ na konto)' if g.cash else ''), url_for('ranking_hlywionerzy'),
+                    g.finished_at)
         big_win = site_settings()['casino_big_win']
         if want('casino') and big_win > 0:
             for b in CasinoBet.query.filter(CasinoBet.created_at > since, CasinoBet.game.in_(list(CASINO_GAMES)),
@@ -7110,5 +7261,852 @@ def create_app():
     def ranking_gorka():
         ranking_data, rozegranych_gier = game_ranking(Gorka, true())
         return render_template('ranking_gorka.html', ranking_data=ranking_data, rozegranych_gier=rozegranych_gier)
+
+    # ===================== Hlyw AI (czat z lokalnym modelem na Raspberry Pi) =====================
+
+    def ai_config():
+        """(adres API /v1, token) - pusty adres = AI nie skonfigurowane."""
+        url = os.getenv('AI_URL') or ''
+        status_url = os.getenv('PRINTER_STATUS_URL') or ''
+        if not url and status_url.endswith('/status'):
+            url = status_url[:-len('/status')] + '/v1'
+        return url.rstrip('/'), os.getenv('AI_TOKEN') or os.getenv('PRINTER_CONTROL_TOKEN') or ''
+
+    def ai_request(path, payload=None, timeout=30):
+        import urllib.request as _ur
+        url, token = ai_config()
+        if not url:
+            raise RuntimeError('AI nie jest skonfigurowane (brak AI_URL / PRINTER_STATUS_URL)')
+        # User-Agent jawnie - domyślny "Python-urllib" Cloudflare blokuje jako bota
+        headers = {'User-Agent': 'hlyw-ai/1.0', 'Content-Type': 'application/json'}
+        if token:
+            headers['Authorization'] = 'Bearer ' + token
+        data = json.dumps(payload).encode() if payload is not None else None
+        return _ur.urlopen(_ur.Request(url + path, data=data, headers=headers, method='POST' if data else 'GET'),
+                           timeout=timeout)
+
+    def ai_stream(messages, max_tokens, temperature=0.7, extra=None, on_text=None):
+        """Rozmowa -> odpowiedź modelu, strumieniowo (Cloudflare zrywa połączenie po 100 s ciszy, a strumień
+        co chwilę coś przysyła). on_text(tekst_dotąd) wołane przy każdym kawałku; zwraca False = przerwij."""
+        # kara za powtórzenia - bez niej mały model potrafi się zapętlić („*uśmiechnięty* *uśmiechnięty* …”)
+        payload = {'messages': messages, 'max_tokens': max_tokens, 'temperature': temperature, 'stream': True,
+                   'cache_prompt': True, 'top_p': 0.9, 'top_k': 40, 'min_p': 0.05,
+                   'repeat_penalty': 1.15, 'repeat_last_n': 256}
+        payload.update(extra or {})
+        text = ''
+        with ai_request('/chat/completions', payload, timeout=180) as resp:
+            for raw in resp:
+                line = raw.decode('utf-8', 'replace').strip()
+                if not line.startswith('data:'):
+                    continue
+                data = line[5:].strip()
+                if data == '[DONE]':
+                    break
+                try:
+                    choices = json.loads(data).get('choices') or []
+                except ValueError:
+                    continue
+                piece = (choices[0].get('delta') or {}).get('content') if choices else None
+                if piece:
+                    text += piece
+                    if on_text and on_text(text) is False:
+                        break
+        return text
+
+    AI_ACTION_RE = re.compile(r'\s*(?<!\*)\*(?!\*)\s*((?:szeroki |lekki |radosny |wielki )?(?:uśmie|uśmiech|śmie|mrug|chicho|puszcza|'
+                              r'macha|kiwa|klaszcze|przytula|wzrusza|zamyśl|smile|wink|grin|laugh)[^*\n]{0,30})\*(?!\*)',
+                              re.IGNORECASE)
+
+    def ai_clean(text):
+        """Bez „gestów” w gwiazdkach, które mały model lubi dopisywać (*uśmiech*, *mruga*) - obok emotki wyglądają głupio."""
+        return AI_ACTION_RE.sub('', text)
+
+    def ai_ping():
+        """(działa?, model, ms) - do panelu admina."""
+        started = time.time()
+        try:
+            with ai_request('/models', timeout=8) as resp:
+                models = json.loads(resp.read()).get('data') or []
+            name = (models[0].get('id') if models else '') or ''
+            return True, os.path.basename(name).replace('.gguf', ''), int((time.time() - started) * 1000)
+        except Exception as e:
+            return False, str(e)[:120], None
+
+    # --- kolejka: jeden wątek na cały serwis (dzierżawa w site_setting), bo Pi liczy jedno zadanie naraz ---
+
+    AI_LEASE_KEY = 'ai_worker_lease'
+    ai_worker = {'thread': None, 'kick_at': 0, 'fail_at': 0}
+
+    def ai_lease(token, release=False, key=AI_LEASE_KEY):
+        """Bierze / odnawia dzierżawę (True = jest nasza) - jeden wątek na cały serwis mimo kilku workerów gunicorna.
+        Wartość: '<czas>|<token>' - stały format, więc porównanie tekstów = porównanie czasów."""
+        now = time.time()
+        try:
+            if db.session.get(SiteSetting, key) is None:
+                db.session.add(SiteSetting(key=key, value=''))
+                db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+        stale = f'{now - AI_LEASE_SECONDS:015.3f}'
+        value = '' if release else f'{now:015.3f}|{token}'
+        mine = SiteSetting.value.like(f'%|{token}')
+        query = SiteSetting.query.filter(SiteSetting.key == key,
+                                         mine if release else db.or_(SiteSetting.value < stale, mine))
+        ok = query.update({SiteSetting.value: value}, synchronize_session=False) == 1
+        db.session.commit()
+        return ok
+
+    def ai_kick():
+        """Uruchamia wątek kolejki w tym workerze, jeśli jest co robić (a dzierżawy nie trzyma inny worker)."""
+        thread = ai_worker['thread']
+        if thread and thread.is_alive():
+            return
+        if not ai_config()[0] or time.time() - ai_worker['fail_at'] < 60:
+            return
+        if AiMessage.query.filter_by(status='queued').first() is None:
+            return
+        ai_worker['thread'] = threading.Thread(target=ai_worker_loop, args=(uuid.uuid4().hex[:12],), daemon=True)
+        ai_worker['thread'].start()
+
+    @app.before_request
+    def ai_kick_sometimes():
+        # wątki mogą zniknąć (restart workera) - co 30 s przy okazji ruchu na stronie sprawdzamy, czy jest co robić
+        if time.time() - ai_worker['kick_at'] > 30 and not (request.endpoint or '').startswith('static'):
+            ai_worker['kick_at'] = time.time()
+            for kick in (ai_kick, hlyw_kick):
+                try:
+                    kick()
+                except Exception as e:
+                    db.session.rollback()
+                    app.logger.warning('%s: %s', kick.__name__, e)
+
+    def ai_worker_loop(token):
+        with app.app_context():
+            idle_since = renewed_at = time.time()
+            try:
+                if not ai_lease(token):
+                    return
+                while True:
+                    if time.time() - renewed_at > 20:      # odnawiamy co 20 s, nie przy każdym obrocie pętli
+                        renewed_at = time.time()
+                        if not ai_lease(token):
+                            break
+                    # odpowiedzi, które utknęły (wątek padł w trakcie) - kończymy z komunikatem
+                    AiMessage.query.filter(AiMessage.status.in_(['gen']), AiMessage.updated_at < datetime.utcnow() - AI_STALE) \
+                        .update({AiMessage.status: 'error'}, synchronize_session=False)
+                    db.session.commit()
+                    job = AiMessage.query.filter_by(status='queued').order_by(AiMessage.id).first()
+                    if job:
+                        if AiMessage.query.filter_by(id=job.id, status='queued') \
+                                .update({AiMessage.status: 'gen', AiMessage.updated_at: datetime.utcnow()}) == 1:
+                            db.session.commit()
+                            ai_answer(job.id, token)
+                        else:
+                            db.session.rollback()
+                        idle_since = time.time()
+                        continue
+                    if time.time() - idle_since > 300:
+                        break
+                    time.sleep(2)
+            except Exception as e:
+                app.logger.exception('ai_worker: %s', e)
+                ai_worker['fail_at'] = time.time()
+            finally:
+                try:
+                    db.session.rollback()
+                    ai_lease(token, release=True)
+                except Exception:
+                    pass
+                db.session.remove()
+
+    def ai_answer(message_id, token):
+        """Liczy odpowiedź Hlyw AI na wiadomość 'gen' i dopisuje ją do bazy na bieżąco."""
+        msg = db.session.get(AiMessage, message_id)
+        user = db.session.get(User, msg.user_id)
+        history = AiMessage.query.filter(AiMessage.conversation_id == msg.conversation_id, AiMessage.id < msg.id,
+                                         AiMessage.content != '').order_by(AiMessage.id.desc()).limit(40).all()
+        turns, size = [], 0
+        for h in history:      # od najnowszej - ile się zmieści
+            size += len(h.content)
+            if turns and size > AI_HISTORY_CHARS:
+                break
+            turns.append({'role': 'assistant' if h.role == 'assistant' else 'user', 'content': h.content[-AI_HISTORY_CHARS:]})
+        turns.reverse()
+        while turns and turns[0]['role'] != 'user':
+            turns.pop(0)
+        system = (site_settings()['ai_system_prompt'] or AI_SYSTEM_PROMPT).strip()
+        system += f'\nRozmawiasz z użytkownikiem o nicku {user.username if user else "gość"}. ' \
+                  f'Dziś jest {datetime.now().strftime("%d.%m.%Y")}.'
+        state = {'saved': 0, 'renew': time.time()}
+
+        def progress(text):
+            now = time.time()
+            if now - state['saved'] < 0.6:
+                return True
+            state['saved'] = now
+            if now - state['renew'] > 20:
+                state['renew'] = now
+                ai_lease(token)
+            row = AiMessage.query.filter_by(id=message_id).with_entities(AiMessage.stop).first()
+            if row is None or row.stop:
+                return False
+            AiMessage.query.filter_by(id=message_id).update({AiMessage.content: ai_clean(text),
+                                                             AiMessage.updated_at: datetime.utcnow()})
+            db.session.commit()
+            return True
+
+        try:
+            text = ai_stream([{'role': 'system', 'content': system}] + turns, AI_MAX_TOKENS, temperature=0.6,
+                             on_text=progress)
+            stopped = (AiMessage.query.filter_by(id=message_id).with_entities(AiMessage.stop).first() or (True,))[0]
+            AiMessage.query.filter_by(id=message_id).update({
+                AiMessage.content: ai_clean(text).strip() or ('' if stopped else '(pusta odpowiedź)'),
+                AiMessage.status: 'stopped' if stopped else 'done', AiMessage.updated_at: datetime.utcnow()})
+            db.session.commit()
+        except Exception as e:
+            db.session.rollback()
+            app.logger.warning('ai_answer %s: %s', message_id, e)
+            ai_worker['fail_at'] = time.time()
+            AiMessage.query.filter_by(id=message_id).update({AiMessage.status: 'error', AiMessage.updated_at: datetime.utcnow()})
+            db.session.commit()
+
+    # --- strona czatu ---
+
+    def ai_closed():
+        """Komunikat, gdy czat jest wyłączony dla tej osoby (admin może zawsze)."""
+        if not site_settings()['ai_on'] and current_user.is_admin == "0":
+            return 'Czat Hlyw AI jest teraz wyłączony.'
+        if not ai_config()[0]:
+            return 'Hlyw AI nie jest jeszcze podłączone (brak adresu malinki).'
+        return None
+
+    def ai_message_json(m):
+        return {'id': m.id, 'role': m.role, 'content': m.content, 'status': m.status, 'when': when_label(m.created_at)}
+
+    def ai_queue_position(msg):
+        """Którzy jesteśmy w kolejce do malinki (1 = następni)."""
+        busy = AiMessage.query.filter_by(status='gen').count()
+        return busy + AiMessage.query.filter(AiMessage.status == 'queued', AiMessage.id < msg.id).count() + 1
+
+    @app.route('/ai')
+    @login_required
+    def ai_chat():
+        closed = ai_closed()
+        if closed and current_user.is_admin == "0" and not site_settings()['ai_on']:
+            flash(closed, 'warning')
+            return redirect(url_for('index'))
+        conversations = AiConversation.query.filter_by(user_id=current_user.id) \
+            .order_by(AiConversation.updated_at.desc()).limit(50).all()
+        current = request.args.get('c', type=int)
+        if current and not any(c.id == current for c in conversations):
+            current = None
+        return render_template('ai.html', conversations=conversations, current=current, closed=closed, ai_name=AI_NAME)
+
+    @app.route('/ai/stan')
+    @login_required
+    def ai_state():
+        conv = AiConversation.query.filter_by(id=request.args.get('c', type=int), user_id=current_user.id).first()
+        if not conv:
+            return jsonify({'ok': True, 'messages': [], 'pending': None})
+        messages = AiMessage.query.filter_by(conversation_id=conv.id).order_by(AiMessage.id.desc()).limit(100).all()
+        messages.reverse()
+        pending = next((m for m in messages if m.status in ('queued', 'gen')), None)
+        info = None
+        if pending:
+            info = {'id': pending.id, 'status': pending.status,
+                    'position': ai_queue_position(pending) if pending.status == 'queued' else 0}
+        return jsonify({'ok': True, 'title': conv.title, 'messages': [ai_message_json(m) for m in messages], 'pending': info})
+
+    @app.route('/ai/wyslij', methods=['POST'])
+    @login_required
+    def ai_send():
+        closed = ai_closed()
+        if closed:
+            return jsonify({'ok': False, 'error': closed}), 403
+        data = request.get_json(silent=True) or {}
+        text = str(data.get('text') or '').strip()
+        if not text:
+            return jsonify({'ok': False, 'error': 'Napisz coś.'}), 400
+        if len(text) > AI_MAX_INPUT:
+            return jsonify({'ok': False, 'error': f'Za długie - najwyżej {AI_MAX_INPUT} znaków.'}), 400
+        if AiMessage.query.filter(AiMessage.user_id == current_user.id, AiMessage.status.in_(['queued', 'gen'])).first():
+            return jsonify({'ok': False, 'error': f'{AI_NAME} jeszcze odpowiada na poprzednią wiadomość.'}), 429
+        limit = site_settings()['ai_daily_limit']
+        if limit > 0 and current_user.is_admin == "0":
+            midnight = datetime.combine(date.today(), datetime.min.time()) - (datetime.now() - datetime.utcnow())
+            used = AiMessage.query.filter(AiMessage.user_id == current_user.id, AiMessage.role == 'user',
+                                          AiMessage.created_at >= midnight).count()
+            if used >= limit:
+                return jsonify({'ok': False, 'error': f'Dzienny limit {limit} wiadomości wyczerpany - wróć jutro.'}), 429
+        conv = None
+        if data.get('c'):
+            conv = AiConversation.query.filter_by(id=int(data['c']), user_id=current_user.id).first()
+        if not conv:
+            title = ' '.join(text.split())
+            conv = AiConversation(user_id=current_user.id, title=(title[:60] + '…') if len(title) > 60 else title)
+            db.session.add(conv)
+            db.session.flush()
+        now = datetime.utcnow()
+        conv.updated_at = now
+        db.session.add(AiMessage(conversation_id=conv.id, user_id=current_user.id, role='user', content=text,
+                                 status='done', created_at=now, updated_at=now))
+        db.session.add(AiMessage(conversation_id=conv.id, user_id=current_user.id, role='assistant', content='',
+                                 status='queued', created_at=now, updated_at=now))
+        db.session.commit()
+        ai_worker['fail_at'] = 0      # nowa wiadomość = próbujemy od razu, nawet jeśli malinka niedawno nie odpowiadała
+        ai_kick()
+        return jsonify({'ok': True, 'c': conv.id})
+
+    @app.route('/ai/przerwij', methods=['POST'])
+    @login_required
+    def ai_stop():
+        conv_id = (request.get_json(silent=True) or {}).get('c')
+        msgs = AiMessage.query.filter(AiMessage.conversation_id == conv_id, AiMessage.user_id == current_user.id,
+                                      AiMessage.status.in_(['queued', 'gen'])).all()
+        for m in msgs:
+            m.stop = True
+            if m.status == 'queued':
+                m.status = 'stopped'
+        db.session.commit()
+        return jsonify({'ok': True})
+
+    @app.route('/ai/usun', methods=['POST'])
+    @login_required
+    def ai_delete():
+        conv = AiConversation.query.filter_by(id=(request.get_json(silent=True) or {}).get('c'),
+                                              user_id=current_user.id).first()
+        if conv:
+            AiMessage.query.filter_by(conversation_id=conv.id).delete(synchronize_session=False)
+            db.session.delete(conv)
+            db.session.commit()
+        return jsonify({'ok': True})
+
+    # ===================== Hlywionerzy =====================
+
+    def hlyw_norm(text):
+        text = unicodedata.normalize('NFKD', str(text or '').lower())
+        text = ''.join(c for c in text if not unicodedata.combining(c)).replace('ł', 'l')
+        return ' '.join(re.findall(r'[a-z0-9]+', text))
+
+    def hlyw_pool_counts():
+        rows = db.session.query(HlywQuestion.tier, func.count()).filter(HlywQuestion.active.is_(True)) \
+            .group_by(HlywQuestion.tier).all()
+        counts = {tier: 0 for tier in HLYW_TIERS}
+        counts.update({tier: n for tier, n in rows})
+        return counts
+
+    def hlyw_needed_tier():
+        """Poziom, na którym brakuje pytań najbardziej (None = pula pełna albo wymyślanie wyłączone)."""
+        s = site_settings()
+        if not (s['hlyw_on'] and s['hlyw_generate']) or s['hlyw_pool_target'] <= 0:
+            return None
+        counts = hlyw_pool_counts()
+        tier = min(counts, key=lambda t: (counts[t], t))
+        return tier if counts[tier] < s['hlyw_pool_target'] else None
+
+    # Pytania wymyśla Claude przez API (Bielik na malince za często zmyślał fakty: w teście 1 dobre pytanie na godzinę).
+    # Osobny wątek z własną dzierżawą - nie zajmuje malinki, czat działa niezależnie. Klucz: ANTHROPIC_API_KEY w .env.
+    HLYW_GEN_LEASE_KEY = 'hlyw_gen_lease'
+    HLYW_CLAUDE_MODEL = os.getenv('HLYW_CLAUDE_MODEL', 'claude-opus-5-5')
+    hlyw_gen = {'thread': None, 'fail_at': 0, 'stats': {'ok': 0, 'odrzucone': 0, 'bledy': 0}, 'last': ''}
+    HLYW_SCHEMA = {
+        'type': 'object',
+        'properties': {'pytania': {'type': 'array', 'items': {
+            'type': 'object',
+            'properties': {
+                'kategoria': {'type': 'string', 'enum': list(HLYW_CATEGORIES)},
+                'pytanie': {'type': 'string'},
+                'poprawna': {'type': 'string'},
+                'bledne': {'type': 'array', 'items': {'type': 'string'}},
+            },
+            'required': ['kategoria', 'pytanie', 'poprawna', 'bledne'],
+            'additionalProperties': False,
+        }}},
+        'required': ['pytania'],
+        'additionalProperties': False,
+    }
+    HLYW_AUTHOR = (
+        'Jesteś autorem pytań do teleturnieju „Hlywionerzy” (w stylu „Milionerów”) na stronie paczki polskich znajomych '
+        'po trzydziestce. Każde pytanie ma cztery odpowiedzi, z których dokładnie jedna jest poprawna.\n'
+        'Zasady:\n'
+        '- Poprawna odpowiedź musi być pewnym, sprawdzalnym faktem, który nie zmienia się z czasem. Nie pytaj o obecnych '
+        'mistrzów, rekordy, które mogą paść, aktualne stanowiska, ceny ani wydarzenia z ostatnich miesięcy. Jeśli nie masz '
+        'stuprocentowej pewności co do faktu - wymyśl inne pytanie.\n'
+        '- Pytanie ma być jednoznaczne, bez podchwytliwości i bez zależności od interpretacji.\n'
+        '- Trzy błędne odpowiedzi mają być wiarygodne i tego samego rodzaju co poprawna (miasto - miasta, rok - lata), '
+        'ale jednoznacznie błędne. Nigdy ta sama odpowiedź w innej formie (np. dla „Praga” błędne to „Wiedeń”, '
+        '„Budapeszt”, „Bratysława”).\n'
+        '- Odpowiedzi krótkie: najwyżej 5 słów, bez nawiasów, przecinków i wyliczanek. Pytanie najwyżej 200 znaków.\n'
+        '- Pytanie nie może zdradzać odpowiedzi ani zawierać jej słów.\n'
+        '- Poprawna polszczyzna; mile widziane polskie akcenty i pytania z humorem, ale fakty zawsze prawdziwe.\n'
+        '- Trudność: poziom 1 - wie prawie każde dziecko w Polsce; 2 - wiedza ogólna większości dorosłych; '
+        '3 - trzeba się trochę znać; 4 - wie mniej niż co piąta osoba; 5 - szczegółowa wiedza dla znawców.')
+
+    def hlyw_same_answer(a, b):
+        """„Praga” i „Pragę” - ta sama odpowiedź w innej odmianie (wspólny początek, różnica w końcówce)."""
+        common = len(os.path.commonprefix([a, b]))
+        return common >= 4 and common >= min(len(a), len(b)) - 2
+
+    def hlyw_kick():
+        """Uruchamia wątek wymyślania pytań, gdy w puli brakuje (i jest klucz API)."""
+        thread = hlyw_gen['thread']
+        if thread and thread.is_alive():
+            return
+        if not os.getenv('ANTHROPIC_API_KEY') or time.time() - hlyw_gen['fail_at'] < 600 or not hlyw_needed_tier():
+            return
+        hlyw_gen['thread'] = threading.Thread(target=hlyw_gen_loop, args=(uuid.uuid4().hex[:12],), daemon=True)
+        hlyw_gen['thread'].start()
+
+    def hlyw_gen_loop(token):
+        with app.app_context():
+            try:
+                for _ in range(40):          # najwyżej tyle paczek za jednym uruchomieniem
+                    tier = hlyw_needed_tier()
+                    if not tier or not ai_lease(token, key=HLYW_GEN_LEASE_KEY) or not hlyw_generate_batch(tier):
+                        break
+            except Exception as e:
+                app.logger.exception('hlyw_gen: %s', e)
+                hlyw_gen['fail_at'] = time.time()
+            finally:
+                try:
+                    db.session.rollback()
+                    ai_lease(token, release=True, key=HLYW_GEN_LEASE_KEY)
+                except Exception:
+                    pass
+                db.session.remove()
+
+    def hlyw_generate_batch(tier, count=10):
+        """Paczka nowych pytań na poziomie `tier` od Claude. True = coś dodano (można prosić o następną)."""
+        import anthropic
+        stats = hlyw_gen['stats']
+        counts = dict(db.session.query(HlywQuestion.category, func.count())
+                      .filter(HlywQuestion.tier == tier, HlywQuestion.active.is_(True)).group_by(HlywQuestion.category).all())
+        # najpierw kategorie, których na tym poziomie jest najmniej
+        categories = sorted(HLYW_CATEGORIES, key=lambda c: (counts.get(c, 0), random.random()))[:count]
+        existing = [q.text for q in HlywQuestion.query.filter_by(tier=tier).order_by(HlywQuestion.id.desc()).limit(300)]
+        prompt = (f'Poziom trudności: {tier} z 5 - {HLYW_TIERS[tier][1]}.\n'
+                  f'Wymyśl {len(categories)} pytań, po jednym z każdej kategorii (w nawiasie przykładowe tematy):\n'
+                  + '\n'.join(f'- {c} ({", ".join(HLYW_CATEGORIES[c])})' for c in categories))
+        if existing:
+            prompt += ('\n\nTe pytania już są w grze - nie powtarzaj ich ani nie pytaj o to samo innymi słowami:\n'
+                       + '\n'.join('- ' + t for t in existing))
+        try:
+            client = anthropic.Anthropic(timeout=600, max_retries=2)
+            # fallbacks: gdyby filtr bezpieczeństwa odrzucił prośbę, API samo ponawia ją na innym modelu
+            response = client.beta.messages.create(
+                model=HLYW_CLAUDE_MODEL, max_tokens=16000, betas=['server-side-fallback-2026-07-01'],
+                fallbacks='default', system=HLYW_AUTHOR,
+                output_config={'effort': 'high', 'format': {'type': 'json_schema', 'schema': HLYW_SCHEMA}},
+                messages=[{'role': 'user', 'content': prompt}])
+        except anthropic.AuthenticationError:
+            return hlyw_gen_failed('zły klucz ANTHROPIC_API_KEY')
+        except anthropic.PermissionDeniedError:
+            return hlyw_gen_failed('klucz API nie ma uprawnień (albo brak środków na koncie)')
+        except anthropic.RateLimitError:
+            return hlyw_gen_failed('limit zapytań API - spróbuję za 10 minut')
+        except anthropic.APIStatusError as e:
+            return hlyw_gen_failed(f'błąd API {e.status_code}: {str(e.message)[:100]}')
+        except anthropic.APIConnectionError:
+            return hlyw_gen_failed('brak połączenia z API')
+        if response.stop_reason in ('refusal', 'max_tokens'):
+            return hlyw_gen_failed(f'API zakończyło: {response.stop_reason}')
+        try:
+            items = json.loads(next(b.text for b in response.content if b.type == 'text'))['pytania']
+        except (StopIteration, ValueError, KeyError) as e:
+            return hlyw_gen_failed(f'zła odpowiedź API: {e}')
+        added = 0
+        for item in items:
+            category = item.get('kategoria') if item.get('kategoria') in HLYW_CATEGORIES else 'Rozmaitości'
+            why = hlyw_add_question(tier, category, item.get('pytanie'), item.get('poprawna'), item.get('bledne') or [])
+            if why:
+                stats['odrzucone'] += 1
+                hlyw_gen['last'] = f'odrzucone ({why}): {str(item.get("pytanie"))[:80]}'
+            else:
+                added += 1
+        stats['ok'] += added
+        usage = response.usage
+        hlyw_gen['last'] = f'poziom {tier}: dodane {added} z {len(items)} (tokeny: {usage.input_tokens} we, ' \
+                           f'{usage.output_tokens} wy)'
+        return added > 0
+
+    def hlyw_gen_failed(why):
+        db.session.rollback()
+        hlyw_gen['stats']['bledy'] += 1
+        hlyw_gen['last'] = f'błąd: {why}'
+        hlyw_gen['fail_at'] = time.time()
+        app.logger.warning('hlyw_gen: %s', why)
+        return False
+
+    def hlyw_add_question(tier, category, question, good, wrong):
+        """Zapisuje pytanie po prostych sprawdzeniach. Zwraca powód odrzucenia albo None (dodane)."""
+        question = ' '.join(str(question or '').split())
+        good = ' '.join(str(good or '').split()).rstrip('.')
+        wrong = [' '.join(str(w).split()).rstrip('.') for w in wrong][:3]
+        if not question.endswith('?'):
+            question = question.rstrip('.') + '?'
+        answers = [good] + wrong
+        normalized = [hlyw_norm(a) for a in answers]
+        if len(wrong) != 3 or len(set(normalized)) != 4 or not all(normalized) or \
+                any(hlyw_same_answer(a, b) for i, a in enumerate(normalized) for b in normalized[i + 1:]):
+            return 'powtórzone odpowiedzi'
+        if len(normalized[0]) > 3 and normalized[0] in hlyw_norm(question):
+            return 'odpowiedź w pytaniu'
+        if any(len(a) > 40 or len(a.split()) > 6 or re.search(r'[()\[\],;/|]', a) for a in answers):
+            return 'dziwne odpowiedzi'
+        if len(question) < 15 or len(question) > 220 or question.count('?') > 1:
+            return 'dziwne pytanie'
+        words = set(hlyw_norm(question).split())
+        for other in HlywQuestion.query.with_entities(HlywQuestion.text).all():
+            other_words = set(hlyw_norm(other.text).split())
+            if words and other_words and len(words & other_words) / len(words | other_words) > 0.6:
+                return 'podobne już jest'
+        order = random.sample(range(4), 4)
+        db.session.add(HlywQuestion(text=question, answers=json.dumps([answers[j] for j in order], ensure_ascii=False),
+                                    correct=order.index(0), tier=tier, category=category, topic='Claude'))
+        db.session.commit()
+        return None
+
+    # --- gra ---
+
+    def hlyw_closed():
+        if not site_settings()['hlyw_on'] and current_user.is_admin == "0":
+            return 'Hlywionerzy są teraz wyłączeni.'
+        return None
+
+    def hlyw_seen_ids(user_id):
+        seen = set()
+        for g in HlywGame.query.filter_by(user_id=user_id).order_by(HlywGame.id.desc()).limit(40):
+            seen.update(json.loads(g.state or '{}').get('q', []))
+        return seen
+
+    def hlyw_pick(user_id, level, exclude):
+        """Pytanie na dany szczebel: najpierw właściwy poziom i niewidziane, potem widziane, potem sąsiednie poziomy."""
+        tier = HLYW_LEVEL_TIER[level]
+        seen = hlyw_seen_ids(user_id)
+        for t in sorted(HLYW_TIERS, key=lambda t: (abs(t - tier), -t)):
+            base = HlywQuestion.query.filter(HlywQuestion.active.is_(True), HlywQuestion.tier == t,
+                                             ~HlywQuestion.id.in_(exclude or [0]))
+            for query in (base.filter(~HlywQuestion.id.in_(seen or [0])), base):
+                q = query.order_by(func.random()).first()
+                if q:
+                    return q
+        return None
+
+    def hlyw_guaranteed(level):
+        """Kwota gwarantowana przy złej odpowiedzi na szczeblu `level`."""
+        done = [i for i in HLYW_GUARANTEED if i < level]
+        return HLYW_AMOUNTS[max(done)] if done else 0
+
+    def hlyw_finish(game, state, ending, won):
+        """Koniec gry: wygrana, kasa $ do portfela (raz - warunek na status), wynik dla gracza."""
+        cash = 0
+        if won > 0 and state.get('cash'):
+            cash = won // max(1, site_settings()['hlyw_cash_divisor'])
+        changed = HlywGame.query.filter_by(id=game.id, status='gra').update({
+            HlywGame.status: 'koniec', HlywGame.won: won, HlywGame.cash: cash, HlywGame.ending: ending,
+            HlywGame.state: json.dumps(state), HlywGame.finished_at: datetime.utcnow()}, synchronize_session=False)
+        if changed and cash:
+            casino_wallet(game.user_id)
+            CasinoWallet.query.filter_by(user_id=game.user_id) \
+                .update({CasinoWallet.balance: CasinoWallet.balance + cash}, synchronize_session=False)
+        db.session.commit()
+        db.session.refresh(game)
+        return changed
+
+    def hlyw_view(game):
+        """Stan gry dla przeglądarki - bez dobrej odpowiedzi, dopóki pytanie trwa."""
+        state = json.loads(game.state or '{}')
+        limit = site_settings()['hlyw_seconds']
+        view = {'id': game.id, 'status': game.status, 'level': game.level, 'amounts': HLYW_AMOUNTS,
+                'guaranteed': sorted(HLYW_GUARANTEED), 'used': state.get('used', []), 'cash': bool(state.get('cash')),
+                'won': game.won, 'won_cash': game.cash, 'ending': game.ending, 'seconds': limit}
+        qid = state['q'][game.level] if game.level < len(state.get('q', [])) else None
+        q = db.session.get(HlywQuestion, qid) if qid else None
+        if q:
+            removed = state.get('removed', {}).get(str(game.level), [])
+            view['question'] = {'id': q.id, 'text': q.text, 'answers': json.loads(q.answers), 'removed': removed,
+                                'tier': HLYW_TIERS[q.tier][0], 'category': q.category}
+            if limit > 0 and game.status == 'gra':
+                view['time_left'] = max(0, min(limit, int(limit - (time.time() - state.get('asked_at', time.time())))))
+            phone = state.get('phone')
+            if phone and phone.get('level') == game.level:
+                view['phone'] = phone
+            audience = state.get('audience')
+            if audience and audience.get('level') == game.level:
+                view['audience'] = audience['perc']
+            if game.status == 'koniec':
+                view['correct'] = q.correct
+                view['picked'] = state.get('picked')
+        if game.status == 'koniec':
+            view['reported'] = [r.question_id for r in HlywReport.query.filter_by(user_id=game.user_id)
+                                .filter(HlywReport.question_id.in_(state.get('q', []) or [0]))]
+            view['history'] = []
+            for i, hid in enumerate(state.get('q', [])):
+                hq = db.session.get(HlywQuestion, hid)
+                if hq:
+                    view['history'].append({'id': hq.id, 'text': hq.text, 'answer': json.loads(hq.answers)[hq.correct],
+                                            'amount': HLYW_AMOUNTS[i]})
+        return view
+
+    def hlyw_current(user_id):
+        game = HlywGame.query.filter_by(user_id=user_id, status='gra').order_by(HlywGame.id.desc()).first()
+        if game:
+            state = json.loads(game.state)
+            limit = site_settings()['hlyw_seconds']
+            # gracz zamknął stronę i czas minął - gra kończy się jak przy złej odpowiedzi
+            if limit > 0 and time.time() - state.get('asked_at', time.time()) > limit + HLYW_GRACE_SECONDS:
+                state['picked'] = None
+                hlyw_finish(game, state, 'czas', hlyw_guaranteed(game.level))
+        return game
+
+    def hlyw_save(game, old_state, state, values=None):
+        """Zapis stanu tylko, jeśli nikt go w międzyczasie nie zmienił (podwójne kliknięcie, dwie karty)."""
+        values = dict(values or {})
+        values[HlywGame.state] = json.dumps(state)
+        changed = HlywGame.query.filter_by(id=game.id, status='gra', state=old_state) \
+            .update(values, synchronize_session=False) == 1
+        db.session.commit()
+        db.session.refresh(game)
+        return changed
+
+    @app.route('/hlywionerzy')
+    @login_required
+    def hlywionerzy():
+        closed = hlyw_closed()
+        if closed:
+            flash(closed, 'warning')
+            return redirect(url_for('games'))
+        game = hlyw_current(current_user.id)
+        last = HlywGame.query.filter_by(user_id=current_user.id, status='koniec').order_by(HlywGame.id.desc()).first()
+        s = site_settings()
+        best = db.session.query(func.max(HlywGame.won)).filter(HlywGame.user_id == current_user.id).scalar() or 0
+        return render_template('hlywionerzy.html', game=hlyw_view(game) if game and game.status == 'gra' else None,
+                               last=hlyw_view(last) if last else None, best=best, amounts=HLYW_AMOUNTS,
+                               guaranteed=sorted(HLYW_GUARANTEED), pool=sum(hlyw_pool_counts().values()),
+                               cash_left=hlyw_cash_games_left(current_user.id), divisor=max(1, s['hlyw_cash_divisor']))
+
+    def hlyw_cash_games_left(user_id):
+        """Ile dziś jeszcze gier da kasę $ (None = bez limitu)."""
+        limit = site_settings()['hlyw_daily_cash_games']
+        if limit <= 0:
+            return None
+        midnight = datetime.combine(date.today(), datetime.min.time()) - (datetime.now() - datetime.utcnow())
+        played = HlywGame.query.filter(HlywGame.user_id == user_id, HlywGame.created_at >= midnight,
+                                       HlywGame.state.like('%"cash": true%')).count()
+        return max(0, limit - played)
+
+    @app.route('/hlywionerzy/start', methods=['POST'])
+    @login_required
+    def hlyw_start():
+        closed = hlyw_closed()
+        if closed:
+            return jsonify({'ok': False, 'error': closed}), 403
+        game = hlyw_current(current_user.id)
+        if game and game.status == 'gra':
+            return jsonify({'ok': True, 'game': hlyw_view(game)})
+        if sum(hlyw_pool_counts().values()) < len(HLYW_AMOUNTS):
+            return jsonify({'ok': False, 'error': f'{AI_NAME} jeszcze wymyśla pytania - zajrzyj za chwilę.'}), 409
+        q = hlyw_pick(current_user.id, 0, [])
+        left = hlyw_cash_games_left(current_user.id)
+        state = {'q': [q.id], 'asked_at': time.time(), 'used': [], 'removed': {}, 'cash': left is None or left > 0}
+        game = HlywGame(user_id=current_user.id, state=json.dumps(state))
+        q.shown += 1
+        db.session.add(game)
+        db.session.commit()
+        return jsonify({'ok': True, 'game': hlyw_view(game)})
+
+    def hlyw_game_or_error():
+        game = hlyw_current(current_user.id)
+        if not game:
+            return None, (jsonify({'ok': False, 'error': 'Nie masz rozpoczętej gry.'}), 404)
+        if game.status != 'gra':
+            return None, (jsonify({'ok': True, 'game': hlyw_view(game)}), 200)
+        return game, None
+
+    @app.route('/hlywionerzy/odpowiedz', methods=['POST'])
+    @login_required
+    def hlyw_answer():
+        game, error = hlyw_game_or_error()
+        if error:
+            return error
+        data = request.get_json(silent=True) or {}
+        if data.get('level') != game.level:
+            return jsonify({'ok': True, 'game': hlyw_view(game)})     # odpowiedź na stare pytanie (druga karta)
+        old = game.state
+        state = json.loads(old)
+        q = db.session.get(HlywQuestion, state['q'][game.level])
+        try:
+            picked = int(data.get('answer'))
+        except (TypeError, ValueError):
+            picked = -1
+        limit = site_settings()['hlyw_seconds']
+        late = limit > 0 and time.time() - state['asked_at'] > limit + HLYW_GRACE_SECONDS
+        if picked not in range(4) or late:
+            state['picked'] = None
+            hlyw_finish(game, state, 'czas', hlyw_guaranteed(game.level))
+            return jsonify({'ok': True, 'game': hlyw_view(game)})
+        state['picked'] = picked
+        if picked != q.correct:
+            hlyw_finish(game, state, 'zla', hlyw_guaranteed(game.level))
+            return jsonify({'ok': True, 'game': hlyw_view(game)})
+        q.right += 1
+        if game.level == len(HLYW_AMOUNTS) - 1:
+            hlyw_finish(game, state, 'wygrana', HLYW_AMOUNTS[-1])
+            return jsonify({'ok': True, 'game': hlyw_view(game)})
+        nxt = hlyw_pick(current_user.id, game.level + 1, state['q'])
+        if not nxt:     # pula się skończyła - gracz zabiera to, co ma
+            hlyw_finish(game, state, 'rezygnacja', HLYW_AMOUNTS[game.level])
+            return jsonify({'ok': True, 'game': hlyw_view(game)})
+        nxt.shown += 1
+        state['q'].append(nxt.id)
+        state.pop('picked', None)
+        state['asked_at'] = time.time() + 3      # 3 s na pokazanie dobrej odpowiedzi, zanim ruszy zegar
+        if not hlyw_save(game, old, state, {HlywGame.level: game.level + 1}):
+            db.session.rollback()
+        return jsonify({'ok': True, 'correct': q.correct, 'game': hlyw_view(game)})
+
+    @app.route('/hlywionerzy/kolo', methods=['POST'])
+    @login_required
+    def hlyw_lifeline():
+        game, error = hlyw_game_or_error()
+        if error:
+            return error
+        kind = (request.get_json(silent=True) or {}).get('kind')
+        old = game.state
+        state = json.loads(old)
+        if kind not in ('5050', 'telefon', 'publicznosc') or kind in state.get('used', []):
+            return jsonify({'ok': False, 'error': 'To koło już wykorzystane.'}), 400
+        q = db.session.get(HlywQuestion, state['q'][game.level])
+        removed = state.get('removed', {}).get(str(game.level), [])
+        visible = [i for i in range(4) if i not in removed]
+        wrong = [i for i in visible if i != q.correct]
+        letters = 'ABCD'
+        if kind == '5050':
+            state.setdefault('removed', {})[str(game.level)] = random.sample([i for i in range(4) if i != q.correct], 2)
+        elif kind == 'telefon':
+            friends = [u.username for u in User.query.filter(User.id != current_user.id, User.last_seen.isnot(None))
+                       .order_by(User.last_seen.desc()).limit(15)] or \
+                      [u.username for u in User.query.filter(User.id != current_user.id).order_by(func.random()).limit(15)] or \
+                      ['Kumpel']
+            chance = HLYW_FRIEND_CORRECT[q.tier] + (0.1 if len(visible) == 2 else 0)
+            right = random.random() < chance
+            pick = q.correct if right or not wrong else random.choice(wrong)
+            # pewność kumpla trochę zależy od tego, czy trafił - ale nie zdradza tego wprost
+            mood = random.choices(['pewny', 'raczej', 'strzal'], weights=[5, 3, 1] if right else [1, 3, 3])[0]
+            text = {'pewny': f'Słuchaj, to na sto procent {letters[pick]}. Zaznaczaj i nie kombinuj!',
+                    'raczej': f'Hmm... wydaje mi się, że {letters[pick]}. Ale głowy nie dam.',
+                    'strzal': f'Stary, nie mam pojęcia. Strzelałbym w {letters[pick]}, ale to czysta loteria.'}[mood]
+            state['phone'] = {'level': game.level, 'name': random.choice(friends), 'text': text}
+        else:
+            share = HLYW_AUDIENCE_CORRECT[q.tier] + random.gauss(0, 8) + (15 if len(visible) == 2 else 0)
+            share = max(12, min(95, share))
+            weights = {i: random.random() + 0.2 for i in wrong}
+            total = sum(weights.values()) or 1
+            perc = [0] * 4
+            perc[q.correct] = round(share)
+            for i in wrong:
+                perc[i] = round((100 - perc[q.correct]) * weights[i] / total)
+            perc[q.correct] += 100 - sum(perc)
+            state['audience'] = {'level': game.level, 'perc': perc}
+        state.setdefault('used', []).append(kind)
+        if not hlyw_save(game, old, state):
+            db.session.rollback()
+        return jsonify({'ok': True, 'game': hlyw_view(game)})
+
+    @app.route('/hlywionerzy/rezygnuje', methods=['POST'])
+    @login_required
+    def hlyw_quit():
+        game, error = hlyw_game_or_error()
+        if error:
+            return error
+        state = json.loads(game.state)
+        state['picked'] = None
+        hlyw_finish(game, state, 'rezygnacja', HLYW_AMOUNTS[game.level - 1] if game.level > 0 else 0)
+        return jsonify({'ok': True, 'game': hlyw_view(game)})
+
+    @app.route('/hlywionerzy/zglos', methods=['POST'])
+    @login_required
+    def hlyw_report():
+        data = request.get_json(silent=True) or {}
+        qid = data.get('question')
+        if qid not in hlyw_seen_ids(current_user.id):
+            return jsonify({'ok': False, 'error': 'Możesz zgłosić tylko pytanie, które dostałeś.'}), 400
+        q = db.session.get(HlywQuestion, qid)
+        try:
+            db.session.add(HlywReport(question_id=qid, user_id=current_user.id, reason=str(data.get('reason') or '')[:300]))
+            db.session.flush()
+        except IntegrityError:
+            db.session.rollback()
+            return jsonify({'ok': True, 'already': True})
+        q.reports += 1
+        if q.reports >= max(1, site_settings()['hlyw_report_disable']):
+            q.active = False
+        db.session.commit()
+        return jsonify({'ok': True})
+
+    @app.route('/ranking_hlywionerzy')
+    @login_required
+    def ranking_hlywionerzy():
+        rows = db.session.query(HlywGame.user_id, func.max(HlywGame.won), func.count(), func.sum(HlywGame.cash),
+                                func.sum(db.case((HlywGame.won == HLYW_AMOUNTS[-1], 1), else_=0))) \
+            .filter(HlywGame.status == 'koniec').group_by(HlywGame.user_id).all()
+        users = {u.id: u for u in User.query.filter(User.id.in_([r[0] for r in rows] or [0]))}
+        ranking = sorted(({'user': users[uid], 'best': best or 0, 'games': n, 'cash': cash or 0, 'millions': mil or 0}
+                          for uid, best, n, cash, mil in rows if uid in users), key=lambda r: (-r['best'], -r['millions'], r['games']))
+        recent = HlywGame.query.filter_by(status='koniec').order_by(HlywGame.finished_at.desc()).limit(15).all()
+        return render_template('ranking_hlywionerzy.html', ranking=ranking, recent=recent,
+                               games_played=HlywGame.query.filter_by(status='koniec').count())
+
+    @app.route('/hlywionerzy/admin', methods=['GET', 'POST'])
+    @login_required
+    def hlyw_admin():
+        if current_user.is_admin == "0":
+            abort(404)
+        if request.method == 'POST' and request.form.get('action') == 'generuj':
+            hlyw_gen['fail_at'] = 0      # ręczny start: bez czekania 10 minut po ostatnim błędzie
+            hlyw_kick()
+            flash('Wymyślanie pytań uruchomione - odśwież stronę za minutę.' if os.getenv('ANTHROPIC_API_KEY')
+                  else 'Brak ANTHROPIC_API_KEY w pliku .env.', 'info')
+            return redirect(url_for('hlyw_admin', widok=request.args.get('widok', 'zgloszone')))
+        if request.method == 'POST':
+            q = HlywQuestion.query.get_or_404(request.form.get('id', type=int))
+            action = request.form.get('action')
+            if action == 'wlacz':
+                q.active, q.reports = True, 0
+                HlywReport.query.filter_by(question_id=q.id).delete()
+            elif action == 'wylacz':
+                q.active = False
+            elif action == 'usun':
+                HlywReport.query.filter_by(question_id=q.id).delete()
+                db.session.delete(q)
+            elif action == 'popraw':
+                answers = [' '.join(request.form.get(f'a{i}', '').split())[:70] for i in range(4)]
+                text = ' '.join(request.form.get('text', '').split())[:300]
+                correct = request.form.get('correct', type=int)
+                if text and all(answers) and correct in range(4):
+                    q.text, q.answers, q.correct = text, json.dumps(answers, ensure_ascii=False), correct
+                    q.tier = min(5, max(1, request.form.get('tier', type=int) or q.tier))
+                    q.active, q.reports = True, 0
+                    HlywReport.query.filter_by(question_id=q.id).delete()
+            db.session.commit()
+            flash('Zapisane.', 'success')
+            return redirect(url_for('hlyw_admin', widok=request.args.get('widok', 'zgloszone')))
+        view = request.args.get('widok', 'zgloszone')
+        query = HlywQuestion.query
+        if view == 'zgloszone':
+            query = query.filter(db.or_(HlywQuestion.reports > 0, HlywQuestion.active.is_(False)))
+        elif view.isdigit():
+            query = query.filter(HlywQuestion.tier == int(view))
+        questions = query.order_by(HlywQuestion.id.desc()).limit(200).all()
+        reports = {}
+        for r in HlywReport.query.filter(HlywReport.question_id.in_([q.id for q in questions] or [0])):
+            reports.setdefault(r.question_id, []).append(r)
+        return render_template('hlywionerzy_admin.html', questions=questions, reports=reports, view=view,
+                               counts=hlyw_pool_counts(), tiers=HLYW_TIERS, ping=ai_ping(), worker=hlyw_gen,
+                               worker_alive=bool(hlyw_gen['thread'] and hlyw_gen['thread'].is_alive()),
+                               api_key=bool(os.getenv('ANTHROPIC_API_KEY')), model=HLYW_CLAUDE_MODEL,
+                               queue=AiMessage.query.filter(AiMessage.status.in_(['queued', 'gen'])).count(),
+                               disabled=HlywQuestion.query.filter_by(active=False).count(),
+                               target=site_settings()['hlyw_pool_target'], json=json)
 
     return app

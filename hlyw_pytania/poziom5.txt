@@ -1,0 +1,197 @@
+# Poziom 5 - bardzo trudne (pytania 11-12 w grze). Format: Kategoria|Pytanie?|Poprawna|Błędna|Błędna|Błędna
+Geografia|Jaka jest stolica Bhutanu?|Thimphu|Katmandu|Dhaka|Lhasa
+Geografia|Jaka jest stolica Burkina Faso?|Wagadugu|Bamako|Niamey|Dakar
+Geografia|Jaka jest stolica Kirgistanu?|Biszkek|Duszanbe|Aszchabad|Taszkent
+Geografia|Jaka jest stolica Paragwaju?|Asunción|Montevideo|La Paz|Sucre
+Geografia|Jaki kraj ma najwięcej jezior na świecie?|Kanada|Finlandia|Rosja|Szwecja
+Geografia|Jak nazywa się najniżej położony punkt Polski?|Raczki Elbląskie|Żuławy Wiślane|Jezioro Drużno|Ujście Wisły
+Geografia|Która rzeka jest najdłuższa w Azji?|Jangcy|Huang He|Mekong|Ob
+Geografia|Jak nazywa się najwyższy wulkan Europy?|Elbrus|Etna|Wezuwiusz|Hekla
+Geografia|Jakie państwo jest najmniejsze na świecie pod względem powierzchni?|Watykan|Monako|San Marino|Nauru
+Geografia|Jaka jest stolica Mjanmy od 2005 roku?|Naypyidaw|Rangun|Mandalaj|Bangkok
+Geografia|Jak nazywa się najbardziej wysunięty na południe punkt Polski?|Opołonek|Tarnica|Halicz|Krzemieniec
+Geografia|Jak nazywa się cieśnina między Azją a Ameryką Północną?|Beringa|Magellana|Drake’a|Hudsona
+Geografia|Jaka jest stolica Tanzanii według konstytucji?|Dodoma|Dar es Salaam|Arusza|Zanzibar
+Geografia|Jakie jezioro jest największe w Afryce?|Wiktorii|Tanganika|Malawi|Czad
+Geografia|Która z gmin leży najbliżej geometrycznego środka Polski?|Piątek|Łódź|Kutno|Łęczyca
+Historia Polski|W którym roku odbył się zjazd w Łęczycy, na którym wydano pierwsze prawo kościelne w Polsce?|1180|1138|1228|1311
+Historia Polski|Jak nazywał się kronikarz, autor „Roczników, czyli kronik sławnego Królestwa Polskiego”?|Jan Długosz|Gall Anonim|Wincenty Kadłubek|Marcin Kromer
+Historia Polski|W którym roku zawarto pokój w Oliwie kończący potop szwedzki?|1660|1655|1667|1648
+Historia Polski|Jak nazywał się rozejm z 1667 roku, w którym Polska oddała Rosji Kijów i Smoleńsk?|Andruszowski|Deuliński|Polanowski|Grzymułtowski
+Historia Polski|W którym roku założono Akademię Krakowską?|1364|1400|1410|1333
+Historia Polski|Kto był pierwszym prezydentem II Rzeczypospolitej?|Gabriel Narutowicz|Stanisław Wojciechowski|Ignacy Mościcki|Józef Piłsudski
+Historia Polski|Jak nazywa się przywilej z 1505 roku: „nic nowego bez zgody wspólnej”?|Nihil novi|Neminem captivabimus|Liberum veto|Pacta conventa
+Historia Polski|Kto był pierwszym posłem, który zerwał sejm przez liberum veto w 1652 roku?|Władysław Siciński|Jerzy Lubomirski|Janusz Radziwiłł|Hieronim Radziejowski
+Historia Polski|W którym roku Bolesław Chrobry przyłączył Grody Czerwieńskie?|1018|1002|1025|992
+Historia Polski|Jak nazywał się ostatni książę z dynastii Piastów śląskich zmarły w 1675 roku?|Jerzy Wilhelm|Henryk Brodaty|Bolko II|Ludwik IV
+Historia Polski|Jak brzmiał pseudonim generała Stefana Roweckiego?|Grot|Bór|Niedźwiadek|Nil
+Historia Polski|Jak nazywał się pseudonim generała Tadeusza Komorowskiego?|Bór|Grot|Radosław|Monter
+Historia Polski|W którym roku miała miejsce bitwa pod Kircholmem?|1605|1610|1621|1683
+Historia Polski|W którym roku odbyła się bitwa pod Kłuszynem?|1610|1605|1621|1655
+Historia Polski|Który hetman dowodził w bitwie pod Kłuszynem?|Stanisław Żółkiewski|Jan Karol Chodkiewicz|Stanisław Koniecpolski|Stefan Czarniecki
+Historia Polski|Kto dowodził wojskami polsko-litewskimi pod Kircholmem?|Jan Karol Chodkiewicz|Stanisław Żółkiewski|Jan Zamoyski|Krzysztof Radziwiłł
+Historia świata|W którym roku odbyła się bitwa pod Maratonem?|490 p.n.e.|480 p.n.e.|431 p.n.e.|338 p.n.e.
+Historia świata|Jak nazywał się ostatni cesarz zachodniorzymski?|Romulus Augustulus|Juliusz Nepos|Walentynian III|Teodozjusz I
+Historia świata|Kto był ostatnim faraonem z dynastii Ptolemeuszy?|Kleopatra VII|Ptolemeusz XIII|Berenika IV|Arsinoe IV
+Historia świata|W którym roku podpisano pokój westfalski?|1648|1618|1659|1713
+Historia świata|Jak nazywał się wódz Hunów, zwany „biczem Bożym”?|Attyla|Czyngis-chan|Alaryk|Genzeryk
+Historia świata|W którym roku ogłoszono Deklarację Niepodległości Stanów Zjednoczonych?|1776|1789|1783|1765
+Historia świata|Jak nazywał się mongolski władca, który założył dynastię Yuan w Chinach?|Kubilaj-chan|Czyngis-chan|Ogedej|Batu-chan
+Historia świata|W którym roku odbyła się bitwa pod Lepanto?|1571|1588|1453|1683
+Historia świata|Jak nazywał się angielski okręt flagowy admirała Nelsona pod Trafalgarem?|HMS Victory|HMS Bounty|HMS Endeavour|HMS Dreadnought
+Historia świata|Jak nazywała się dynastia, która rządziła Rosją od 1613 do 1917 roku?|Romanowowie|Rurykowicze|Habsburgowie|Holsztyńscy
+Historia świata|W którym roku Juliusz Cezar przekroczył Rubikon?|49 p.n.e.|44 p.n.e.|58 p.n.e.|31 p.n.e.
+Historia świata|Jak nazywała się bitwa z 31 roku p.n.e., w której Oktawian pokonał Antoniusza i Kleopatrę?|Pod Akcjum|Pod Farsalos|Pod Filippi|Pod Zamą
+Historia świata|Który papież zwołał pierwszą wyprawę krzyżową w 1095 roku?|Urban II|Grzegorz VII|Innocenty III|Leon IX
+Historia świata|Jak nazywał się pierwszy cesarz Chin z dynastii Qin?|Qin Shi Huang|Kubilaj-chan|Puyi|Liu Bang
+Piłka nożna|Kto był królem strzelców mundialu w 1958 roku z rekordowymi 13 golami?|Just Fontaine|Pelé|Gerd Müller|Sándor Kocsis
+Piłka nożna|Kto strzelił dla Polski gola na Wembley w 1973 roku?|Jan Domarski|Grzegorz Lato|Robert Gadocha|Kazimierz Deyna
+Piłka nożna|Jaki wynik padł w meczu Polska – Anglia na Wembley w 1973 roku?|1:1|0:0|2:1|1:0
+Piłka nożna|Kto strzelił trzy gole Belgii na mundialu w 1982 roku?|Zbigniew Boniek|Włodzimierz Smolarek|Grzegorz Lato|Andrzej Szarmach
+Piłka nożna|Jak nazywał się polski klub, który dotarł do półfinału Pucharu Europy Mistrzów Krajowych w 1983 roku?|Widzew Łódź|Legia Warszawa|Górnik Zabrze|Ruch Chorzów
+Piłka nożna|Kto był selekcjonerem reprezentacji Polski na mundialu w 1982 roku?|Antoni Piechniczek|Kazimierz Górski|Jacek Gmoch|Ryszard Kulesza
+Piłka nożna|W jakim mieście odbył się finał Pucharu Zdobywców Pucharów 1970, w którym Górnik Zabrze grał z Manchesterem City?|W Wiedniu|W Rzymie|W Amsterdamie|W Bazylei
+Piłka nożna|Kto był pierwszym zwycięzcą Złotej Piłki w 1956 roku?|Stanley Matthews|Alfredo Di Stéfano|Raymond Kopa|Lew Jaszyn
+Piłka nożna|Który bramkarz jako jedyny zdobył Złotą Piłkę?|Lew Jaszyn|Gianluigi Buffon|Dino Zoff|Manuel Neuer
+Piłka nożna|Ile goli strzelił Gerd Müller w sezonie Bundesligi 1971/72?|40|36|42|38
+Piłka nożna|Kto strzelił najwięcej goli w historii mundiali?|Miroslav Klose|Ronaldo|Gerd Müller|Just Fontaine
+Piłka nożna|Ile goli strzelił Miroslav Klose na mistrzostwach świata?|16|15|14|17
+Sport|W którym roku Polska zdobyła złoto olimpijskie w siatkówce mężczyzn?|1976|1972|1980|1968
+Sport|Kto był trenerem złotych siatkarzy z Montrealu?|Hubert Wagner|Andrzej Niemczyk|Raúl Lozano|Ryszard Bosek
+Sport|Na jakich igrzyskach Władysław Kozakiewicz pokazał słynny gest?|Moskwa 1980|Montreal 1976|Monachium 1972|Los Angeles 1984
+Sport|W jakiej konkurencji startował Władysław Kozakiewicz?|Skok o tyczce|Skok wzwyż|Skok w dal|Trójskok
+Sport|Kto zdobył pierwszy złoty medal zimowych igrzysk dla Polski?|Wojciech Fortuna|Adam Małysz|Justyna Kowalczyk|Kamil Stoch
+Sport|W którym roku Wojciech Fortuna zdobył złoto olimpijskie w Sapporo?|1972|1968|1976|1964
+Sport|Ile razy Ryszard Szurkowski wygrał Wyścig Pokoju?|4|3|2|5
+Sport|Ile złotych medali olimpijskich zdobył bokser Jerzy Kulej?|2|1|3|4
+Sport|W którym roku Robert Kubica wygrał Grand Prix Kanady?|2008|2007|2009|2010
+Sport|Ile wynosi wysokość kosza w koszykówce od parkietu?|305 cm|295 cm|310 cm|300 cm
+Sport|Jak nazywa się skocznia mamucia w Planicy?|Letalnica|Bloudkova velikanka|Kulm|Vikersundbakken
+Sport|Która Polka wygrała juniorski Wimbledon w 2018 roku?|Iga Świątek|Magda Linette|Agnieszka Radwańska|Magdalena Fręch
+Sport|Ile wynosi długość boiska do siatkówki?|18 m|20 m|16 m|24 m
+Muzyka|Ile koncertów fortepianowych skomponował Fryderyk Chopin?|2|3|4|5
+Muzyka|W którym roku zmarł Fryderyk Chopin?|1849|1839|1855|1863
+Muzyka|W jakim mieście zmarł Fryderyk Chopin?|W Paryżu|W Wiedniu|W Warszawie|W Londynie
+Muzyka|Gdzie spoczywa serce Chopina?|W kościele Świętego Krzyża|W katedrze na Wawelu|W Żelazowej Woli|Na Powązkach
+Muzyka|Kto skomponował operę „Król Roger”?|Karol Szymanowski|Stanisław Moniuszko|Ignacy Paderewski|Mieczysław Karłowicz
+Muzyka|Który polski kompozytor był też premierem Polski?|Ignacy Jan Paderewski|Karol Szymanowski|Mieczysław Karłowicz|Feliks Nowowiejski
+Muzyka|Kto skomponował muzykę do „Roty”?|Feliks Nowowiejski|Stanisław Moniuszko|Władysław Żeleński|Karol Kurpiński
+Muzyka|Jak nazywał się zespół Czesława Niemena z końca lat 60.?|Akwarele|Czerwone Gitary|Niebiesko-Czarni|Skaldowie
+Muzyka|Kto skomponował „III Symfonię – Symfonię pieśni żałosnych”?|Henryk Mikołaj Górecki|Krzysztof Penderecki|Witold Lutosławski|Wojciech Kilar
+Muzyka|W którym roku odbył się pierwszy Konkurs Chopinowski?|1927|1937|1949|1955
+Muzyka|Kto wygrał pierwszy Konkurs Chopinowski?|Lew Oborin|Maurizio Pollini|Martha Argerich|Adam Harasiewicz
+Muzyka|Kto wygrał Konkurs Chopinowski w 1975 roku?|Krystian Zimerman|Rafał Blechacz|Garrick Ohlsson|Dang Thai Son
+Muzyka|Jak nazywa się zbiór 24 utworów Chopina op. 28?|Preludia|Etiudy|Nokturny|Mazurki
+Muzyka|Ile symfonii skomponował Gustav Mahler w całości?|9|7|10|11
+Film i seriale|Który film Krzysztofa Kieślowskiego zamyka trylogię „Trzy kolory”?|Czerwony|Biały|Niebieski|Zielony
+Film i seriale|Kto wyreżyserował „Rękopis znaleziony w Saragossie”?|Wojciech Jerzy Has|Andrzej Wajda|Jerzy Kawalerowicz|Andrzej Munk
+Film i seriale|Kto wyreżyserował „Faraona” z 1966 roku?|Jerzy Kawalerowicz|Andrzej Wajda|Wojciech Jerzy Has|Aleksander Ford
+Film i seriale|Kto wyreżyserował „Krzyżaków” z 1960 roku?|Aleksander Ford|Jerzy Hoffman|Andrzej Wajda|Jerzy Kawalerowicz
+Film i seriale|Kto skomponował muzykę do „Dziecka Rosemary”?|Krzysztof Komeda|Wojciech Kilar|Zbigniew Preisner|Andrzej Kurylewicz
+Film i seriale|Który film jako pierwszy dostał Oscara dla najlepszego filmu?|Skrzydła|Casablanca|Przeminęło z wiatrem|Ben-Hur
+Film i seriale|Ile Oscarów zdobył „Ben-Hur” z 1959 roku?|11|9|10|12
+Film i seriale|Kto zagrał Ryszarda Ochódzkiego w „Misiu”?|Stanisław Tym|Wojciech Pokora|Jerzy Turek|Krzysztof Kowalewski
+Film i seriale|Jaką funkcję pełni na statku bohater „Rejsu” grany przez Stanisława Tyma?|Kaowiec|Kapitan|Sternik|Kucharz
+Film i seriale|Kto zagrał inżyniera Mamonia w „Rejsie”?|Zdzisław Maklakiewicz|Jan Himilsbach|Stanisław Tym|Jerzy Dobrowolski
+Film i seriale|Jaki film Felliniego opowiada o reżyserze w kryzysie twórczym?|Osiem i pół|Słodkie życie|Amarcord|La strada
+Film i seriale|Kto wyreżyserował „Siedmiu samurajów”?|Akira Kurosawa|Yasujirō Ozu|Kenji Mizoguchi|Takeshi Kitano
+Gry komputerowe|W którym roku ukazała się pierwsza część „Wiedźmina” na PC?|2007|2005|2009|2004
+Gry komputerowe|Na jakim silniku zbudowano pierwszego „Wiedźmina” z 2007 roku?|Aurora Engine|Unreal Engine|Source|CryEngine
+Gry komputerowe|Jak nazywa się twierdza wiedźminów ze Szkoły Wilka?|Kaer Morhen|Kaer Seren|Stygga|Vengerberg
+Gry komputerowe|W którym roku zadebiutował automat „Space Invaders”?|1978|1972|1980|1985
+Gry komputerowe|Jak nazywał się pierwszy komputer domowy Atari z 1979 roku?|Atari 400|Atari 2600|Amiga 500|ZX Spectrum
+Gry komputerowe|Jaka firma stworzyła Commodore 64?|Commodore International|Atari|Sinclair|Amstrad
+Gry komputerowe|W którym roku wydano Commodore 64?|1982|1979|1985|1987
+Gry komputerowe|Kto stworzył grę „Tetris”?|Aleksiej Pażytnow|Shigeru Miyamoto|Toru Iwatani|Will Wright
+Gry komputerowe|Kto stworzył grę „Pac-Man”?|Toru Iwatani|Aleksiej Pażytnow|Shigeru Miyamoto|Nolan Bushnell
+Gry komputerowe|Kto stworzył serię „The Sims”?|Will Wright|Sid Meier|Peter Molyneux|Richard Garriott
+Gry komputerowe|Jak nazywa się główna bohaterka serii „Metroid”?|Samus Aran|Lara Croft|Jill Valentine|Bayonetta
+Gry komputerowe|W którym roku ukazał się pierwszy „Tomb Raider”?|1996|1994|1998|2000
+Gry komputerowe|Jak nazywa się polska firma, która wydała w Polsce „Baldur’s Gate” z pełnym dubbingiem?|CD Projekt|Techland|Cenega|Licomp
+Nauka|Ile wynosi liczba atomowa węgla?|6|12|8|14
+Nauka|Jaki pierwiastek ma liczbę atomową 1?|Wodór|Hel|Lit|Tlen
+Nauka|Jak nazywa się pierwiastek o symbolu Sn?|Cyna|Stront|Selen|Siarka
+Nauka|Jak nazywa się pierwiastek o symbolu Sb?|Antymon|Siarka|Stront|Bizmut
+Nauka|Jak nazywa się pierwiastek nazwany na cześć Polski?|Polon|Kiur|Rad|Prazeodym
+Nauka|Jak nazywa się pierwiastek nazwany na cześć Marii i Piotra Curie?|Kiur|Polon|Rad|Einstein
+Nauka|Kto jako pierwszy skroplił tlen i azot w 1883 roku?|Wróblewski i Olszewski|Maria Skłodowska-Curie|Ignacy Łukasiewicz|Jan Czochralski
+Nauka|Kto wynalazł lampę naftową?|Ignacy Łukasiewicz|Jan Szczepanik|Stefan Drzewiecki|Kazimierz Prószyński
+Nauka|Jak nazywa się wymyślona przez Polaka metoda otrzymywania monokryształów krzemu?|Metoda Czochralskiego|Metoda Bridgmana|Metoda Verneuila|Metoda Siemensa
+Nauka|Jaki jest wzór chemiczny ozonu?|O3|O2|CO|H2O2
+Nauka|Ile wynosi liczba e w przybliżeniu do dwóch miejsc po przecinku?|2.72|2.17|3.14|1.62
+Nauka|Jak po łacinie nazywa się kość ramienna?|Humerus|Radius|Ulna|Femur
+Nauka|Która planeta ma najwięcej potwierdzonych księżyców według stanu z 2024 roku?|Saturn|Jowisz|Uran|Neptun
+Nauka|Ile w zaokrągleniu do całości lat świetlnych dzieli Ziemię od Proximy Centauri?|4|8|1|11
+Nauka|Jak nazywa się najwyższy znany wulkan w Układzie Słonecznym?|Olympus Mons|Mauna Kea|Ascraeus Mons|Maxwell Montes
+Nauka|Jak nazywał się polski astronom, który odkrył pierwsze planety pozasłoneczne?|Aleksander Wolszczan|Bohdan Paczyński|Andrzej Udalski|Jan Heweliusz
+Przyroda|Jak nazywa się najmniejszy ptak Polski?|Mysikrólik|Strzyżyk|Sikora modra|Raniuszek
+Przyroda|Ile kręgów szyjnych ma żyrafa?|7|12|9|14
+Przyroda|Jakie zwierzę jest narodowym symbolem Australii obok kangura w herbie?|Emu|Koala|Dziobak|Kakadu
+Przyroda|Jak nazywa się najdłużej żyjący znany kręgowiec, który może żyć ponad 270 lat?|Rekin polarny|Żółw olbrzymi|Wieloryb grenlandzki|Jesiotr
+Przyroda|Ile żołądków ma krowa?|4|2|3|1
+Przyroda|Jak nazywa się największy chrząszcz żyjący w Polsce?|Jelonek rogacz|Kozioróg dębosz|Pachnica dębowa|Biegacz złocisty
+Przyroda|Jakie zwierzę jest symbolem Tatrzańskiego Parku Narodowego?|Kozica|Świstak|Niedźwiedź|Ryś
+Przyroda|Jak nazywa się roślina, której liście są pożywieniem pand wielkich?|Bambus|Eukaliptus|Paproć|Trzcina
+Przyroda|Jakie zwierzę jest najbardziej jadowitym wężem lądowym?|Tajpan pustynny|Czarna mamba|Kobra królewska|Grzechotnik
+Przyroda|Ile ramion i czułków łącznie ma kałamarnica?|10|8|6|12
+Przyroda|Który ptak potrafi latać do tyłu?|Koliber|Jaskółka|Jerzyk|Pustułka
+Język polski|Kto napisał „Pamiętnik z powstania warszawskiego”?|Miron Białoszewski|Tadeusz Konwicki|Kazimierz Moczarski|Hanna Krall
+Język polski|Kto napisał „Rozmowy z katem”?|Kazimierz Moczarski|Hanna Krall|Ryszard Kapuściński|Miron Białoszewski
+Język polski|Kto napisał „Zdążyć przed Panem Bogiem”?|Hanna Krall|Ida Fink|Zofia Nałkowska|Irena Sendlerowa
+Język polski|Kto napisał „Cesarza”, reportaż o Hajle Sellasje?|Ryszard Kapuściński|Melchior Wańkowicz|Mariusz Szczygieł|Hanna Krall
+Język polski|Kto jest autorem „Szewców”?|Stanisław Ignacy Witkiewicz|Witold Gombrowicz|Sławomir Mrożek|Tadeusz Różewicz
+Język polski|Kto napisał „Tango”?|Sławomir Mrożek|Tadeusz Różewicz|Witold Gombrowicz|Ireneusz Iredyński
+Język polski|Kto napisał „Kartotekę”?|Tadeusz Różewicz|Sławomir Mrożek|Zbigniew Herbert|Tadeusz Kantor
+Język polski|Kto napisał „Bogurodzicę”?|Autor nieznany|Jan Kochanowski|Mikołaj Rej|Jan Długosz
+Język polski|Jak nazywa się Mickiewiczowski poemat o Litwinie walczącym z Krzyżakami podstępem?|Konrad Wallenrod|Grażyna|Dziady|Ballady i romanse
+Język polski|Kto napisał „Nie-Boską komedię”?|Zygmunt Krasiński|Juliusz Słowacki|Cyprian Kamil Norwid|Adam Mickiewicz
+Język polski|Który poeta napisał „Fortepian Szopena”?|Cyprian Kamil Norwid|Juliusz Słowacki|Adam Asnyk|Kazimierz Przerwa-Tetmajer
+Język polski|Kto napisał „Sanatorium pod Klepsydrą”?|Bruno Schulz|Witold Gombrowicz|Jarosław Iwaszkiewicz|Leopold Tyrmand
+Język polski|Kto napisał „Zły” o powojennej Warszawie?|Leopold Tyrmand|Marek Hłasko|Tadeusz Konwicki|Jerzy Andrzejewski
+Język polski|Kto napisał „Popiół i diament”?|Jerzy Andrzejewski|Tadeusz Borowski|Marek Hłasko|Kazimierz Brandys
+Kuchnia|Jak nazywają się podlaskie pyzy z mięsem w kształcie sterowca?|Kartacze|Kopytka|Pampuchy|Szagówki
+Kuchnia|Z jakiego kraju pochodzi ser gruyère?|Ze Szwajcarii|Z Francji|Z Belgii|Z Austrii
+Kuchnia|Jak nazywa się włoski likier migdałowy?|Amaretto|Limoncello|Sambuca|Frangelico
+Kuchnia|Z czego robi się tradycyjny ocet balsamiczny z Modeny?|Z moszczu winogron|Z jabłek|Z ryżu|Z miodu
+Kuchnia|Jak nazywa się japoński sposób smażenia w cieście z wody i mąki?|Tempura|Teriyaki|Yakitori|Sashimi
+Kuchnia|Jak nazywa się wędzony ser owczy z Podhala w kształcie wrzeciona, chroniony w UE?|Oscypek|Bundz|Bryndza|Redykołka
+Kuchnia|Jak nazywa się mały owczy serek z Podhala w kształcie zwierzątek?|Redykołka|Oscypek|Bundz|Gołka
+Kuchnia|Jaką przyprawę otrzymuje się z kory drzewa z rodzaju Cinnamomum?|Cynamon|Gałka muszkatołowa|Goździki|Ziele angielskie
+Kuchnia|Z jakich owoców robi się calvados?|Z jabłek|Ze śliwek|Z gruszek|Z wiśni
+Kuchnia|Z jakich owoców robi się słowacką i polską śliwowicę?|Ze śliwek|Z jabłek|Z moreli|Z gruszek
+Motoryzacja|W którym roku zakończono produkcję Fiata 126p?|2000|1995|2002|1998
+Motoryzacja|W którym roku rozpoczęto produkcję Syreny?|1957|1951|1962|1968
+Motoryzacja|Jak nazywał się pierwszy samochód z silnikiem spalinowym Karla Benza z 1886 roku?|Benz Patent-Motorwagen|Daimler Reitwagen|Ford Model T|Benz Velo
+Motoryzacja|Ile egzemplarzy Forda T wyprodukowano w przybliżeniu?|15 milionów|5 milionów|25 milionów|1 milion
+Motoryzacja|Jakie miasto jest siedzibą BMW?|Monachium|Stuttgart|Ingolstadt|Wolfsburg
+Motoryzacja|W jakim mieście ma siedzibę Audi?|Ingolstadt|Monachium|Stuttgart|Wolfsburg
+Motoryzacja|W jakim mieście mieści się główna fabryka Volkswagena?|Wolfsburg|Ingolstadt|Monachium|Zwickau
+Motoryzacja|Jaki samochód był pierwszym seryjnie produkowanym autem z hybrydowym napędem na świecie?|Toyota Prius|Honda Insight|Lexus RX|Chevrolet Volt
+Motoryzacja|Kto był pierwszym Polakiem startującym w Formule 1?|Robert Kubica|Kazimierz Jaworski|Sobiesław Zasada|Krzysztof Hołowczyc
+Motoryzacja|Jaki polski kierowca rajdowy trzykrotnie zdobył Mistrzostwo Europy w latach 60. i 70.?|Sobiesław Zasada|Krzysztof Hołowczyc|Marian Bublewicz|Andrzej Jaroszewicz
+Technologia|Jak nazywał się pierwszy polski komputer zbudowany w latach 50.?|XYZ|Odra|Mera|K-202
+Technologia|Kto zaprojektował polski minikomputer K-202?|Jacek Karpiński|Jan Czochralski|Leon Łukaszewicz|Romuald Marczyński
+Technologia|W którym roku wysłano pierwszą wiadomość przez ARPANET?|1969|1973|1965|1983
+Technologia|Kto stworzył język C?|Dennis Ritchie|Bjarne Stroustrup|James Gosling|Ken Thompson
+Technologia|Kto stworzył język C++ jako rozwinięcie języka C?|Bjarne Stroustrup|Dennis Ritchie|James Gosling|Niklaus Wirth
+Technologia|Kto stworzył język Java w Sun Microsystems?|James Gosling|Bjarne Stroustrup|Guido van Rossum|Anders Hejlsberg
+Technologia|Jak nazywała się pierwsza przeglądarka internetowa z interfejsem graficznym, która spopularyzowała WWW w 1993 roku?|Mosaic|Netscape Navigator|Opera|Lynx
+Technologia|W którym roku uruchomiono polską Wikipedię?|2001|2003|1999|2005
+Technologia|Kto stworzył komunikator Gadu-Gadu?|Łukasz Foltyn|Michał Sołowow|Jan Kulczyk|Zbigniew Jakubas
+Technologia|Jak nazywał się pierwszy mikroprocesor Intela z 1971 roku?|Intel 4004|Intel 8080|Motorola 6800|Intel Pentium
+Technologia|Ile wynosi 1 terabajt w gigabajtach według przedrostków binarnych?|1024|1000|512|2048
+Technologia|Jak nazywa się algorytm szyfrowania, który zastąpił DES jako standard w 2001 roku?|AES|RSA|MD5|SHA-1
+Rozmaitości|Kto zaprojektował Pałac Kultury i Nauki w Warszawie?|Lew Rudniew|Le Corbusier|Józef Sosnowski|Bohdan Pniewski
+Rozmaitości|W którym roku oddano do użytku Pałac Kultury i Nauki?|1955|1950|1960|1965
+Rozmaitości|Kto namalował „Hołd pruski”?|Jan Matejko|Józef Simmler|Wojciech Gerson|Piotr Michałowski
+Rozmaitości|W jakim mieście znajduje się obraz „Bitwa pod Grunwaldem” Matejki?|W Warszawie|W Krakowie|W Gdańsku|We Wrocławiu
+Rozmaitości|Gdzie znajduje się „Panorama Racławicka”?|We Wrocławiu|W Krakowie|W Warszawie|W Poznaniu
+Rozmaitości|Kto namalował „Panoramę Racławicką” razem z Wojciechem Kossakiem?|Jan Styka|Józef Brandt|Julian Fałat|Jan Matejko
+Rozmaitości|Kto wyrzeźbił ołtarz w kościele Mariackim w Krakowie?|Wit Stwosz|Michał Anioł|Donatello|Bertel Thorvaldsen
+Rozmaitości|Jak nazywa się słowiańska bogini wiosny i śmierci, której kukłę topi się w marcu?|Marzanna|Mokosz|Dziewanna|Łada
+Rozmaitości|Jaka waluta obowiązywała we Włoszech przed euro?|Lir|Frank|Peseta|Escudo
+Rozmaitości|Jaka waluta obowiązywała w Hiszpanii przed euro?|Peseta|Lir|Escudo|Frank
+Rozmaitości|Jak nazywa się waluta Republiki Południowej Afryki?|Rand|Dinar|Szyling|Naira
+Rozmaitości|Ilu było Apostołów razem z Judaszem?|12|10|7|13
+Rozmaitości|Jak nazywał się grecki tytan dźwigający nieboskłon na barkach?|Atlas|Prometeusz|Kronos|Hyperion
+Rozmaitości|Który z cudów świata starożytnego przetrwał do dziś?|Piramida Cheopsa|Kolos Rodyjski|Latarnia na Faros|Wiszące ogrody Semiramidy

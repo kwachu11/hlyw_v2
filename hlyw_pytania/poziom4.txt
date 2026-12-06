@@ -1,0 +1,232 @@
+# Poziom 4 - trudne (pytania 8-10 w grze). Format: Kategoria|Pytanie?|Poprawna|Błędna|Błędna|Błędna
+Geografia|Jaka jest stolica Kazachstanu?|Astana|Ałmaty|Biszkek|Taszkent
+Geografia|Jaka jest stolica Mongolii?|Ułan Bator|Astana|Biszkek|Duszanbe
+Geografia|Jakie państwo ma najdłuższą linię brzegową na świecie?|Kanada|Rosja|Norwegia|Indonezja
+Geografia|Jak nazywa się najwyższy szczyt Afryki?|Kilimandżaro|Mount Kenya|Ruwenzori|Ras Daszan
+Geografia|Jak nazywa się najwyższy szczyt Ameryki Południowej?|Aconcagua|Chimborazo|Huascarán|Ojos del Salado
+Geografia|Jaka jest stolica Słowenii?|Lublana|Zagrzeb|Maribor|Sarajewo
+Geografia|Jakie jezioro jest najgłębsze na świecie?|Bajkał|Tanganika|Wiktorii|Górne
+Geografia|Jaka jest stolica Maroka?|Rabat|Casablanca|Marrakesz|Fez
+Geografia|Przez które miasto przepływa rzeka Brda, uchodząc do Wisły?|Bydgoszcz|Toruń|Grudziądz|Chełmno
+Geografia|Jak nazywa się najdalej na północ wysunięty punkt Polski?|Jastrzębia Góra|Rozewie|Hel|Łeba
+Geografia|Jaka jest stolica Etiopii?|Addis Abeba|Nairobi|Asmara|Chartum
+Geografia|Jak nazywa się największa wyspa Morza Śródziemnego?|Sycylia|Sardynia|Cypr|Korsyka
+Geografia|Ile państw graniczy z Polską?|7|6|8|5
+Geografia|W jakim kraju leży pustynia Atakama?|Chile|Peru|Argentyna|Boliwia
+Geografia|Jaka jest stolica Wietnamu?|Hanoi|Ho Chi Minh|Phnom Penh|Wientian
+Geografia|Na jakiej rzece leży Kijów?|Dniepr|Wołga|Don|Bug
+Geografia|Jaka jest stolica Islandii?|Reykjavik|Akureyri|Oslo|Tórshavn
+Geografia|Jak nazywa się półwysep, na którym leży większość Danii?|Jutlandzki|Skandynawski|Kolski|Bretoński
+Historia Polski|W którym roku miała miejsce bitwa pod Cedynią?|972|966|1018|1109
+Historia Polski|Kto był pierwszym królem z dynastii Wazów na tronie polskim?|Zygmunt III Waza|Władysław IV|Jan Kazimierz|Stefan Batory
+Historia Polski|W którym roku uchwalono Konstytucję 3 maja?|1791|1792|1795|1788
+Historia Polski|Jak nazywała się konfederacja magnatów z 1792 roku przeciw Konstytucji 3 maja?|Targowicka|Barska|Radomska|Warszawska
+Historia Polski|W którym roku odbył się III rozbiór Polski?|1795|1793|1772|1807
+Historia Polski|Jak nazywało się państwo utworzone przez Napoleona z ziem zaboru pruskiego w 1807 roku?|Księstwo Warszawskie|Królestwo Kongresowe|Wolne Miasto Kraków|Wielkie Księstwo Poznańskie
+Historia Polski|Który polski generał zginął w nurtach Elstery pod Lipskiem w 1813 roku?|Józef Poniatowski|Jan Henryk Dąbrowski|Tadeusz Kościuszko|Józef Zajączek
+Historia Polski|Jak zaczyna się najstarsze zapisane zdanie po polsku z Księgi henrykowskiej?|Day ut ia pobrusa|Bogurodzica dziewica|Gaude Mater Polonia|Jeszcze Polska nie zginęła
+Historia Polski|Który władca Polski nosił przydomek „Śmiały”?|Bolesław II|Mieszko II|Kazimierz Odnowiciel|Władysław Herman
+Historia Polski|W którym roku koronował się Władysław Łokietek?|1320|1306|1333|1295
+Historia Polski|Który król zmarł w 1572 roku jako ostatni Jagiellon w linii męskiej?|Zygmunt II August|Zygmunt I Stary|Aleksander Jagiellończyk|Władysław Warneńczyk
+Historia Polski|Jak potocznie nazywa się układ z sierpnia 1939 roku z tajnym protokołem dzielącym Europę Wschodnią?|Pakt Ribbentrop-Mołotow|Układ monachijski|Traktat ryski|Układ w Rapallo
+Historia Polski|W jakim mieście w czerwcu 1956 roku wybuchł robotniczy protest stłumiony przez wojsko?|W Poznaniu|W Radomiu|W Gdańsku|W Ursusie
+Historia Polski|W którym roku miały miejsce protesty w Radomiu i Ursusie?|1976|1970|1968|1980
+Historia Polski|Który pokój z 1466 roku zakończył wojnę trzynastoletnią?|Toruński|Kaliski|Brzeski|Melneński
+Historia Polski|Kto był dowódcą obrony Westerplatte w 1939 roku?|Henryk Sucharski|Stanisław Sosabowski|Władysław Anders|Stefan Rowecki
+Historia świata|Jak nazywała się bitwa z 1066 roku, która dała Normanom Anglię?|Pod Hastings|Pod Agincourt|Pod Crécy|Pod Bosworth
+Historia świata|Który cesarz bizantyjski skodyfikował prawo rzymskie w VI wieku?|Justynian I|Konstantyn Wielki|Herakliusz|Teodozjusz
+Historia świata|W którym roku Turcy zdobyli Konstantynopol?|1453|1389|1526|1492
+Historia świata|Jak nazywał się dokument z 1215 roku ograniczający władzę króla Anglii?|Wielka Karta Swobód|Bill of Rights|Akt supremacji|Habeas corpus
+Historia świata|Kto był przywódcą rewolucji październikowej w Rosji w 1917 roku?|Włodzimierz Lenin|Józef Stalin|Aleksander Kiereński|Feliks Dzierżyński
+Historia świata|W którym roku rozpadł się Związek Radziecki?|1991|1989|1990|1993
+Historia świata|Jak nazywał się macedoński władca, który podbił imperium perskie?|Aleksander Wielki|Filip II|Dariusz III|Kserkses
+Historia świata|Jak nazywa się bitwa z 480 roku p.n.e., w której 300 Spartan broniło przełęczy?|Pod Termopilami|Pod Maratonem|Pod Salaminą|Pod Platejami
+Historia świata|W którym roku zburzono mur berliński?|1989|1990|1987|1991
+Historia świata|Który kartagiński wódz przeszedł przez Alpy ze słoniami?|Hannibal|Hasdrubal|Hamilkar|Scypion
+Historia świata|Jak nazywał się kryzys z 1962 roku, gdy ZSRR rozmieścił rakiety na wyspie przy USA?|Kryzys kubański|Kryzys berliński|Kryzys sueski|Kryzys koreański
+Historia świata|W którym roku zamordowano prezydenta Johna F. Kennedy’ego?|1963|1961|1965|1968
+Historia świata|Jak nazywał się pierwszy sztuczny satelita Ziemi?|Sputnik 1|Explorer 1|Wostok 1|Łajka 1
+Historia świata|Który faraon zasłynął grobowcem odkrytym w 1922 roku przez Howarda Cartera?|Tutanchamon|Ramzes II|Cheops|Echnaton
+Historia świata|W którym mieście zamordowano arcyksięcia Franciszka Ferdynanda w 1914 roku?|W Sarajewie|W Wiedniu|W Belgradzie|W Budapeszcie
+Historia świata|Jak nazywała się operacja lądowania aliantów w Normandii?|Overlord|Barbarossa|Market Garden|Torch
+Piłka nożna|Kto był królem strzelców mundialu w 1982 roku?|Paolo Rossi|Zbigniew Boniek|Karl-Heinz Rummenigge|Zico
+Piłka nożna|Który klub wygrał pierwszą edycję Ligi Mistrzów w sezonie 1992/93?|Olympique Marsylia|AC Milan|FC Barcelona|Manchester United
+Piłka nożna|Ile goli strzelił Robert Lewandowski w meczu z Wolfsburgiem w 9 minut w 2015 roku?|5|4|3|6
+Piłka nożna|Z którym klubem Zbigniew Boniek zdobył Puchar Europy Mistrzów Krajowych w 1985 roku?|Juventus|AS Roma|Widzew Łódź|Inter Mediolan
+Piłka nożna|Jak nazywał się polski bramkarz, którego Anglicy nazwali „klaunem” przed meczem na Wembley w 1973 roku?|Jan Tomaszewski|Józef Młynarczyk|Jacek Kazimierski|Hubert Kostka
+Piłka nożna|Który klub miał najwięcej tytułów mistrza Polski na koniec 2024 roku?|Legia Warszawa|Górnik Zabrze|Ruch Chorzów|Wisła Kraków
+Piłka nożna|Kto strzelił gola „ręką Boga” w 1986 roku?|Diego Maradona|Pelé|Mario Kempes|Jorge Valdano
+Piłka nożna|Który kraj wygrał Euro 2004?|Grecja|Portugalia|Czechy|Holandia
+Piłka nożna|Kto był selekcjonerem Polski podczas Euro 2016, gdzie Polska doszła do ćwierćfinału?|Adam Nawałka|Jerzy Brzęczek|Franciszek Smuda|Waldemar Fornalik
+Piłka nożna|Jak nazywa się nagroda dla najlepszego strzelca lig europejskich?|Złoty But|Złota Piłka|Puchar Pichichi|Złoty Gol
+Piłka nożna|Który polski piłkarz grał w Borussii Dortmund obok Lewandowskiego i Piszczka?|Jakub Błaszczykowski|Kamil Glik|Grzegorz Krychowiak|Arkadiusz Milik
+Piłka nożna|W którym roku Polska zagrała pierwszy raz na mistrzostwach Europy?|2008|2004|1996|2012
+Piłka nożna|Jak nazywał się słynny węgierski napastnik Realu Madryt z lat 50. i 60.?|Ferenc Puskás|Sándor Kocsis|Nándor Hidegkuti|Flórián Albert
+Piłka nożna|Który kraj zorganizował mundial w 2002 roku razem z Japonią?|Korea Południowa|Chiny|Tajlandia|Australia
+Piłka nożna|Jaki klub nazywany jest „Starą Damą”?|Juventus|AC Milan|Benfica|Ajax
+Piłka nożna|Kto jest rekordzistą w liczbie występów w reprezentacji Polski do 2024 roku?|Robert Lewandowski|Jakub Błaszczykowski|Michał Żewłakow|Grzegorz Lato
+Sport|Kto był pierwszym Polakiem, który zdobył złoty medal olimpijski?|Halina Konopacka|Irena Szewińska|Janusz Kusociński|Stanisław Marusarz
+Sport|W jakiej konkurencji Halina Konopacka zdobyła złoto olimpijskie w 1928 roku?|Rzut dyskiem|Pchnięcie kulą|Bieg na 100 m|Skok wzwyż
+Sport|Ile medali olimpijskich zdobyła Irena Szewińska?|7|5|6|9
+Sport|Jak nazywa się tor wyścigowy Formuły 1 w Monako?|Circuit de Monaco|Monza|Spa-Francorchamps|Imola
+Sport|W jakim mieście odbyły się zimowe igrzyska w 2014 roku?|Soczi|Vancouver|Pjongczang|Turyn
+Sport|Jak nazywa się polski siatkarz, który był MVP mistrzostw świata w 2014 roku?|Mariusz Wlazły|Bartosz Kurek|Michał Kubiak|Wilfredo León
+Sport|Kto jest rekordzistą świata w biegu na 100 m z czasem 9,58 s?|Usain Bolt|Tyson Gay|Asafa Powell|Yohan Blake
+Sport|Na jakim torze odbywa się Grand Prix Belgii F1?|Spa-Francorchamps|Zolder|Monza|Silverstone
+Sport|Ile wynosi długość basenu olimpijskiego?|50 m|25 m|100 m|33 m
+Sport|W jakim sporcie zdobywa się „birdie” i „eagle”?|Golf|Krykiet|Badminton|Curling
+Sport|Kto zdobył dla Polski złoto olimpijskie w pchnięciu kulą w 2008 i 2012 roku?|Tomasz Majewski|Piotr Małachowski|Konrad Bukowiecki|Michał Haratyk
+Sport|Ile w zaokrągleniu kilogramów waży kula w pchnięciu kulą mężczyzn?|7|6|8|5
+Sport|Jak nazywa się trofeum zdobywane przez mistrzów NHL?|Puchar Stanleya|Puchar Davisa|Puchar Larry’ego O’Briena|Vince Lombardi Trophy
+Sport|W jakim sporcie rozgrywa się Puchar Davisa?|Tenis|Golf|Żeglarstwo|Kolarstwo
+Sport|Jaki kraj zdobył najwięcej złotych medali w historii zimowych igrzysk?|Norwegia|USA|Niemcy|Rosja
+Muzyka|Jak nazywał się wokalista Dżemu zmarły w 1994 roku?|Ryszard Riedel|Tadeusz Nalepa|Czesław Niemen|Grzegorz Ciechowski
+Muzyka|Który kompozytor napisał „Bolero”?|Maurice Ravel|Claude Debussy|Camille Saint-Saëns|Georges Bizet
+Muzyka|Jak nazywa się opera Bizeta o cygance z Sewilli?|Carmen|Aida|Tosca|Traviata
+Muzyka|Kto skomponował operę „Straszny dwór”?|Stanisław Moniuszko|Karol Kurpiński|Władysław Żeleński|Ignacy Paderewski
+Muzyka|Który polski kompozytor napisał „Tren ofiarom Hiroszimy”?|Krzysztof Penderecki|Witold Lutosławski|Henryk Mikołaj Górecki|Wojciech Kilar
+Muzyka|Kto skomponował muzykę do filmu „Dracula” Coppoli?|Wojciech Kilar|Zbigniew Preisner|Jan A.P. Kaczmarek|Krzysztof Komeda
+Muzyka|Który polski kompozytor dostał Oscara za muzykę do „Marzyciela”?|Jan A.P. Kaczmarek|Wojciech Kilar|Zbigniew Preisner|Abel Korzeniowski
+Muzyka|Ile lat miał Mozart, gdy zmarł?|35|42|29|51
+Muzyka|Jak nazywa się ostatni, niedokończony utwór Mozarta?|Requiem|Czarodziejski flet|Don Giovanni|Wesele Figara
+Muzyka|Który zespół nagrał album „Abbey Road”?|The Beatles|The Rolling Stones|The Kinks|Pink Floyd
+Muzyka|W którym roku odbył się festiwal Woodstock w USA?|1969|1967|1971|1965
+Muzyka|Jaki polski pianista wygrał Konkurs Chopinowski w 2005 roku?|Rafał Blechacz|Krystian Zimerman|Adam Harasiewicz|Piotr Paleczny
+Muzyka|Jak nazywa się najniższy instrument smyczkowy w orkiestrze?|Kontrabas|Wiolonczela|Altówka|Fagot
+Muzyka|Kto skomponował muzykę do dramatu „Peer Gynt”?|Edvard Grieg|Jean Sibelius|Carl Nielsen|Antonín Dvořák
+Muzyka|Kto był perkusistą The Beatles?|Ringo Starr|George Harrison|Pete Best|Keith Moon
+Muzyka|Jak nazywa się album Michaela Jacksona z 1982 roku, najlepiej sprzedający się w historii?|Thriller|Bad|Off the Wall|Dangerous
+Film i seriale|Który film otrzymał najwięcej Oscarów razem z „Titanikiem” i „Ben-Hurem” – po 11 statuetek?|Władca Pierścieni: Powrót króla|Gladiator|Lista Schindlera|Ojciec chrzestny
+Film i seriale|Kto wyreżyserował „Dekalog”?|Krzysztof Kieślowski|Andrzej Wajda|Krzysztof Zanussi|Agnieszka Holland
+Film i seriale|W jakim filmie Romana Polańskiego z 1962 roku akcja dzieje się na jachcie?|Nóż w wodzie|Matnia|Wstręt|Dziecko Rosemary
+Film i seriale|Kto zagrał Wita Corleone w „Ojcu chrzestnym”?|Marlon Brando|Al Pacino|Robert De Niro|James Caan
+Film i seriale|Jak nazywa się reżyser „Rejsu” z 1970 roku?|Marek Piwowski|Stanisław Bareja|Tadeusz Chmielewski|Sylwester Chęciński
+Film i seriale|Kto zagrał Kmicica w „Potopie” Jerzego Hoffmana?|Daniel Olbrychski|Jan Nowicki|Andrzej Seweryn|Tadeusz Łomnicki
+Film i seriale|Jak nazywał się pierwszy pełnometrażowy film animowany Disneya?|Królewna Śnieżka i siedmiu krasnoludków|Pinokio|Bambi|Kopciuszek
+Film i seriale|Który aktor zagrał najwięcej razy Jamesa Bonda w oficjalnej serii?|Roger Moore|Sean Connery|Daniel Craig|Pierce Brosnan
+Film i seriale|Kto wyreżyserował „Psychozę” z 1960 roku?|Alfred Hitchcock|Stanley Kubrick|Orson Welles|Billy Wilder
+Film i seriale|Jak nazywa się komputer z „2001: Odysei kosmicznej”?|HAL 9000|Skynet|Matka|Deep Thought
+Film i seriale|Który polski film z 2018 roku Pawła Pawlikowskiego był nominowany do trzech Oscarów?|Zimna wojna|Ida|Boże Ciało|Wołyń
+Film i seriale|W którym filmie Anthony Hopkins po raz pierwszy zagrał Hannibala Lectera?|Milczenie owiec|Hannibal|Czerwony smok|Siedem
+Film i seriale|Kto wyreżyserował „Lśnienie”?|Stanley Kubrick|John Carpenter|Wes Craven|Brian De Palma
+Film i seriale|W którym roku odbyła się pierwsza ceremonia rozdania Oscarów?|1929|1939|1919|1945
+Film i seriale|Kto wyreżyserował „Szczęki” i „E.T.”?|Steven Spielberg|George Lucas|Robert Zemeckis|Ron Howard
+Gry komputerowe|W którym roku wydano pierwszą część GTA?|1997|1995|1999|2001
+Gry komputerowe|Jakie niemieckie studio stworzyło grę „Gothic”?|Piranha Bytes|Crytek|Blue Byte|Deck13
+Gry komputerowe|Jak nazywa się kolonia karna w pierwszym „Gothicu”?|Górnicza Dolina|Khorinis|Jarkendar|Myrtana
+Gry komputerowe|Jak nazywał się pierwszy Pokémon w Pokédeksie?|Bulbasaur|Pikachu|Mew|Charmander
+Gry komputerowe|Która firma stworzyła konsolę Dreamcast?|Sega|Nintendo|Sony|Atari
+Gry komputerowe|Jak nazywa się miasto z pierwszego BioShocka położone pod wodą?|Rapture|Columbia|Atlantis|Pandora
+Gry komputerowe|W którym roku wydano Minecrafta w pełnej wersji 1.0?|2011|2009|2013|2008
+Gry komputerowe|Kto jest twórcą Minecrafta?|Markus Persson|Notch Ericsson|Gabe Newell|John Carmack
+Gry komputerowe|Jak nazywa się współzałożyciel i szef firmy Valve?|Gabe Newell|Todd Howard|Hideo Kojima|Sid Meier
+Gry komputerowe|Jak nazywa się twórca serii „Metal Gear Solid”?|Hideo Kojima|Shigeru Miyamoto|Hironobu Sakaguchi|Yu Suzuki
+Gry komputerowe|Kto stworzył postać Mario?|Shigeru Miyamoto|Hideo Kojima|Satoru Iwata|Yuji Naka
+Gry komputerowe|Jak nazywa się seria strategiczna Sida Meiera o rozwoju cywilizacji od starożytności?|Civilization|Age of Empires|Total War|Europa Universalis
+Gry komputerowe|Jak nazywał się pierwszy komercyjny automat do gier Atari z 1972 roku?|Pong|Space Invaders|Asteroids|Breakout
+Gry komputerowe|W jakim roku premierę miała konsola PlayStation 2 w Europie?|2000|1998|2002|2004
+Gry komputerowe|Jakie miasto jest stolicą Nilfgaardu w świecie Wiedźmina?|Miasto Złotych Wież|Novigrad|Oxenfurt|Wyzima
+Nauka|Jaki pierwiastek ma symbol K?|Potas|Krypton|Wapń|Kobalt
+Nauka|Jaki pierwiastek ma symbol W?|Wolfram|Wanad|Wodór|Węgiel
+Nauka|Jaki pierwiastek ma symbol Pb?|Ołów|Platyna|Pallad|Fosfor
+Nauka|Jaki pierwiastek ma symbol Hg?|Rtęć|Hel|Hafn|Wodór
+Nauka|Kto odkrył pierwiastki polon i rad?|Maria i Piotr Curie|Ernest Rutherford|Dmitrij Mendelejew|Niels Bohr
+Nauka|Jaki naukowiec stworzył układ okresowy pierwiastków?|Dmitrij Mendelejew|Antoine Lavoisier|John Dalton|Robert Boyle
+Nauka|Jak nazywa się najmniejsza kość w ciele człowieka?|Strzemiączko|Kowadełko|Młoteczek|Kość gnykowa
+Nauka|Która planeta ma najdłuższy dzień, dłuższy od swojego roku?|Wenus|Merkury|Mars|Neptun
+Nauka|Jak nazywa się największy księżyc w Układzie Słonecznym?|Ganimedes|Tytan|Kallisto|Io
+Nauka|Jaki wzór ma sól kuchenna?|NaCl|KCl|NaOH|CaCO3
+Nauka|Jak nazywa się twierdzenie, według którego suma kwadratów przyprostokątnych równa się kwadratowi przeciwprostokątnej?|Pitagorasa|Talesa|Euklidesa|Fermata
+Nauka|Kto sformułował ogólną teorię względności?|Albert Einstein|Max Planck|Niels Bohr|Werner Heisenberg
+Nauka|Jak nazywa się hormon produkowany przez trzustkę, obniżający poziom cukru we krwi?|Insulina|Glukagon|Adrenalina|Tyroksyna
+Nauka|Ile wynosi silnia z 5?|120|60|24|720
+Nauka|Jaka jest najczęstsza grupa krwi w Polsce?|A Rh plus|0 Rh plus|B Rh plus|AB Rh minus
+Nauka|Jak nazywa się zjawisko załamania światła na granicy ośrodków?|Refrakcja|Dyfrakcja|Interferencja|Polaryzacja
+Przyroda|Ile lat może żyć żółw olbrzymi?|Ponad 150 lat|Do 30 lat|Do 50 lat|Do 80 lat
+Przyroda|Jakie zwierzę jest najbliższym żyjącym krewnym człowieka?|Szympans|Goryl|Orangutan|Makak
+Przyroda|Który ptak jest najszybszy w locie nurkowym?|Sokół wędrowny|Orzeł przedni|Jerzyk|Albatros
+Przyroda|Jak nazywa się największy żyjący gad?|Krokodyl różańcowy|Waran z Komodo|Anakonda|Aligator
+Przyroda|Ile nóg ma homar łącznie ze szczypcami?|10|8|6|12
+Przyroda|Jak nazywa się największe drzewo świata pod względem objętości?|Sekwoja olbrzymia|Baobab|Eukaliptus królewski|Dąb szypułkowy
+Przyroda|Który ssak składa jaja?|Dziobak|Pancernik|Jeż|Mrówkojad
+Przyroda|Jak nazywa się samica łosia?|Klempa|Łania|Locha|Wadera
+Przyroda|Jak nazywa się samica wilka?|Wadera|Klempa|Locha|Łania
+Przyroda|Jaki ptak jest największym ptakiem Polski pod względem rozpiętości skrzydeł?|Bielik|Bocian czarny|Orzeł przedni|Żuraw
+Przyroda|W jakim kraju naturalnie żyją kiwi?|Nowa Zelandia|Australia|Madagaskar|Papua-Nowa Gwinea
+Przyroda|Jak nazywa się wyspa, na której żyją lemury?|Madagaskar|Borneo|Sumatra|Sri Lanka
+Przyroda|Jak nazywa się okres godów jeleni, gdy samce głośno ryczą?|Rykowisko|Tokowisko|Cieczka|Huczka
+Przyroda|Jakie zwierzę ma najwyższe ciśnienie krwi wśród ssaków?|Żyrafa|Słoń|Płetwal|Gepard
+Przyroda|Jak nazywa się roślina z której pozyskuje się wanilię?|Storczyk|Lilia|Palma|Paproć
+Język polski|Kto napisał „Mistrza i Małgorzatę”?|Michaił Bułhakow|Fiodor Dostojewski|Lew Tołstoj|Anton Czechow
+Język polski|Kto napisał „Sklepy cynamonowe”?|Bruno Schulz|Witold Gombrowicz|Stanisław Ignacy Witkiewicz|Jarosław Iwaszkiewicz
+Język polski|Kto napisał „Inny świat”?|Gustaw Herling-Grudziński|Tadeusz Borowski|Aleksander Wat|Czesław Miłosz
+Język polski|Który poeta dostał Nobla w 1980 roku?|Czesław Miłosz|Zbigniew Herbert|Tadeusz Różewicz|Wisława Szymborska
+Język polski|Kto stworzył postać Pana Cogito?|Zbigniew Herbert|Czesław Miłosz|Tadeusz Różewicz|Stanisław Barańczak
+Język polski|Kto był autorem „Kroniki polskiej” z początku XII wieku?|Gall Anonim|Wincenty Kadłubek|Jan Długosz|Janko z Czarnkowa
+Język polski|Co oznacza słowo „ambaras”?|Kłopot|Radość|Zazdrość|Uprzejmość
+Język polski|Co oznacza słowo „filantrop”?|Dobroczyńca|Kolekcjoner znaczków|Miłośnik koni|Samotnik
+Język polski|Kto napisał „Cierpienia młodego Wertera”?|Johann Wolfgang Goethe|Friedrich Schiller|Heinrich Heine|Thomas Mann
+Język polski|Jakim pseudonimem posługiwał się Aleksander Głowacki?|Bolesław Prus|Jan Brzechwa|Witkacy|Bruno Jasieński
+Język polski|Jakim pseudonimem posługiwał się Stanisław Ignacy Witkiewicz?|Witkacy|Tadeusz Boy|Bolesław Prus|Leśmian
+Język polski|Co oznacza wyrażenie „syzyfowa praca”?|Daremny wysiłek|Praca w kamieniołomie|Ciężka praca dobrze płatna|Praca twórcza
+Język polski|Jak nazywa się powieść Sienkiewicza, której bohaterem jest Zbyszko z Bogdańca?|Krzyżacy|Potop|Ogniem i mieczem|Pan Wołodyjowski
+Język polski|Kto jest autorem powieści „Nad Niemnem”?|Eliza Orzeszkowa|Maria Konopnicka|Gabriela Zapolska|Zofia Nałkowska
+Kuchnia|Z jakiego kraju pochodzi ser parmezan?|Z Włoch|Ze Szwajcarii|Z Francji|Z Holandii
+Kuchnia|Jak nazywa się francuski sos z masła, żółtek i soku z cytryny?|Holenderski|Beszamel|Tatarski|Vinaigrette
+Kuchnia|Z jakiego regionu pochodzi szampan?|Z Szampanii|Z Burgundii|Z Bordeaux|Z Alzacji
+Kuchnia|Jak nazywa się lubelski placek drożdżowy z cebulą i makiem?|Cebularz|Obwarzanek|Kajzerka|Rogal
+Kuchnia|Jaki trunek jest tradycyjnie robiony z agawy?|Tequila|Rum|Gin|Whisky
+Kuchnia|Z jakiego zboża robi się tradycyjną szkocką whisky słodową?|Z jęczmienia|Z pszenicy|Z kukurydzy|Z żyta
+Kuchnia|Jak nazywa się japoński bulion z wodorostów kombu i płatków bonito?|Dashi|Ramen|Udon|Miso
+Kuchnia|Jakie danie z kaszy i krwi to kaszanka w innym regionie?|Krupniok|Salceson|Kiszka ziemniaczana|Pasztetowa
+Kuchnia|Jak nazywa się włoskie danie z ryżu arborio gotowanego z bulionem?|Risotto|Paella|Pilaw|Biryani
+Kuchnia|Jak nazywa się pasta z ciecierzycy i tahini?|Hummus|Baba ghanoush|Tzatziki|Guacamole
+Kuchnia|Jaki owoc jest głównym składnikiem marmolady z Sewilli?|Pomarańcza gorzka|Cytryna|Figa|Granat
+Kuchnia|Jaki ser powstaje z mleka bawolego w Kampanii?|Mozzarella di bufala|Gorgonzola|Pecorino|Taleggio
+Kuchnia|Z czego robi się tradycyjną polską kutię?|Z pszenicy i maku|Z ryżu i rodzynek|Z kaszy jaglanej|Z ziemniaków i sera
+Kuchnia|Jaką nazwę nosi grecki napój anyżowy?|Ouzo|Raki|Sambuca|Pastis
+Motoryzacja|W którym roku rozpoczęto produkcję Fiata 126p w Polsce?|1973|1968|1978|1980
+Motoryzacja|Jak nazywał się pierwszy samochód osobowy produkowany seryjnie w FSO od 1951 roku?|Warszawa|Syrena|Polonez|Mikrus
+Motoryzacja|Jak nazywał się mały polski samochód z Mielca z lat 1957–1960?|Mikrus|Smyk|Syrena|Ryś
+Motoryzacja|Jaka marka wyprodukowała model 911?|Porsche|Ferrari|Lamborghini|Aston Martin
+Motoryzacja|Kto założył firmę Ford?|Henry Ford|Edsel Ford|William Ford|Harrison Ford
+Motoryzacja|Jaka marka wyprodukowała model Beetle zwany Garbusem?|Volkswagen|Opel|Fiat|Renault
+Motoryzacja|Z jakiego kraju pochodzi marka Koenigsegg?|Ze Szwecji|Z Norwegii|Z Danii|Z Finlandii
+Motoryzacja|Jak nazywa się słynny rajd rozgrywany w dużej części w Ameryce Południowej i Arabii Saudyjskiej?|Dakar|Monte Carlo|Safari|Akropolis
+Motoryzacja|W jakim kraju produkowano Trabanta?|NRD|Czechosłowacja|Węgry|ZSRR
+Motoryzacja|Jakie auto produkowała ZSRR fabryka AwtoWAZ pod nazwą Żiguli?|Łada|Wołga|Moskwicz|Zaporożec
+Motoryzacja|Jaki element samochodu odpowiada za różnicę prędkości kół na zakręcie?|Mechanizm różnicowy|Sprzęgło|Alternator|Turbosprężarka
+Motoryzacja|Co oznacza skrót ESP w samochodzie?|Elektroniczny program stabilizacji|Ekonomiczny system paliwowy|Elektryczne wspomaganie parkowania|System ostrzegania pieszych
+Motoryzacja|Jak nazywa się urządzenie ładujące akumulator podczas jazdy?|Alternator|Rozrusznik|Gaźnik|Katalizator
+Technologia|W którym roku powstała wyszukiwarka Google?|1998|1995|2001|2004
+Technologia|Jak nazywa się pierwszy komputer elektroniczny ogólnego przeznaczenia z 1946 roku?|ENIAC|UNIVAC|Colossus|Mark I
+Technologia|Kto jest twórcą systemu Linux?|Linus Torvalds|Richard Stallman|Dennis Ritchie|Ken Thompson
+Technologia|Kto wynalazł World Wide Web w CERN?|Tim Berners-Lee|Vint Cerf|Bill Gates|Marc Andreessen
+Technologia|Jak nazywał się pierwszy system operacyjny Microsoftu dla komputerów IBM PC?|MS-DOS|Windows 1.0|Unix|Xenix
+Technologia|W którym roku Apple pokazało pierwszego Macintosha?|1984|1977|1990|1981
+Technologia|Jak nazywa się zasada, według której liczba tranzystorów w układach podwaja się co około dwa lata?|Prawo Moore’a|Prawo Ohma|Prawo Murphy’ego|Prawo Metcalfe’a
+Technologia|Jaki język programowania stworzył Guido van Rossum?|Python|Java|Ruby|Perl
+Technologia|Co oznacza skrót CPU?|Central Processing Unit|Computer Power Unit|Central Program Utility|Core Processing Unit
+Technologia|Ile bitów ma adres IPv4?|32|64|128|16
+Technologia|Jak nazywa się system nazw domen tłumaczący adresy na IP?|DNS|DHCP|HTTP|NAT
+Technologia|Jaka kanadyjska firma produkowała telefony BlackBerry?|Research In Motion|Nortel|Palm|HTC
+Technologia|W którym roku wysłano pierwszego SMS-a?|1992|1985|1998|2000
+Technologia|Jak nazywa się zabezpieczenie logowania wymagające dwóch dowodów tożsamości?|Uwierzytelnianie dwuskładnikowe|Szyfrowanie end-to-end|Zapora sieciowa|Captcha
+Technologia|Jak nazywa się licencja otwartego oprogramowania stworzona przez Richarda Stallmana?|GNU GPL|MIT|Apache|BSD
+Technologia|Co oznacza skrót GPU?|Graphics Processing Unit|General Purpose Unit|Graphical Power Utility|Game Processing Unit
+Rozmaitości|Jak nazywa się waluta Indii?|Rupia|Rubel|Taka|Dinar
+Rozmaitości|Kto namalował „Narodziny Wenus”?|Sandro Botticelli|Tycjan|Rafael|Caravaggio
+Rozmaitości|Jak nazywa się waluta Brazylii?|Real|Peso|Escudo|Cruzeiro
+Rozmaitości|Kto namalował „Stańczyka”?|Jan Matejko|Józef Brandt|Artur Grottger|Jacek Malczewski
+Rozmaitości|Jak nazywa się egipski bóg słońca?|Ra|Ozyrys|Anubis|Horus
+Rozmaitości|Kto namalował „Szał uniesień”?|Władysław Podkowiński|Jacek Malczewski|Józef Mehoffer|Olga Boznańska
+Rozmaitości|Jak nazywa się słowiański bóg piorunów?|Perun|Swaróg|Weles|Świętowit
+Rozmaitości|W jakim mieście znajduje się Sagrada Família?|W Barcelonie|W Madrycie|W Sewilli|W Walencji
+Rozmaitości|Kto zaprojektował Sagradę Famílię?|Antoni Gaudí|Le Corbusier|Frank Gehry|Santiago Calatrava
+Rozmaitości|Jak nazywa się hinduskie święto świateł?|Diwali|Holi|Ramadan|Wesak
+Rozmaitości|Kto namalował „Guernikę”?|Pablo Picasso|Salvador Dalí|Joan Miró|Francisco Goya
+Rozmaitości|Jak nazywa się najwyższy budynek świata w Dubaju?|Burdż Chalifa|Shanghai Tower|Taipei 101|Petronas Towers
+Rozmaitości|Jaki kierunek w sztuce reprezentował Claude Monet?|Impresjonizm|Kubizm|Surrealizm|Barok
+Rozmaitości|Jak nazywał się grecki bóg wina?|Dionizos|Hermes|Hefajstos|Apollo
+Rozmaitości|Ile lat liczy wiek srebrnych godów małżeńskich?|25|10|30|50
+Rozmaitości|W jakim mieście znajduje się Ermitaż?|W Petersburgu|W Moskwie|W Kijowie|W Mińsku

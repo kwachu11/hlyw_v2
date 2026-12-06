@@ -1,0 +1,227 @@
+# Poziom 2 - łatwe (pytania 3-4 w grze). Format: Kategoria|Pytanie?|Poprawna|Błędna|Błędna|Błędna
+Geografia|Jaka jest stolica Czech?|Praga|Brno|Bratysława|Ostrawa
+Geografia|Jaka jest stolica Austrii?|Wiedeń|Salzburg|Graz|Innsbruck
+Geografia|Jak nazywa się najwyższy szczyt Polski?|Rysy|Śnieżka|Kasprowy Wierch|Babia Góra
+Geografia|Przez jaką stolicę przepływa Tamiza?|Londyn|Paryż|Dublin|Amsterdam
+Geografia|Jaka jest stolica Ukrainy?|Kijów|Lwów|Odessa|Charków
+Geografia|Ile województw ma Polska?|16|14|18|12
+Geografia|W którym województwie leży Kraków?|Małopolskim|Śląskim|Świętokrzyskim|Podkarpackim
+Geografia|Jaka jest największa wyspa na świecie?|Grenlandia|Madagaskar|Borneo|Islandia
+Geografia|Jaka jest stolica Portugalii?|Lizbona|Porto|Madryt|Faro
+Geografia|Na jakim półwyspie leżą Hiszpania i Portugalia?|Iberyjskim|Bałkańskim|Apenińskim|Skandynawskim
+Geografia|Jaka rzeka przepływa przez Wrocław?|Odra|Wisła|Warta|Nysa
+Geografia|Jaka jest stolica Japonii?|Tokio|Kioto|Osaka|Seul
+Geografia|Jak nazywa się największa pustynia gorąca na świecie?|Sahara|Gobi|Kalahari|Atakama
+Geografia|Na jakim kontynencie leży Brazylia?|Ameryka Południowa|Ameryka Północna|Afryka|Azja
+Geografia|Które miasto jest stolicą województwa pomorskiego?|Gdańsk|Gdynia|Słupsk|Sopot
+Geografia|Jaka jest stolica Rosji?|Moskwa|Petersburg|Kijów|Mińsk
+Geografia|Jaka jest najdłuższa rzeka Europy?|Wołga|Dunaj|Ren|Wisła
+Historia Polski|Kto był pierwszym koronowanym królem Polski?|Bolesław Chrobry|Mieszko I|Kazimierz Wielki|Władysław Łokietek
+Historia Polski|Który król pokonał Turków pod Wiedniem w 1683 roku?|Jan III Sobieski|Stefan Batory|Zygmunt III Waza|August II Mocny
+Historia Polski|W którym roku Polska odzyskała niepodległość po rozbiorach?|1918|1920|1914|1939
+Historia Polski|Kto został pierwszym prezydentem Polski wybranym w wyborach powszechnych w 1990 roku?|Lech Wałęsa|Aleksander Kwaśniewski|Wojciech Jaruzelski|Tadeusz Mazowiecki
+Historia Polski|O którym królu mówi się, że „zastał Polskę drewnianą, a zostawił murowaną”?|Kazimierz Wielki|Bolesław Krzywousty|Zygmunt Stary|Stanisław August
+Historia Polski|Ile było rozbiorów Polski w XVIII wieku?|3|2|4|5
+Historia Polski|Który król przeniósł stolicę z Krakowa do Warszawy?|Zygmunt III Waza|Jan III Sobieski|Stefan Batory|Kazimierz Wielki
+Historia Polski|Kto był Naczelnikiem Państwa po odzyskaniu niepodległości w 1918 roku?|Józef Piłsudski|Roman Dmowski|Ignacy Paderewski|Wincenty Witos
+Historia Polski|W którym roku Polacy wywalczyli „cud nad Wisłą”?|1920|1918|1939|1863
+Historia Polski|Jak nazywa się półwysep, którego obrona we wrześniu 1939 roku stała się symbolem?|Westerplatte|Hel|Mierzeja|Kępa Oksywska
+Historia Polski|W jakim mieście w sierpniu 1980 roku podpisano porozumienia ze strajkującymi w stoczni?|W Gdańsku|W Szczecinie|W Gdyni|W Elblągu
+Historia Polski|Kto był ostatnim królem Polski?|Stanisław August Poniatowski|August III Sas|Jan Kazimierz|Michał Korybut Wiśniowiecki
+Historia Polski|W którym roku wprowadzono w Polsce stan wojenny?|1981|1980|1970|1989
+Historia Polski|Jak nazywał się pierwszy niekomunistyczny premier po 1989 roku?|Tadeusz Mazowiecki|Jan Olszewski|Leszek Balcerowicz|Hanna Suchocka
+Historia Polski|Która królowa Polski została ogłoszona świętą i wsparła odnowienie Akademii Krakowskiej?|Jadwiga|Bona Sforza|Marysieńka|Dobrawa
+Historia świata|Jak nazywał się rzymski wódz zamordowany w idy marcowe 44 roku p.n.e.?|Juliusz Cezar|Neron|Kaligula|Marek Antoniusz
+Historia świata|W którym roku wybuchła I wojna światowa?|1914|1918|1905|1939
+Historia świata|Kto był pierwszym prezydentem Stanów Zjednoczonych?|George Washington|Abraham Lincoln|Thomas Jefferson|Benjamin Franklin
+Historia świata|Komu przypisuje się wynalezienie telefonu?|Alexander Graham Bell|Thomas Edison|Guglielmo Marconi|Samuel Morse
+Historia świata|Jakie wydarzenie z 1789 roku rozpoczęło się od zdobycia Bastylii?|Rewolucja francuska|Wiosna Ludów|Wojna stuletnia|Rewolucja przemysłowa
+Historia świata|Jak nazywa się ogromna budowla obronna ciągnąca się przez północne Chiny?|Wielki Mur|Mur Hadriana|Zakazane Miasto|Linia Maginota
+Historia świata|Który żeglarz dowodził pierwszą wyprawą dookoła świata?|Ferdynand Magellan|Krzysztof Kolumb|Vasco da Gama|Francis Drake
+Historia świata|W jakim mieście starożytnej Italii lawa i popioły Wezuwiusza pogrzebały mieszkańców?|Pompeje|Rzym|Wenecja|Florencja
+Historia świata|Kto był przywódcą III Rzeszy?|Adolf Hitler|Benito Mussolini|Józef Stalin|Francisco Franco
+Historia świata|Który władca Francji przegrał bitwę pod Waterloo?|Napoleon Bonaparte|Ludwik XIV|Karol Wielki|Henryk IV
+Historia świata|Jaki kraj zrzucił bomby atomowe na Hiroszimę i Nagasaki?|USA|ZSRR|Wielka Brytania|Niemcy
+Historia świata|Jak nazywali się żołnierze walczący na arenach dla rozrywki Rzymian?|Gladiatorzy|Legioniści|Centurioni|Pretorianie
+Historia świata|Kto wynalazł druk ruchomą czcionką w Europie?|Jan Gutenberg|Leonardo da Vinci|Galileusz|Mikołaj Kopernik
+Historia świata|W którym roku Kolumb dopłynął do Ameryki?|1492|1410|1517|1588
+Piłka nożna|Który kraj zdobył najwięcej tytułów mistrza świata w piłce nożnej?|Brazylia|Niemcy|Włochy|Argentyna
+Piłka nożna|Jak nazywa się pozycja zawodnika, który znajduje się bliżej bramki rywala niż przedostatni obrońca w chwili podania?|Spalony|Faul|Aut|Rożny
+Piłka nożna|Kto prowadził reprezentację Polski do trzeciego miejsca na mundialu w 1974 roku?|Kazimierz Górski|Antoni Piechniczek|Jerzy Engel|Leo Beenhakker
+Piłka nożna|Które miejsce zajęła Polska na mistrzostwach świata w 1982 roku?|Trzecie|Drugie|Czwarte|Piąte
+Piłka nożna|Który klub ma przydomek „Królewski”?|Real Madryt|FC Barcelona|Juventus|Bayern Monachium
+Piłka nożna|W jakim mieście gra Legia?|Warszawa|Kraków|Poznań|Gdańsk
+Piłka nożna|Jak nazywa się dogrywka rozstrzygana strzałami z jedenastu metrów?|Rzuty karne|Rzuty wolne|Rzuty rożne|Złoty gol
+Piłka nożna|Jak nazywa się rzut przyznawany, gdy obrońca wybije piłkę za własną linię końcową?|Rzut rożny|Rzut karny|Aut|Rzut od bramki
+Piłka nożna|W którym kraju odbyło się Euro 2012 razem z Polską?|Ukraina|Niemcy|Czechy|Litwa
+Piłka nożna|Jak nazywa się największe coroczne rozgrywki klubowe w Europie?|Liga Mistrzów|Liga Europy|Liga Narodów|Superpuchar
+Piłka nożna|Z jakiego miasta pochodzi klub Juventus?|Turyn|Mediolan|Rzym|Neapol
+Piłka nożna|Jak nazywa się słynny stadion w Londynie, na którym gra reprezentacja Anglii?|Wembley|Anfield|Old Trafford|Stamford Bridge
+Piłka nożna|W jakim kraju gra Bayern Monachium?|W Niemczech|W Austrii|W Szwajcarii|W Holandii
+Piłka nożna|Ile punktów dostaje drużyna za zwycięstwo w lidze?|3|2|1|4
+Piłka nożna|Który klub z Liverpoolu gra na stadionie Anfield?|Liverpool FC|Everton|Manchester United|Arsenal
+Sport|Na jakiej nawierzchni rozgrywa się turniej Wimbledon?|Na trawie|Na mączce|Na betonie|Na dywanie
+Sport|Ile punktów daje celny rzut osobisty w koszykówce?|1|2|3|0
+Sport|Ile setów trzeba wygrać w siatkówce, aby wygrać mecz?|3|2|4|5
+Sport|W jakiej dyscyplinie Iga Świątek zdobywała tytuły wielkoszlemowe?|Tenis ziemny|Badminton|Squash|Tenis stołowy
+Sport|Ile kilometrów w zaokrągleniu liczy bieg maratoński?|42|30|50|21
+Sport|Jak nazywa się żużel w innym określeniu?|Speedway|Motocross|Enduro|Rally
+Sport|W jakim sporcie rozgrywa się Tour de France?|Kolarstwo|Biegi|Żeglarstwo|Wioślarstwo
+Sport|W którym sporcie słynny jest Michael Jordan?|Koszykówka|Baseball|Futbol amerykański|Hokej
+Sport|Ile zawodników ma drużyna piłki ręcznej na boisku łącznie z bramkarzem?|7|6|8|11
+Sport|Jak nazywa się zawodnik siatkówki, który gra tylko w obronie w innej koszulce?|Libero|Rozgrywający|Atakujący|Przyjmujący
+Sport|Jakiego kraju reprezentantem był Usain Bolt?|Jamajki|USA|Kenii|Trynidadu
+Sport|W jakim sporcie wykonuje się „telemark” przy lądowaniu?|Skoki narciarskie|Snowboard|Łyżwiarstwo|Biathlon
+Sport|Ile zawodników jednej drużyny gra w hokeja na lodzie na tafli łącznie z bramkarzem?|6|5|7|11
+Sport|Jakie miasto było gospodarzem letnich igrzysk w 2012 roku?|Londyn|Pekin|Rio de Janeiro|Ateny
+Sport|W jakim sporcie zawodnicy używają szpady, floretu i szabli?|Szermierka|Łucznictwo|Biathlon|Pięciobój
+Muzyka|Jak nazywał się wokalista zespołu Queen?|Freddie Mercury|Mick Jagger|Elton John|David Bowie
+Muzyka|Kto skomponował operę „Halka”?|Stanisław Moniuszko|Fryderyk Chopin|Karol Szymanowski|Krzysztof Penderecki
+Muzyka|Jaki zespół nagrał piosenkę „Jest taki samotny dom”?|Budka Suflera|Lady Pank|Perfect|Dżem
+Muzyka|Jaki instrument dęty blaszany ma wysuwany suwak?|Puzon|Trąbka|Saksofon|Klarnet
+Muzyka|Kto śpiewał „Thriller”?|Michael Jackson|Prince|Lionel Richie|Stevie Wonder
+Muzyka|W jakim mieście co roku odbywa się Krajowy Festiwal Polskiej Piosenki?|W Opolu|W Sopocie|W Kołobrzegu|W Jarocinie
+Muzyka|Jaki zespół nagrał „Bohemian Rhapsody”?|Queen|The Beatles|Led Zeppelin|Pink Floyd
+Muzyka|Jak nazywa się zespół, w którym śpiewał Mick Jagger?|The Rolling Stones|The Who|The Doors|Aerosmith
+Muzyka|Który wykonawca nazywany jest „Królem Rock and Rolla”?|Elvis Presley|Chuck Berry|Little Richard|Johnny Cash
+Muzyka|Ile osób liczy kwartet?|4|3|5|8
+Muzyka|Który zespół śpiewał „Mniej niż zero”?|Lady Pank|Perfect|Republika|Kult
+Muzyka|Kto skomponował „Dla Elizy”?|Ludwig van Beethoven|Wolfgang Amadeusz Mozart|Jan Sebastian Bach|Fryderyk Chopin
+Muzyka|Jak nazywał się wokalista zespołu Nirvana?|Kurt Cobain|Eddie Vedder|Chris Cornell|Dave Grohl
+Muzyka|Jaki instrument ma 88 klawiszy w standardowej wersji?|Fortepian|Akordeon|Organy|Keyboard
+Film i seriale|W jakim mieście mieszkała rodzina z serialu „Świat według Kiepskich”?|Wrocław|Łódź|Warszawa|Katowice
+Film i seriale|Kto wyreżyserował „Park Jurajski”?|Steven Spielberg|James Cameron|George Lucas|Ridley Scott
+Film i seriale|Jak nazywa się pierścień w „Władcy Pierścieni”, który niesie Frodo?|Jedyny Pierścień|Pierścień Mocy|Pierścień Elfów|Pierścień Nibelungów
+Film i seriale|Jak nazywa się statek z filmu Jamesa Camerona z 1997 roku z Leonardo DiCaprio?|Titanic|Poseidon|Britannic|Andrea Doria
+Film i seriale|Jak ma na imię Batman naprawdę?|Bruce Wayne|Clark Kent|Peter Parker|Tony Stark
+Film i seriale|Kto wyreżyserował komedię „Miś”?|Stanisław Bareja|Juliusz Machulski|Marek Piwowski|Sylwester Chęciński
+Film i seriale|Kto zagrał Kilera w filmie Juliusza Machulskiego?|Cezary Pazura|Jerzy Stuhr|Bogusław Linda|Olaf Lubaszenko
+Film i seriale|Jaki serial opowiada o grupie przyjaciół z Nowego Jorku spotykających się w kawiarni Central Perk?|Przyjaciele|Jak poznałem waszą matkę|Teoria wielkiego podrywu|Seinfeld
+Film i seriale|Jak nazywa się czarny charakter w hełmie z „Gwiezdnych wojen”?|Darth Vader|Imperator|Boba Fett|Jabba
+Film i seriale|Jaka postać wypowiada słynne „Hasta la vista, baby”?|Terminator|Rambo|Predator|Robocop
+Film i seriale|W jakim serialu chemik Walter White produkuje narkotyki?|Breaking Bad|Narcos|Ozark|Dexter
+Film i seriale|Jak nazywa się kontynent z serialu „Gra o tron”, na którym stoi Żelazny Tron?|Westeros|Essos|Śródziemie|Narnia
+Film i seriale|Jak nazywa się szkoła magii z „Harry’ego Pottera”?|Hogwart|Durmstrang|Beauxbatons|Ilvermorny
+Film i seriale|Jaki film Disneya opowiada o lwiątku Simbie?|Król Lew|Księga dżungli|Tarzan|Bambi
+Film i seriale|Jak nazywa się kultowy polski serial o lekarzach ze szpitala w Leśnej Górze?|Na dobre i na złe|Klan|M jak miłość|Plebania
+Gry komputerowe|Jak nazywa się fikcyjne miasto, w którym toczy się akcja GTA V?|Los Santos|Liberty City|Vice City|San Fierro
+Gry komputerowe|Które polskie studio stworzyło serię „Wiedźmin”?|CD Projekt Red|Techland|People Can Fly|CI Games
+Gry komputerowe|Jak nazywa się księżniczka, którą ratuje Mario?|Peach|Zelda|Daisy|Rosalina
+Gry komputerowe|Jak nazywa się polska gra Techlandu o zombie i parkourze?|Dying Light|Dead Island|Call of Juarez|Sniper Elite
+Gry komputerowe|Jak nazywa się seria piłkarska EA, która zastąpiła markę FIFA?|EA Sports FC|eFootball|Football Manager|Pro Evolution Soccer
+Gry komputerowe|Jak nazywa się zielony bohater serii „The Legend of Zelda”?|Link|Zelda|Ganon|Navi
+Gry komputerowe|Jaka firma stworzyła konsolę Game Boy?|Nintendo|Sega|Sony|Atari
+Gry komputerowe|Jak nazywa się waluta, którą zbiera się w Minecrafcie do handlu z wieśniakami?|Szmaragdy|Diamenty|Złoto|Rubiny
+Gry komputerowe|W jakiej grze strzela się do terrorystów jako antyterroryści na mapie de_dust2?|Counter-Strike|Call of Duty|Battlefield|Quake
+Gry komputerowe|Jak nazywa się mapa w grze „League of Legends”, na której gra się klasyczne mecze 5 na 5?|Summoner’s Rift|Howling Abyss|Twisted Treeline|Crystal Scar
+Gry komputerowe|W jakiej grze symuluje się życie ludzików mówiących w języku simlish?|The Sims|SimCity|Second Life|Animal Crossing
+Gry komputerowe|Jak nazywa się konik Geralta?|Płotka|Bucefał|Rosynant|Iskra
+Gry komputerowe|Jak nazywa się gatunek gier, w którym ostatni żywy gracz wygrywa?|Battle royale|MMORPG|Platformówka|RTS
+Gry komputerowe|Jakie zwierzę jest symbolem serii gier „Crash Bandicoot”?|Jamraj|Lis|Kangur|Szop
+Gry komputerowe|Który zielony dinozaur pomaga Mario w grach Nintendo?|Yoshi|Bowser|Rex|Dino
+Nauka|Jaki pierwiastek ma symbol O?|Tlen|Osm|Złoto|Wodór
+Nauka|Jaki pierwiastek ma symbol Fe?|Żelazo|Fluor|Fosfor|Ołów
+Nauka|Jaka jest największa planeta Układu Słonecznego?|Jowisz|Saturn|Neptun|Ziemia
+Nauka|Ile planet jest w Układzie Słonecznym?|8|9|7|10
+Nauka|Który narząd człowieka oczyszcza krew i produkuje mocz?|Nerki|Wątroba|Śledziona|Trzustka
+Nauka|Ile wynosi pierwiastek kwadratowy z 81?|9|8|7|81
+Nauka|Kto sformułował prawo powszechnego ciążenia?|Isaac Newton|Albert Einstein|Galileusz|Mikołaj Kopernik
+Nauka|Jaki wzór chemiczny ma woda?|H2O|CO2|O2|NaCl
+Nauka|Jaka jest najbliższa Ziemi gwiazda?|Słońce|Syriusz|Gwiazda Polarna|Proxima Centauri
+Nauka|Kto stworzył teorię heliocentryczną?|Mikołaj Kopernik|Galileusz|Johannes Kepler|Ptolemeusz
+Nauka|Jak nazywa się największy narząd ciała człowieka?|Skóra|Wątroba|Płuca|Mózg
+Nauka|Jaka jest grupa krwi nazywana uniwersalnym dawcą?|0 Rh minus|AB Rh plus|A Rh plus|B Rh minus
+Nauka|Ile wynosi 15 procent ze 200?|30|15|20|35
+Nauka|Jaki gaz pochłaniają rośliny podczas fotosyntezy?|Dwutlenek węgla|Tlen|Azot|Metan
+Nauka|Jak nazywa się kość udowa po łacinie?|Femur|Tibia|Fibula|Humerus
+Nauka|Która z planet jest najdalej od Słońca?|Neptun|Uran|Saturn|Jowisz
+Przyroda|Jakie zwierzę jest najszybszym ssakiem lądowym?|Gepard|Lew|Antylopa|Koń
+Przyroda|Jak nazywa się samica jelenia?|Łania|Sarna|Klacz|Locha
+Przyroda|Które zwierzę jest torbaczem?|Kangur|Lemur|Pancernik|Leniwiec
+Przyroda|Ile serc ma ośmiornica?|3|1|2|8
+Przyroda|Jakie drzewo ma owoce zwane żołędziami?|Dąb|Buk|Kasztanowiec|Lipa
+Przyroda|Jaki jest największy żyjący ptak?|Struś|Kondor|Emu|Albatros
+Przyroda|Jak nazywa się okres, gdy niektóre zwierzęta przesypiają zimę?|Hibernacja|Migracja|Linienie|Gody
+Przyroda|Który z tych ptaków jest drapieżnikiem nocnym?|Sowa|Bocian|Jaskółka|Wróbel
+Przyroda|Jak nazywa się młode konia?|Źrebię|Cielę|Koźlę|Prosię
+Przyroda|Jak nazywa się żubr po łacinie?|Bison bonasus|Bos taurus|Ursus arctos|Canis lupus
+Przyroda|W jakiej puszczy w Polsce żyją wolno żubry?|Białowieskiej|Kampinoskiej|Noteckiej|Augustowskiej
+Przyroda|Który dinozaur był wielkim drapieżnikiem o krótkich przednich łapach?|Tyranozaur|Diplodok|Stegozaur|Triceratops
+Przyroda|Jak nazywa się zjawisko świetlne na niebie po deszczu?|Tęcza|Zorza|Halo|Miraż
+Przyroda|Jakie zwierzę buduje tamy na rzekach?|Bóbr|Wydra|Piżmak|Nutria
+Przyroda|Który ssak potrafi naprawdę latać?|Nietoperz|Wiewiórka|Lotopałanka|Kolibri
+Przyroda|Jak nazywa się roślina, która łapie owady?|Rosiczka|Pokrzywa|Paproć|Bluszcz
+Język polski|Kto napisał „Quo vadis”?|Henryk Sienkiewicz|Bolesław Prus|Józef Ignacy Kraszewski|Stefan Żeromski
+Język polski|Kto jest autorem „Lalki”?|Bolesław Prus|Henryk Sienkiewicz|Eliza Orzeszkowa|Władysław Reymont
+Język polski|Jak nazywa się główny bohater „Pana Tadeusza”?|Tadeusz Soplica|Jacek Soplica|Gerwazy|Hrabia
+Język polski|Co znaczy wyrażenie „wziąć nogi za pas”?|Uciec|Zatańczyć|Odpocząć|Zabrać się do pracy
+Język polski|Jak kończy się przysłowie „Darowanemu koniowi...”?|Nie zagląda się w zęby|Nie patrzy się na kopyta|Daje się owies|Zakłada się siodło
+Język polski|Kto napisał „Balladynę”?|Juliusz Słowacki|Adam Mickiewicz|Aleksander Fredro|Zygmunt Krasiński
+Język polski|Kto jest autorem „Zemsty”?|Aleksander Fredro|Juliusz Słowacki|Stanisław Wyspiański|Molier
+Język polski|Co znaczy „trafić kosa na kamień”?|Spotkać godnego przeciwnika|Mieć wielkie szczęście|Zepsuć narzędzie|Zacząć żniwa
+Język polski|Która polska pisarka dostała literackiego Nobla w 2019 roku za rok 2018?|Olga Tokarczuk|Wisława Szymborska|Maria Konopnicka|Eliza Orzeszkowa
+Język polski|Która część mowy odpowiada na pytanie „jaki”?|Przymiotnik|Rzeczownik|Czasownik|Liczebnik
+Język polski|Kto napisał „Krzyżaków”?|Henryk Sienkiewicz|Bolesław Prus|Józef Ignacy Kraszewski|Władysław Reymont
+Język polski|Jak nazywa się utwór, w którym zwierzęta mają ludzkie cechy, a na końcu jest morał?|Bajka|Ballada|Sonet|Fraszka
+Język polski|Co znaczy „robić z igły widły”?|Wyolbrzymiać|Szyć ubrania|Pracować na wsi|Kłamać
+Język polski|Kto napisał „Chłopów”?|Władysław Reymont|Stefan Żeromski|Bolesław Prus|Henryk Sienkiewicz
+Język polski|Kto napisał „Dziady”?|Adam Mickiewicz|Juliusz Słowacki|Cyprian Kamil Norwid|Zygmunt Krasiński
+Kuchnia|Z jakiego kraju pochodzi sushi?|Z Japonii|Z Chin|Z Tajlandii|Z Korei
+Kuchnia|Jaki ser jest tradycyjnie używany do pizzy margherita?|Mozzarella|Cheddar|Gouda|Feta
+Kuchnia|Jaka przyprawa nadaje potrawom intensywnie żółty kolor i jest składnikiem curry?|Kurkuma|Cynamon|Pieprz|Majeranek
+Kuchnia|Jak nazywa się zupa na zakwasie z białą kiełbasą i jajkiem?|Żurek|Rosół|Kapuśniak|Krupnik
+Kuchnia|Z jakiego kraju pochodzi gulasz jako narodowe danie?|Z Węgier|Z Czech|Z Austrii|Z Rumunii
+Kuchnia|Jaki owoc jest głównym składnikiem guacamole?|Awokado|Mango|Limonka|Kiwi
+Kuchnia|Jak nazywa się włoski deser z mascarpone, biszkoptami i kawą?|Tiramisu|Panna cotta|Cannoli|Sernik
+Kuchnia|Z jakiego mięsa robi się tradycyjnego schabowego?|Z wieprzowiny|Z wołowiny|Z kurczaka|Z indyka
+Kuchnia|Jaka kasza powstaje z gryki?|Gryczana|Jaglana|Jęczmienna|Manna
+Kuchnia|Jaki trunek powstaje z fermentacji soku gronowego?|Wino|Piwo|Cydr|Miód pitny
+Kuchnia|Jak nazywa się hiszpańskie danie z ryżu z owocami morza i szafranem?|Paella|Risotto|Tortilla|Gazpacho
+Kuchnia|Z czego robi się tradycyjne polskie placki ziemniaczane?|Ze startych ziemniaków|Z mąki kukurydzianej|Z kaszy manny|Z ryżu
+Kuchnia|Jakie zioło jest podstawą sosu pesto?|Bazylia|Mięta|Koperek|Pietruszka
+Kuchnia|Jak nazywa się francuskie pieczywo w kształcie półksiężyca?|Croissant|Bagietka|Brioszka|Precel
+Kuchnia|Jaki kraj słynie z piwa w Oktoberfest?|Niemcy|Czechy|Belgia|Irlandia
+Motoryzacja|Z jakiego kraju pochodzi marka Volvo?|Ze Szwecji|Z Norwegii|Z Niemiec|Z Finlandii
+Motoryzacja|Jaki polski samochód produkowano w FSO w latach 1978–2002 o nazwie tańca?|Polonez|Mazurek|Krakowiak|Kujawiak
+Motoryzacja|Ile km na godzinę wynosi dopuszczalna prędkość auta osobowego w terenie zabudowanym w Polsce?|50|60|40|70
+Motoryzacja|Z jakiego kraju pochodzi marka Škoda?|Z Czech|Ze Słowacji|Z Polski|Z Węgier
+Motoryzacja|Jakie logo ma Mercedes-Benz?|Trójramienną gwiazdę|Cztery koła|Błyskawicę|Lwa
+Motoryzacja|Ile kół ma logo Audi?|4|3|5|6
+Motoryzacja|Jaki pedał w aucie z manualną skrzynią wciska się przy zmianie biegu?|Sprzęgło|Hamulec|Gaz|Tempomat
+Motoryzacja|Jaka marka produkuje model Mustang?|Ford|Chevrolet|Dodge|Pontiac
+Motoryzacja|Z jakiego kraju pochodzi marka Hyundai?|Z Korei Południowej|Z Japonii|Z Chin|Z Tajwanu
+Motoryzacja|Co oznacza skrót ABS w samochodzie?|Układ zapobiegający blokowaniu kół|System nawigacji|Wspomaganie kierownicy|Poduszka powietrzna
+Motoryzacja|Jaka niemiecka marka produkuje model Golf?|Volkswagen|Opel|Audi|BMW
+Motoryzacja|Jakie zwierzę jest w logo Ferrari?|Koń|Byk|Lew|Jaguar
+Motoryzacja|Jakie zwierzę jest w logo Lamborghini?|Byk|Koń|Lew|Wąż
+Motoryzacja|Jak nazywa się polski samochód z FSM, następca malucha?|Cinquecento|Polonez|Syrena|Tico
+Technologia|Kto założył firmę Microsoft razem z Paulem Allenem?|Bill Gates|Steve Jobs|Mark Zuckerberg|Larry Page
+Technologia|Kto założył Facebooka?|Mark Zuckerberg|Bill Gates|Elon Musk|Jeff Bezos
+Technologia|Co oznacza skrót WWW?|World Wide Web|Wide World Window|World Web Wire|Web World Wide
+Technologia|Jak nazywa się mózg komputera, czyli procesor, w skrócie?|CPU|GPU|RAM|SSD
+Technologia|Kto był współzałożycielem Apple i prezentował pierwszego iPhone’a?|Steve Jobs|Bill Gates|Tim Cook|Jeff Bezos
+Technologia|Jak nazywa się pamięć operacyjna komputera w skrócie?|RAM|ROM|USB|BIOS
+Technologia|Jak nazywa się sklep z aplikacjami na iPhone’a?|App Store|Google Play|Microsoft Store|Steam
+Technologia|Jaki skrót oznacza złącze do przesyłania obrazu i dźwięku do telewizora?|HDMI|USB|LAN|SATA
+Technologia|Który serwis kupił Elon Musk w 2022 roku?|Twitter|Facebook|Instagram|TikTok
+Technologia|Jak nazywa się firma, która stworzyła ChatGPT?|OpenAI|Google|Meta|Microsoft
+Technologia|Jak nazywa się oprogramowanie chroniące komputer przed wirusami?|Antywirus|Firewall|Sterownik|Przeglądarka
+Technologia|Co oznacza skrót PDF?|Portable Document Format|Personal Data File|Printed Document Form|Public Digital File
+Technologia|Jak nazywa się przeglądarka internetowa Google?|Chrome|Firefox|Safari|Opera
+Technologia|Jak nazywa się kopia zapasowa danych po angielsku?|Backup|Download|Update|Reset
+Rozmaitości|Jak nazywa się waluta Wielkiej Brytanii?|Funt szterling|Euro|Dolar|Frank
+Rozmaitości|Kto namalował „Mona Lisę”?|Leonardo da Vinci|Michał Anioł|Rafael|Rembrandt
+Rozmaitości|Jaki bóg był władcą bogów w mitologii greckiej?|Zeus|Posejdon|Hades|Apollo
+Rozmaitości|Jakie święto obchodzi się 1 listopada?|Wszystkich Świętych|Zaduszki|Święto Niepodległości|Andrzejki
+Rozmaitości|Jakim symbolem oznacza się islam najczęściej?|Półksiężyc|Krzyż|Gwiazda Dawida|Koło dharmy
+Rozmaitości|Jak nazywa się waluta Japonii?|Jen|Juan|Won|Rupia
+Rozmaitości|W jakim mieście znajduje się Koloseum?|W Rzymie|W Atenach|W Neapolu|W Mediolanie
+Rozmaitości|Kto był bogiem morza w mitologii greckiej?|Posejdon|Zeus|Hermes|Ares
+Rozmaitości|Jaki kolor powstaje ze zmieszania czerwonego i niebieskiego?|Fioletowy|Zielony|Pomarańczowy|Brązowy
+Rozmaitości|Kiedy obchodzi się walentynki?|14 lutego|14 marca|1 kwietnia|8 marca
+Rozmaitości|W jakim mieście stoi Krzywa Wieża?|W Pizie|We Florencji|W Wenecji|W Rzymie
+Rozmaitości|Jak nazywa się święta księga islamu?|Koran|Tora|Biblia|Wedy
+Rozmaitości|Jaki dzień obchodzi się 8 marca?|Dzień Kobiet|Dzień Matki|Dzień Dziecka|Dzień Ojca
+Rozmaitości|Jaka jest waluta Szwajcarii?|Frank|Euro|Korona|Funt
+Rozmaitości|Kto namalował „Gwiaździstą noc”?|Vincent van Gogh|Claude Monet|Pablo Picasso|Salvador Dalí
+Rozmaitości|Ile lat trwa jedna kadencja prezydenta Polski?|5|4|6|7

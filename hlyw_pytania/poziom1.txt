@@ -1,0 +1,211 @@
+# Poziom 1 - bardzo łatwe (pytania 1-2 w grze). Format: Kategoria|Pytanie?|Poprawna|Błędna|Błędna|Błędna
+Geografia|Jaka jest stolica Polski?|Warszawa|Kraków|Gdańsk|Poznań
+Geografia|Nad jakim morzem leży Gdańsk?|Bałtyckim|Północnym|Czarnym|Śródziemnym
+Geografia|Jaka jest najdłuższa rzeka w Polsce?|Wisła|Odra|Warta|Bug
+Geografia|Jaka jest stolica Francji?|Paryż|Lyon|Marsylia|Nicea
+Geografia|W jakich górach znajduje się Giewont?|Tatry|Karkonosze|Bieszczady|Pieniny
+Geografia|Na jakim kontynencie leży Kenia?|Afryka|Azja|Ameryka Południowa|Australia
+Geografia|Jaka jest stolica Włoch?|Rzym|Mediolan|Neapol|Wenecja
+Geografia|Który ocean jest największy na Ziemi?|Spokojny|Atlantycki|Indyjski|Arktyczny
+Geografia|Jakie kolory ma flaga Polski?|Biały i czerwony|Biały i niebieski|Czerwony i zielony|Żółty i czerwony
+Geografia|Jaka jest stolica Niemiec?|Berlin|Monachium|Hamburg|Frankfurt
+Geografia|Które polskie miasto słynie z Wawelu?|Kraków|Warszawa|Wrocław|Toruń
+Geografia|Jaka jest stolica Hiszpanii?|Madryt|Barcelona|Sewilla|Walencja
+Geografia|Na jakim kontynencie leży Polska?|Europa|Azja|Afryka|Ameryka Północna
+Geografia|Jaki kraj ma kształt buta na mapie?|Włochy|Grecja|Hiszpania|Chorwacja
+Geografia|Jaka jest stolica Wielkiej Brytanii?|Londyn|Manchester|Liverpool|Edynburg
+Geografia|W którym kraju leży Nowy Jork?|USA|Kanada|Meksyk|Wielka Brytania
+Geografia|Jak nazywa się najwyższy szczyt świata?|Mount Everest|K2|Mont Blanc|Kilimandżaro
+Geografia|Jaki kontynent pokrywa lód wokół bieguna południowego?|Antarktyda|Arktyka|Grenlandia|Australia
+Historia Polski|Którego dnia listopada Polska obchodzi Święto Niepodległości?|11|1|3|15
+Historia Polski|Który polski władca przyjął chrzest w 966 roku?|Mieszko I|Bolesław Chrobry|Kazimierz Wielki|Jan III Sobieski
+Historia Polski|W którym roku wybuchła II wojna światowa?|1939|1914|1945|1920
+Historia Polski|Jak nazywał się związek zawodowy kierowany przez Lecha Wałęsę?|Solidarność|Wolność|Jedność|Odnowa
+Historia Polski|Jaki ptak jest w godle Polski?|Orzeł|Sokół|Bocian|Jastrząb
+Historia Polski|Jak nazywa się polski hymn narodowy?|Mazurek Dąbrowskiego|Bogurodzica|Rota|Warszawianka
+Historia Polski|Który papież pochodził z Polski?|Jan Paweł II|Benedykt XVI|Pius XII|Franciszek
+Historia Polski|Jakie powstanie wybuchło w stolicy 1 sierpnia 1944 roku?|Warszawskie|Styczniowe|Listopadowe|Wielkopolskie
+Historia Polski|W którym roku Polska wstąpiła do Unii Europejskiej?|2004|1999|2007|1989
+Historia Polski|Gdzie w 1410 roku wojska polsko-litewskie pokonały Krzyżaków?|Pod Grunwaldem|Pod Wiedniem|Pod Cedynią|Pod Płowcami
+Historia Polski|Które miasto uważa się za pierwszą stolicę Polski?|Gniezno|Kraków|Warszawa|Płock
+Historia Polski|Jakiego koloru jest orzeł w godle Polski?|Biały|Złoty|Czarny|Czerwony
+Historia Polski|Jakie święto państwowe obchodzimy 3 maja?|Uchwalenia Konstytucji|Odzyskania Niepodległości|Chrztu Polski|Zwycięstwa nad Krzyżakami
+Historia Polski|Z jakim państwem Polska była złączona unią przez kilkaset lat?|Litwa|Węgry|Czechy|Szwecja
+Historia świata|Kto odkrył Amerykę w 1492 roku?|Krzysztof Kolumb|Vasco da Gama|Ferdynand Magellan|James Cook
+Historia świata|W jakim kraju zbudowano piramidy w Gizie?|Egipt|Meksyk|Grecja|Irak
+Historia świata|Jak nazywał się słynny statek, który zatonął w 1912 roku po zderzeniu z górą lodową?|Titanic|Lusitania|Bismarck|Santa Maria
+Historia świata|W którym roku zakończyła się II wojna światowa?|1945|1944|1939|1950
+Historia świata|Jakim językiem mówili starożytni Rzymianie?|Łaciną|Greką|Hebrajskim|Arabskim
+Historia świata|Kto jako pierwszy człowiek stanął na Księżycu?|Neil Armstrong|Jurij Gagarin|Buzz Aldrin|John Glenn
+Historia świata|Kto był pierwszym człowiekiem w kosmosie?|Jurij Gagarin|Neil Armstrong|Łajka|Walentina Tiereszkowa
+Historia świata|Jak nazywali się skandynawscy wojownicy pływający na smoczych łodziach?|Wikingowie|Samuraje|Spartanie|Mongołowie
+Historia świata|W jakim kraju żyli samurajowie?|Japonia|Chiny|Korea|Mongolia
+Historia świata|Jak nazywali się władcy starożytnego Egiptu?|Faraonowie|Cesarze|Szachowie|Carowie
+Historia świata|W jakim mieście stał mur, który runął w 1989 roku?|Berlin|Moskwa|Praga|Wiedeń
+Historia świata|Kto w średniowieczu nosił zbroję i walczył konno z kopią?|Rycerz|Gladiator|Kowboj|Legionista
+Piłka nożna|Ilu zawodników jednej drużyny jest na boisku na początku meczu?|11|10|12|9
+Piłka nożna|Jaki kolor kartki oznacza wykluczenie z gry?|Czerwony|Żółty|Zielony|Niebieski
+Piłka nożna|Który zawodnik może łapać piłkę rękami we własnym polu karnym?|Bramkarz|Obrońca|Pomocnik|Napastnik
+Piłka nożna|Jaki polski napastnik ma przydomek „Lewy”?|Robert Lewandowski|Arkadiusz Milik|Krzysztof Piątek|Kamil Grosicki
+Piłka nożna|Ile minut trwa jedna połowa meczu piłki nożnej?|45|40|30|60
+Piłka nożna|Z którego miejsca wykonuje się rzut karny?|Z jedenastego metra|Z narożnika boiska|Ze środka boiska|Z linii bocznej
+Piłka nożna|Jak często odbywają się piłkarskie mistrzostwa świata?|Co 4 lata|Co 2 lata|Co roku|Co 3 lata
+Piłka nożna|Jak nazywa się wrzut piłki rękami zza linii bocznej?|Aut|Rzut rożny|Rzut wolny|Rzut karny
+Piłka nożna|Z którego kraju pochodzi Lionel Messi?|Argentyna|Brazylia|Hiszpania|Urugwaj
+Piłka nożna|Z którego kraju pochodzi Cristiano Ronaldo?|Portugalia|Hiszpania|Brazylia|Włochy
+Piłka nożna|Który klub rozgrywa mecze na stadionie Camp Nou?|FC Barcelona|Real Madryt|Atlético Madryt|Sevilla FC
+Piłka nożna|Jaki kolor kartki to ostrzeżenie dla zawodnika?|Żółty|Czerwony|Biały|Pomarańczowy
+Piłka nożna|Z jakiego miasta pochodzi klub Real?|Madryt|Barcelona|Walencja|Bilbao
+Sport|Co ile lat odbywają się letnie igrzyska olimpijskie?|Co 4 lata|Co 2 lata|Co roku|Co 5 lat
+Sport|Ile kół jest na fladze olimpijskiej?|5|4|6|7
+Sport|W jakim sporcie słynny jest Adam Małysz?|Skoki narciarskie|Biegi narciarskie|Biathlon|Łyżwiarstwo
+Sport|W jakiej dyscyplinie odbija się lotkę rakietą nad siatką?|Badminton|Tenis ziemny|Squash|Tenis stołowy
+Sport|Czym gra się w hokeja na lodzie?|Krążkiem|Piłką|Lotką|Kulą
+Sport|W jakiej dyscyplinie startował Robert Kubica?|Formuła 1|MotoGP|Żużel|Kolarstwo
+Sport|Ilu zawodników drużyny siatkarskiej jest jednocześnie na boisku?|6|5|7|11
+Sport|Jaki medal dostaje zwycięzca zawodów olimpijskich?|Złoty|Srebrny|Brązowy|Platynowy
+Sport|W jakim sporcie zawodnicy walczą w ringu w rękawicach?|Boks|Szermierka|Zapasy|Judo
+Sport|Na czym jeździ się w łyżwiarstwie figurowym?|Na łyżwach|Na nartach|Na rolkach|Na sankach
+Sport|W jakim sporcie wrzuca się piłkę do kosza?|Koszykówka|Siatkówka|Piłka ręczna|Rugby
+Sport|Jaki kraj jest ojczyzną igrzysk olimpijskich?|Grecja|Włochy|Egipt|Francja
+Sport|Jakim sprzętem odbija się piłkę w tenisie?|Rakietą|Kijem|Pałką|Ręką
+Muzyka|Ile strun ma typowa gitara?|6|4|5|8
+Muzyka|Który kompozytor urodził się w Żelazowej Woli?|Fryderyk Chopin|Stanisław Moniuszko|Karol Szymanowski|Henryk Wieniawski
+Muzyka|Jaki instrument ma czarne i białe klawisze?|Fortepian|Skrzypce|Perkusja|Harfa
+Muzyka|Jak nazywa się duży zespół muzyków grających pod batutą dyrygenta?|Orkiestra|Duet|Kwartet|Trio
+Muzyka|Z jakiego kraju pochodzili The Beatles?|Wielka Brytania|USA|Irlandia|Australia
+Muzyka|Kogo nazywano „Królem Popu”?|Michael Jackson|Elvis Presley|Prince|Freddie Mercury
+Muzyka|Jak nazywa się międzynarodowy konkurs piosenki krajów Europy?|Eurowizja|Grammy|Opole|Woodstock
+Muzyka|Na jakim instrumencie gra się smyczkiem?|Skrzypce|Trąbka|Flet|Bęben
+Muzyka|Jak nazywa się osoba, która kieruje orkiestrą?|Dyrygent|Kompozytor|Solista|Akompaniator
+Muzyka|Jaki instrument ma pałeczki, talerze i werbel?|Perkusja|Gitara|Akordeon|Harmonijka
+Muzyka|Jak nazywa się piosenka śpiewana dzieciom do snu?|Kołysanka|Ballada|Serenada|Hymn
+Muzyka|Jak nazywa się utwór śpiewany w Polsce na urodziny?|Sto lat|Wlazł kotek na płotek|Panie Janie|Szła dzieweczka
+Film i seriale|Jak nazywa się zielony ogr z filmu animowanego?|Shrek|Grinch|Hulk|Yoda
+Film i seriale|Jak ma na imię chłopiec-czarodziej z blizną w kształcie błyskawicy?|Harry|Ron|Frodo|Draco
+Film i seriale|Jak nazywa się najsłynniejsza mysz Disneya?|Myszka Miki|Jerry|Speedy Gonzales|Pinky
+Film i seriale|Który superbohater strzela pajęczyną?|Spider-Man|Superman|Batman|Iron Man
+Film i seriale|Jakim zwierzęciem jest Reksio z polskiej bajki?|Psem|Kotem|Misiem|Królikiem
+Film i seriale|Jak ma na imię śnieżny bałwanek z „Krainy lodu”?|Olaf|Sven|Kristoff|Hans
+Film i seriale|Jak nazywa się żółta rodzina z serialu animowanego ze Springfield?|Simpsonowie|Griffinowie|Flintstonowie|Smerfy
+Film i seriale|W jakiej serii filmów występuje kapitan Jack Sparrow?|Piraci z Karaibów|Władca Pierścieni|Hobbit|Gwiezdne wojny
+Film i seriale|Jak nazywa się mały zielony mistrz Jedi?|Yoda|Obi-Wan|Chewbacca|Darth Vader
+Film i seriale|Jak nazywają się dwaj chłopcy z polskiej kreskówki o wakacyjnych przygodach?|Bolek i Lolek|Jacek i Placek|Tom i Jerry|Flip i Flap
+Film i seriale|Jak nazywa się brytyjski agent o numerze 007?|James Bond|Jason Bourne|Ethan Hunt|Austin Powers
+Film i seriale|Jakiego koloru są Smerfy?|Niebieskie|Zielone|Żółte|Czerwone
+Film i seriale|Jakim zwierzęciem jest Kubuś Puchatek?|Misiem|Prosiaczkiem|Osiołkiem|Tygryskiem
+Film i seriale|Jak ma na imię lew, główny bohater „Króla Lwa”?|Simba|Nala|Skaza|Timon
+Film i seriale|Jak nazywa się kot, który ciągle goni mysz Jerry’ego?|Tom|Garfield|Filemon|Sylwester
+Gry komputerowe|W jakiej grze buduje się świat z sześciennych bloków i ucieka przed Creeperami?|Minecraft|Roblox|Terraria|Fortnite
+Gry komputerowe|Jak ma na imię hydraulik w czerwonej czapce z gier Nintendo?|Mario|Luigi|Wario|Sonic
+Gry komputerowe|Jakim zwierzęciem jest niebieski Sonic?|Jeżem|Lisem|Kotem|Królikiem
+Gry komputerowe|Jak ma na imię główny bohater gier „Wiedźmin”?|Geralt|Jaskier|Vesemir|Zoltan
+Gry komputerowe|Która firma produkuje konsole PlayStation?|Sony|Microsoft|Nintendo|Sega
+Gry komputerowe|Kto stoi za konsolą Xbox?|Microsoft|Sony|Nintendo|Apple
+Gry komputerowe|W jakiej grze spadające klocki układa się w pełne linie?|Tetris|Pac-Man|Snake|Arkanoid
+Gry komputerowe|Jak nazywa się żółty bohater zjadający kropki w labiryncie i uciekający przed duszkami?|Pac-Man|Kirby|Pikachu|Bomberman
+Gry komputerowe|Jak nazywa się żółty Pokémon z czerwonymi policzkami?|Pikachu|Bulbasaur|Charmander|Jigglypuff
+Gry komputerowe|Co oznacza skrót GTA?|Grand Theft Auto|Great Turbo Action|Grand Tour America|Gang Team Attack
+Gry komputerowe|W której grze battle royale z budowaniem tańczy się słynne tańce zwycięstwa?|Fortnite|PUBG|Apex Legends|Warzone
+Gry komputerowe|Jakie ptaki wystrzeliwuje się z procy w znanej grze mobilnej?|Angry Birds|Flappy Birds|Crazy Birds|Happy Birds
+Gry komputerowe|Jak nazywa się brat Mario w zielonej czapce?|Luigi|Wario|Yoshi|Toad
+Gry komputerowe|Jak nazywa się przenośna konsola Nintendo, którą można podłączyć do telewizora?|Switch|Wii|GameCube|Dreamcast
+Nauka|Która planeta jest najbliżej Słońca?|Merkury|Wenus|Mars|Ziemia
+Nauka|Ile wynosi 7 razy 8?|56|54|48|64
+Nauka|W jakiej temperaturze zamarza woda?|0 °C|100 °C|10 °C|4 °C
+Nauka|Jaki gaz jest niezbędny ludziom do oddychania?|Tlen|Azot|Hel|Wodór
+Nauka|Ile wynosi suma kątów w trójkącie?|180 stopni|90 stopni|360 stopni|270 stopni
+Nauka|Który narząd pompuje krew w ciele człowieka?|Serce|Płuca|Wątroba|Nerki
+Nauka|Ile godzin ma doba?|24|12|20|48
+Nauka|Jak nazywa się naturalny satelita Ziemi?|Księżyc|Mars|Słońce|Tytan
+Nauka|Ile wynosi połowa ze stu?|50|25|20|40
+Nauka|Którym zmysłem odbieramy dźwięki?|Słuchem|Wzrokiem|Węchem|Dotykiem
+Nauka|Jaką planetę nazywa się Czerwoną Planetą?|Mars|Jowisz|Saturn|Wenus
+Nauka|Która planeta ma najbardziej znane pierścienie?|Saturn|Mars|Merkury|Wenus
+Nauka|W jakiej temperaturze wrze woda na poziomie morza?|100 °C|50 °C|80 °C|120 °C
+Nauka|Ile minut ma godzina?|60|100|50|30
+Przyroda|Ile nóg ma pająk?|8|6|10|4
+Przyroda|Które zwierzę nazywa się królem zwierząt?|Lew|Tygrys|Słoń|Niedźwiedź
+Przyroda|Czym oddychają ryby?|Skrzelami|Płucami|Płetwami|Łuskami
+Przyroda|Ile nóg ma owad?|6|8|4|10
+Przyroda|Jaki ptak przylatuje do Polski wiosną i buduje gniazda na słupach?|Bocian|Wróbel|Sowa|Pingwin
+Przyroda|Jakie zwierzę ma najdłuższą szyję?|Żyrafa|Słoń|Wielbłąd|Struś
+Przyroda|Jak nazywa się młode krowy?|Cielę|Źrebię|Jagnię|Prosię
+Przyroda|Które zwierzę jest największym ssakiem na świecie?|Płetwal błękitny|Słoń afrykański|Rekin wielorybi|Hipopotam
+Przyroda|Z czego pszczoły robią miód?|Z nektaru kwiatów|Z liści|Z wody|Z kory drzew
+Przyroda|Jakie zwierzę zmienia kolor skóry, by się ukryć?|Kameleon|Żółw|Krokodyl|Pająk
+Przyroda|Które drzewo ma igły i jest ubierane na święta?|Choinka|Dąb|Brzoza|Klon
+Przyroda|Jak nazywa się dom pszczół w pasiece?|Ul|Gniazdo|Nora|Kopiec
+Przyroda|Które zwierzę śpi zimą w gawrze?|Niedźwiedź|Lis|Wilk|Zając
+Przyroda|Jaki ptak nie umie latać, ale świetnie pływa w lodowatej wodzie?|Pingwin|Mewa|Kaczka|Łabędź
+Przyroda|Co robi gąsienica, zanim zmieni się w motyla?|Tworzy kokon|Składa jaja|Zrzuca skrzydła|Zapada w sen zimowy
+Język polski|Kto napisał „Pana Tadeusza”?|Adam Mickiewicz|Juliusz Słowacki|Henryk Sienkiewicz|Bolesław Prus
+Język polski|Ile liter ma polski alfabet?|32|26|30|35
+Język polski|Jak kończy się przysłowie „Gdzie kucharek sześć, tam...”?|Nie ma co jeść|Obiad gotowy|Wszystko się uda|Zupa się przypali
+Język polski|Jak kończy się przysłowie „Kto rano wstaje, temu...”?|Pan Bóg daje|Kawa smakuje|Słońce świeci|Dzień się dłuży
+Język polski|Jak poprawnie napisać nazwę zwierzęcia?|Żółw|Rzółw|Żułw|Rzułw
+Język polski|Jak nazywa się słowo o przeciwnym znaczeniu?|Antonim|Synonim|Homonim|Pseudonim
+Język polski|Co znaczy „mieć muchy w nosie”?|Być obrażonym|Być przeziębionym|Być głodnym|Być szczęśliwym
+Język polski|Która część mowy określa czynność?|Czasownik|Rzeczownik|Przymiotnik|Przysłówek
+Język polski|Kto napisał „W pustyni i w puszczy”?|Henryk Sienkiewicz|Bolesław Prus|Adam Mickiewicz|Stefan Żeromski
+Język polski|Jak kończy się przysłowie „Nie wywołuj wilka...”?|Z lasu|Z nory|Ze stodoły|Do tablicy
+Język polski|Kto napisał wiersz „Na straganie”?|Jan Brzechwa|Julian Tuwim|Maria Konopnicka|Aleksander Fredro
+Język polski|Jak nazywa się słowo o podobnym znaczeniu?|Synonim|Antonim|Akronim|Anagram
+Język polski|Jaki znak stawiamy na końcu pytania?|Znak zapytania|Kropkę|Wykrzyknik|Przecinek
+Język polski|Kto napisał „Lokomotywę”?|Julian Tuwim|Jan Brzechwa|Maria Konopnicka|Adam Mickiewicz
+Kuchnia|Z czego robi się frytki?|Z ziemniaków|Z marchewki|Z kukurydzy|Z ryżu
+Kuchnia|Jak nazywa się włoskie danie z ciasta z sosem pomidorowym i serem pieczone w piecu?|Pizza|Lasagne|Risotto|Spaghetti
+Kuchnia|Jaki owoc jest żółty, długi i zakrzywiony?|Banan|Gruszka|Cytryna|Ananas
+Kuchnia|Z jakiego zboża wypieka się tradycyjny chleb pszenny?|Z pszenicy|Z ryżu|Z kukurydzy|Z prosa
+Kuchnia|Jaka zupa ma buraki jako główny składnik?|Barszcz czerwony|Żurek|Pomidorowa|Ogórkowa
+Kuchnia|Jak nazywają się polskie pierogi z ziemniakami i serem?|Ruskie|Leniwe|Śląskie|Kopytka
+Kuchnia|Z czego robi się masło?|Ze śmietany|Z oliwek|Z jajek|Z mąki
+Kuchnia|Z jakiego owocu robi się tradycyjną szarlotkę?|Z jabłek|Z gruszek|Ze śliwek|Z wiśni
+Kuchnia|Jaki napój otrzymuje się z ziaren mielonych i zalanych wrzątkiem, pitych rano dla pobudzenia?|Kawa|Herbata|Kakao|Kompot
+Kuchnia|Jakie warzywo wywołuje łzy podczas krojenia?|Cebula|Marchewka|Ziemniak|Ogórek
+Kuchnia|Od jakiego zwierzęcia pochodzi większość mleka w sklepach?|Od krowy|Od kozy|Od owcy|Od bawołu
+Kuchnia|Jak nazywa się tradycyjne polskie danie z kapusty i mięsa?|Bigos|Gulasz|Kotlet|Pyzy
+Kuchnia|Jakiego koloru jest w środku dojrzały arbuz?|Czerwony|Zielony|Biały|Niebieski
+Kuchnia|Z jakiego kraju pochodzi spaghetti?|Z Włoch|Z Francji|Z Chin|Z Hiszpanii
+Motoryzacja|Ile kół ma typowy samochód osobowy?|4|3|6|2
+Motoryzacja|Jaki kolor światła na sygnalizatorze oznacza „stój”?|Czerwony|Zielony|Żółty|Niebieski
+Motoryzacja|Jak nazywa się kultowy mały polski samochód zwany „maluchem”?|Fiat 126p|Polonez|Syrena|Warszawa
+Motoryzacja|Z jakiego kraju pochodzi marka Ferrari?|Z Włoch|Z Niemiec|Z Francji|Z Japonii
+Motoryzacja|Czym kieruje się samochodem?|Kierownicą|Hamulcem|Lusterkiem|Sprzęgłem
+Motoryzacja|Jak nazywa się dokument uprawniający do kierowania samochodem?|Prawo jazdy|Dowód rejestracyjny|Paszport|Legitymacja
+Motoryzacja|Co trzeba zapiąć zaraz po zajęciu miejsca w samochodzie?|Pasy bezpieczeństwa|Kask|Kamizelkę|Hamulec ręczny
+Motoryzacja|Jak nazywa się miejsce, gdzie tankuje się paliwo?|Stacja benzynowa|Warsztat|Parking|Myjnia
+Motoryzacja|Z jakiego kraju pochodzi marka Volkswagen?|Z Niemiec|Z Włoch|Z Japonii|Ze Szwecji
+Motoryzacja|Z jakiego kraju pochodzi marka Toyota?|Z Japonii|Z Korei|Z Chin|Z USA
+Motoryzacja|Jakim kształtem jest znak „STOP”?|Ośmiokątem|Trójkątem|Kołem|Kwadratem
+Motoryzacja|Ile kół ma motocykl?|2|3|4|1
+Motoryzacja|Jaki pojazd przewozi chorych na sygnale?|Karetka|Radiowóz|Śmieciarka|Taksówka
+Technologia|Jak nazywa się urządzenie wskazujące kursorem na ekranie komputera?|Myszka|Klawiatura|Drukarka|Głośnik
+Technologia|Jak nazywa się firma, która produkuje iPhone’a?|Apple|Samsung|Microsoft|Nokia
+Technologia|Jak nazywa się najpopularniejsza wyszukiwarka internetowa?|Google|Yahoo|Bing|Onet
+Technologia|Jaki serwis służy głównie do oglądania filmików i ma czerwone logo z przyciskiem „play”?|YouTube|Facebook|Twitter|Wikipedia
+Technologia|Jak nazywa się system operacyjny Microsoftu z oknami w logo?|Windows|Linux|Android|macOS
+Technologia|Jak nazywa się urządzenie do drukowania dokumentów?|Drukarka|Skaner|Monitor|Router
+Technologia|Jak nazywa się bezprzewodowe połączenie z internetem w domu?|Wi-Fi|USB|HDMI|VGA
+Technologia|Jak potocznie nazywa się znak @ w adresie e-mail?|Małpa|Ślimak|Kotek|Kropka
+Technologia|Jak nazywa się darmowa internetowa encyklopedia, którą każdy może edytować?|Wikipedia|Britannica|Google|Encarta
+Technologia|Jak nazywa się system telefonów Google z zielonym robotem w logo?|Android|iOS|Windows Phone|Symbian
+Technologia|Do czego służy klawiatura komputera?|Do pisania|Do drukowania|Do słuchania|Do skanowania
+Technologia|Jak nazywa się małe przenośne urządzenie do zapisywania plików wkładane do portu USB?|Pendrive|Dyskietka|Router|Modem
+Technologia|Który klawisz wciśnięty razem z literą C kopiuje zaznaczony tekst?|Ctrl|Alt|Shift|Esc
+Rozmaitości|Jakie święto obchodzimy 24 grudnia wieczorem?|Wigilię|Wielkanoc|Andrzejki|Sylwestra
+Rozmaitości|Jaki kolor powstaje z połączenia niebieskiej i żółtej farby?|Zielony|Fioletowy|Pomarańczowy|Brązowy
+Rozmaitości|Jak nazywa się waluta w Polsce?|Złoty|Euro|Korona|Forint
+Rozmaitości|W jakim mieście stoi Wieża Eiffla?|W Paryżu|W Londynie|W Rzymie|W Berlinie
+Rozmaitości|Ile dni ma tydzień?|7|5|6|10
+Rozmaitości|Co malujemy na Wielkanoc?|Jajka|Choinki|Dynie|Bombki
+Rozmaitości|Jakiego koloru jest śnieg?|Biały|Niebieski|Szary|Żółty
+Rozmaitości|Jaka waluta obowiązuje w Niemczech?|Euro|Marka|Funt|Dolar
+Rozmaitości|Ile miesięcy ma rok?|12|10|11|13
+Rozmaitości|Który miesiąc jest pierwszym miesiącem roku?|Styczeń|Luty|Marzec|Grudzień
+Rozmaitości|Kto przynosi prezenty dzieciom 6 grudnia?|Święty Mikołaj|Zajączek|Wróżka Zębuszka|Dziadek Mróz
+Rozmaitości|Jak nazywa się ostatni dzień roku?|Sylwester|Wigilia|Andrzejki|Nowy Rok
+Rozmaitości|Jaki kolor powstaje po zmieszaniu czerwonej i białej farby?|Różowy|Fioletowy|Pomarańczowy|Zielony
+Rozmaitości|Jaka jest waluta Stanów Zjednoczonych?|Dolar|Funt|Euro|Jen
+Rozmaitości|Jak nazywa się najbardziej znany obraz Leonarda da Vinci z tajemniczym uśmiechem?|Mona Lisa|Dama z gronostajem|Słoneczniki|Krzyk
+Rozmaitości|W jakim kraju stoi Statua Wolności?|W USA|We Francji|W Kanadzie|W Wielkiej Brytanii

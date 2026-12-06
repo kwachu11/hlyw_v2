@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between hl-gap mb-3">
+        <h2 class="mb-0">Ranking Hlywionerów</h2>
+        <a href="{{ url_for('hlywionerzy') }}" class="btn btn-primary">Zagraj</a>
+    </div>
+    <p class="text-muted small">Liczy się najwyższa wygrana. Rozegranych gier: {{ games_played }}.</p>
+
+    <div class="table-responsive">
+        <table class="table table-sm table-bordered table-hover">
+            <thead class="thead-light"><tr><th>#</th><th>Gracz</th><th>Najwyższa wygrana</th><th>Gier</th><th>🏆 Miliony</th><th>Na konto</th></tr></thead>
+            <tbody>
+                {% for r in ranking %}
+                <tr class="{{ ['hl-podium-1', 'hl-podium-2', 'hl-podium-3'][loop.index0] if loop.index <= 3 }}{{ ' table-active' if r.user.id == current_user.id }}">
+                    <td class="hl-place" style="width:48px">{% if loop.index <= 3 %}<span class="hl-medal-emoji">{{ ['🥇', '🥈', '🥉'][loop.index0] }}</span>{% else %}{{ loop.index }}{% endif %}</td>
+                    <td><a href="{{ url_for('profil', user_id=r.user.id) }}"><img src="{{ r.user.photo|avatar_url }}" class="rounded-circle" width="28" height="28" style="object-fit: cover;" alt=""> {{ r.user.username }}</a>{{ crown(r.user.id) }}</td>
+                    <td><strong>{{ r.best|money }} $</strong></td>
+                    <td>{{ r.games }}</td>
+                    <td>{{ r.millions or '' }}</td>
+                    <td>{{ r.cash|money }} $</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted">Jeszcze nikt nie grał - bądź pierwszy!</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if recent %}
+    <h4 class="mt-4">Ostatnie gry</h4>
+    <ul class="list-unstyled">
+        {% for g in recent %}
+        <li class="mb-1"><img src="{{ g.user.photo|avatar_url }}" class="rounded-circle" width="22" height="22" style="object-fit: cover;" alt="">
+            <b>{{ g.user.username }}</b> - {{ g.won|money }} ${% if g.cash %} <span class="text-success small">(+{{ g.cash|money }} $ na konto)</span>{% endif %}
+            <span class="text-muted small">({{ {'wygrana': 'MILION!', 'zla': 'zła odpowiedź', 'czas': 'skończył się czas', 'rezygnacja': 'rezygnacja'}.get(g.ending, '') }}
+            na pytaniu {{ g.level + 1 }}, {{ g.finished_at|when }})</span></li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+.hl-ai { display: flex; gap: 16px; min-height: 70vh; }
+.hl-ai-side { width: 260px; flex-shrink: 0; }
+.hl-ai-side .list-group-item { background: var(--gta-panel); border-color: var(--gta-border); color: var(--gta-text);
+    padding: .5rem .75rem; font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hl-ai-side .list-group-item.active { background: #2a2410; border-color: var(--gta-yellow); color: var(--gta-yellow); }
+.hl-ai-main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--gta-panel);
+    border: 1px solid var(--gta-border); border-radius: 6px; }
+.hl-ai-log { flex: 1; overflow-y: auto; padding: 16px; max-height: 64vh; min-height: 300px; }
+.hl-ai-msg { display: flex; gap: 10px; margin-bottom: 14px; }
+.hl-ai-msg.me { flex-direction: row-reverse; }
+.hl-ai-bubble { max-width: 82%; padding: 10px 14px; border-radius: 12px; background: #202027; line-height: 1.5;
+    overflow-wrap: anywhere; }
+.hl-ai-msg.me .hl-ai-bubble { background: #2a2410; border: 1px solid #4a3e12; }
+.hl-ai-bubble pre { background: #0c0c0f; color: #e6e6e6; padding: 8px 10px; border-radius: 6px; white-space: pre-wrap;
+    margin: 6px 0; font-size: .85rem; }
+.hl-ai-bubble code { background: #0c0c0f; color: #ffd75e; padding: 1px 4px; border-radius: 4px; }
+.hl-ai-bubble pre code { background: none; color: inherit; padding: 0; }
+.hl-ai-avatar { width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; object-fit: cover; display: flex;
+    align-items: center; justify-content: center; background: #111; font-size: 20px; }
+.hl-ai-note { font-size: .8rem; color: var(--gta-muted); margin-top: 4px; }
+.hl-ai-form { border-top: 1px solid var(--gta-border); padding: 10px; display: flex; gap: 8px; align-items: flex-end; }
+.hl-ai-form textarea { resize: none; max-height: 180px; }
+.hl-ai-cursor::after { content: '▌'; animation: hl-ai-blink 1s steps(1) infinite; color: var(--gta-yellow); }
+@keyframes hl-ai-blink { 50% { opacity: 0; } }
+.hl-ai-empty { color: var(--gta-muted); text-align: center; margin-top: 15vh; }
+.hl-ai-empty .hl-ai-tips button { margin: 4px; }
+@media (max-width: 767px) {
+    .hl-ai { flex-direction: column; }
+    .hl-ai-side { width: auto; }
+    .hl-ai-side .list-group { max-height: 150px; overflow-y: auto; }
+    .hl-ai-log { max-height: 60vh; }
+}
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-3 hl-gap flex-wrap">
+    <h2 class="mb-0">🤖 Hlyw <span style="color: var(--gta-yellow);">AI</span></h2>
+    <small class="text-muted">Lokalne AI na naszej malince (Raspberry Pi) - wolniejsze od ChatGPT i potrafi zmyślać, ale jest nasze.</small>
+</div>
+
+{% if closed %}
+<div class="alert alert-warning">{{ closed }}</div>
+{% endif %}
+
+<div class="hl-ai">
+    <div class="hl-ai-side">
+        <a href="{{ url_for('ai_chat') }}" class="btn btn-primary btn-block mb-2">+ Nowa rozmowa</a>
+        <div class="list-group" id="ai-convs">
+            {% for c in conversations %}
+            <a href="{{ url_for('ai_chat', c=c.id) }}" class="list-group-item list-group-item-action{{ ' active' if c.id == current }}"
+               title="{{ c.title }}">{{ c.title }}</a>
+            {% else %}
+            <div class="text-muted small px-1">Tu pojawią się Twoje rozmowy.</div>
+            {% endfor %}
+        </div>
+        {% if current %}
+        <button class="btn btn-sm btn-outline-danger btn-block mt-2" id="ai-delete">🗑 Usuń tę rozmowę</button>
+        {% endif %}
+    </div>
+
+    <div class="hl-ai-main">
+        <div class="hl-ai-log" id="ai-log">
+            <div class="hl-ai-empty" id="ai-empty">
+                <div style="font-size:48px">🤖</div>
+                <p class="lead mb-2">Siema! O co chcesz zapytać?</p>
+                <div class="hl-ai-tips">
+                    <button class="btn btn-sm btn-outline-secondary" data-tip="Wymyśl śmieszną nazwę dla naszej ekipy">Nazwa dla ekipy</button>
+                    <button class="btn btn-sm btn-outline-secondary" data-tip="Opowiedz krótki suchar">Suchar</button>
+                    <button class="btn btn-sm btn-outline-secondary" data-tip="Jaki film obejrzeć dziś wieczorem ze znajomymi?">Film na wieczór</button>
+                    <button class="btn btn-sm btn-outline-secondary" data-tip="Wyjaśnij prostymi słowami, jak działa sztuczna inteligencja">Jak działa AI?</button>
+                </div>
+            </div>
+        </div>
+        <form class="hl-ai-form" id="ai-form" autocomplete="off">
+            <textarea id="ai-input" class="form-control" rows="1" maxlength="2000"
+                      placeholder="Napisz wiadomość… (Enter - wyślij, Shift+Enter - nowa linia)"></textarea>
+            <button type="submit" class="btn btn-primary" id="ai-send">Wyślij</button>
+            <button type="button" class="btn btn-outline-warning d-none" id="ai-stop">■ Przerwij</button>
+        </form>
+    </div>
+</div>
+
+<script>
+(function () {
+    let conv = {{ current|tojson }};
+    const log = document.getElementById('ai-log');
+    const empty = document.getElementById('ai-empty');
+    const form = document.getElementById('ai-form');
+    const input = document.getElementById('ai-input');
+    const sendBtn = document.getElementById('ai-send');
+    const stopBtn = document.getElementById('ai-stop');
+    const myPhoto = {{ current_user.photo|avatar_url|tojson }};
+    let pollTimer = null, lastKey = '';
+
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
+    // prosty markdown: bloki kodu, `kod`, **pogrubienie**, *kursywa*, listy i nowe linie
+    function md(text) {
+        const parts = String(text).split(/```/);
+        return parts.map((part, i) => {
+            if (i % 2) return '<pre><code>' + esc(part.replace(/^[a-z0-9+-]*\n/i, '')) + '</code></pre>';
+            return esc(part)
+                .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+                .replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>')
+                .replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1<i>$2</i>')
+                .replace(/^#{1,4} (.+)$/gm, '<b>$1</b>')
+                .replace(/^\s*[-*] /gm, '• ')
+                .replace(/\n/g, '<br>');
+        }).join('');
+    }
+
+    function render(data) {
+        const key = JSON.stringify([data.messages, data.pending]);
+        if (key === lastKey) return;
+        lastKey = key;
+        const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+        empty.classList.toggle('d-none', data.messages.length > 0);
+        log.querySelectorAll('.hl-ai-msg').forEach(el => el.remove());
+        data.messages.forEach(m => {
+            const me = m.role === 'user';
+            let body = md(m.content), note = '';
+            if (!me && m.status === 'queued') {
+                const pos = data.pending && data.pending.position;
+                body = '<span class="text-muted">' + (pos > 1 ? `⏳ Czekasz w kolejce: ${pos}. miejsce…` : '🤔 Myślę…') + '</span>';
+            } else if (!me && m.status === 'gen') {
+                body = m.content ? md(m.content) + '<span class="hl-ai-cursor"></span>' : '<span class="text-muted">🤔 Myślę…</span><span class="hl-ai-cursor"></span>';
+            } else if (m.status === 'error') {
+                note = '⚠️ Malinka nie odpowiedziała - spróbuj za chwilę.';
+            } else if (m.status === 'stopped') {
+                note = '■ przerwane';
+            }
+            const el = document.createElement('div');
+            el.className = 'hl-ai-msg' + (me ? ' me' : '');
+            el.innerHTML = (me ? `<img class="hl-ai-avatar" src="${esc(myPhoto)}" alt="">` : '<div class="hl-ai-avatar">🤖</div>') +
+                `<div><div class="hl-ai-bubble">${body || '<span class="text-muted">…</span>'}</div>` +
+                (note ? `<div class="hl-ai-note">${note}</div>` : '') + '</div>';
+            log.appendChild(el);
+        });
+        if (nearBottom || data.pending) log.scrollTop = log.scrollHeight;
+        const busy = !!data.pending;
+        sendBtn.disabled = busy;
+        stopBtn.classList.toggle('d-none', !busy);
+    }
+
+    function poll() {
+        clearTimeout(pollTimer);
+        if (!conv) return;
+        fetch('{{ url_for("ai_state") }}?c=' + conv, {headers: {'Accept': 'application/json'}})
+            .then(r => r.json())
+            .then(data => {
+                render(data);
+                pollTimer = setTimeout(poll, data.pending ? (data.pending.status === 'gen' ? 700 : 2000) : 15000);
+            })
+            .catch(() => { pollTimer = setTimeout(poll, 5000); });
+    }
+
+    function post(url, body) {
+        return fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+                           body: JSON.stringify(body)}).then(r => r.json());
+    }
+
+    function send(text) {
+        text = text.trim();
+        if (!text || sendBtn.disabled) return;
+        sendBtn.disabled = true;
+        post('{{ url_for("ai_send") }}', {c: conv, text: text}).then(data => {
+            if (!data.ok) { alertBox(data.error || 'Nie udało się wysłać.'); sendBtn.disabled = false; return; }
+            input.value = '';
+            autosize();
+            if (conv !== data.c) {   // nowa rozmowa - adres i lista po lewej
+                conv = data.c;
+                history.replaceState(null, '', '{{ url_for("ai_chat") }}?c=' + conv);
+                const list = document.getElementById('ai-convs');
+                list.querySelectorAll('.active').forEach(a => a.classList.remove('active'));
+                const a = document.createElement('a');
+                a.href = '{{ url_for("ai_chat") }}?c=' + conv;
+                a.className = 'list-group-item list-group-item-action active';
+                a.textContent = text.length > 60 ? text.slice(0, 60) + '…' : text;
+                list.querySelectorAll('.text-muted').forEach(e => e.remove());
+                list.prepend(a);
+            }
+            poll();
+        }).catch(() => { alertBox('Brak połączenia ze stroną.'); sendBtn.disabled = false; });
+    }
+
+    function alertBox(text) {
+        const el = document.createElement('div');
+        el.className = 'alert alert-warning m-2';
+        el.textContent = text;
+        form.before(el);
+        setTimeout(() => el.remove(), 6000);
+    }
+
+    function autosize() { input.style.height = 'auto'; input.style.height = Math.min(180, input.scrollHeight) + 'px'; }
+
+    form.addEventListener('submit', e => { e.preventDefault(); send(input.value); });
+    input.addEventListener('input', autosize);
+    input.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(input.value); }
+    });
+    stopBtn.addEventListener('click', () => post('{{ url_for("ai_stop") }}', {c: conv}).then(poll));
+    document.querySelectorAll('[data-tip]').forEach(b => b.addEventListener('click', () => send(b.dataset.tip)));
+    const del = document.getElementById('ai-delete');
+    if (del) del.addEventListener('click', () => {
+        if (!confirm('Usunąć tę rozmowę?')) return;
+        post('{{ url_for("ai_delete") }}', {c: conv}).then(() => { location.href = '{{ url_for("ai_chat") }}'; });
+    });
+    poll();
+    input.focus();
+})();
+</script>
+{% endblock %}

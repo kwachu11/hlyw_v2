@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between hl-gap mb-3">
+        <h2 class="mb-0">Hlywionerzy - pytania</h2>
+        <div>
+            <a href="{{ url_for('hlywionerzy') }}" class="btn btn-outline-secondary btn-sm">Gra</a>
+            <a href="{{ url_for('control_panel') }}" class="btn btn-outline-secondary btn-sm">Ustawienia w /panel</a>
+        </div>
+    </div>
+
+    <div class="card mb-3"><div class="card-body py-2">
+        <b>Pytania wymyśla Claude (API):</b>
+        {% if api_key %}<span class="text-success">✔ klucz jest</span> - model <code>{{ model }}</code>
+        {% else %}<span class="text-danger">✘ brak ANTHROPIC_API_KEY w .env</span>{% endif %}
+        · wątek w tym workerze: {{ 'pracuje' if worker_alive else 'śpi' }}
+        <form method="post" class="d-inline ml-2"><input type="hidden" name="action" value="generuj">
+            <button class="btn btn-sm btn-outline-warning py-0">Dopisz pytania teraz</button></form>
+        <br><small class="text-muted">Wymyślanie (ten worker od startu): dodane {{ worker.stats.ok }}, odrzucone {{ worker.stats.odrzucone }},
+            błędy {{ worker.stats.bledy }}{% if worker.last %} · ostatnio: {{ worker.last }}{% endif %}</small>
+        <br><small class="text-muted">Czat Hlyw AI (malinka):
+        {% if ping[0] %}<span class="text-success">✔ działa</span> - model <code>{{ ping[1] }}</code>, odpowiedź w {{ ping[2] }} ms
+        {% else %}<span class="text-danger">✘ nie odpowiada</span> {{ ping[1] }}{% endif %}
+        · kolejka czatu: {{ queue }}</small>
+        <br><small class="text-muted">Gotowe pytania na poziomach (cel {{ target }}):
+            {% for t, (name, _) in tiers.items() %}<b>{{ t }}</b> {{ name }}: {{ counts[t] }}{{ ' · ' if not loop.last }}{% endfor %}
+            · wyłączonych: {{ disabled }}</small>
+    </div></div>
+
+    <ul class="nav nav-pills mb-3">
+        <li class="nav-item"><a class="nav-link{{ ' active' if view == 'zgloszone' }}" href="?widok=zgloszone">⚠️ Zgłoszone / wyłączone</a></li>
+        <li class="nav-item"><a class="nav-link{{ ' active' if view == 'wszystkie' }}" href="?widok=wszystkie">Najnowsze</a></li>
+        {% for t, (name, _) in tiers.items() %}
+        <li class="nav-item"><a class="nav-link{{ ' active' if view == t|string }}" href="?widok={{ t }}">{{ t }}. {{ name }}</a></li>
+        {% endfor %}
+    </ul>
+
+    {% for q in questions %}
+    {% set answers = json.loads(q.answers) %}
+    <div class="card mb-2{{ ' border-danger' if not q.active }}">
+        <div class="card-body py-2">
+            <div class="d-flex justify-content-between flex-wrap">
+                <div><b>#{{ q.id }}</b> {{ q.text }}
+                    <div class="small">{% for a in answers %}<span class="mr-3{{ ' text-success font-weight-bold' if loop.index0 == q.correct }}">{{ 'ABCD'[loop.index0] }}) {{ a }}</span>{% endfor %}</div>
+                    <div class="small text-muted">poziom {{ q.tier }} · {{ q.category }} / {{ q.topic }} · pokazane {{ q.shown }}×, trafione {{ q.right }}×
+                        {% if q.reports %}· <span class="text-warning">zgłoszeń: {{ q.reports }}</span>{% endif %}
+                        {% if not q.active %}· <span class="text-danger">wyłączone</span>{% endif %}</div>
+                    {% for r in reports.get(q.id, []) %}
+                    <div class="small">⚠️ <b>{{ r.user.username }}</b>: {{ r.reason or '(bez opisu)' }}</div>
+                    {% endfor %}
+                </div>
+                <div class="text-nowrap">
+                    <form method="post" class="d-inline"><input type="hidden" name="id" value="{{ q.id }}">
+                        {% if q.active %}<button name="action" value="wylacz" class="btn btn-sm btn-outline-warning">Wyłącz</button>
+                        {% else %}<button name="action" value="wlacz" class="btn btn-sm btn-outline-success">Przywróć</button>{% endif %}
+                        <button name="action" value="usun" class="btn btn-sm btn-outline-danger" onclick="return confirm('Usunąć pytanie?')">Usuń</button>
+                    </form>
+                    <button class="btn btn-sm btn-outline-secondary" data-toggle="collapse" data-target="#edit{{ q.id }}">Popraw</button>
+                </div>
+            </div>
+            <form method="post" class="collapse mt-2" id="edit{{ q.id }}">
+                <input type="hidden" name="id" value="{{ q.id }}">
+                <input class="form-control form-control-sm mb-1" name="text" value="{{ q.text }}" maxlength="300">
+                {% for a in answers %}
+                <div class="input-group input-group-sm mb-1">
+                    <div class="input-group-prepend"><label class="input-group-text">
+                        <input type="radio" name="correct" value="{{ loop.index0 }}"{{ ' checked' if loop.index0 == q.correct }} class="mr-1"> {{ 'ABCD'[loop.index0] }}</label></div>
+                    <input class="form-control" name="a{{ loop.index0 }}" value="{{ a }}" maxlength="70">
+                </div>
+                {% endfor %}
+                <div class="form-inline">
+                    <label class="small mr-2">Poziom</label>
+                    <select name="tier" class="form-control form-control-sm mr-2">
+                        {% for t, (name, _) in tiers.items() %}<option value="{{ t }}"{{ ' selected' if t == q.tier }}>{{ t }}. {{ name }}</option>{% endfor %}
+                    </select>
+                    <button name="action" value="popraw" class="btn btn-sm btn-primary">Zapisz (i przywróć)</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <p class="text-muted">Nic tu nie ma.</p>
+    {% endfor %}
+</div>
+{% endblock %}

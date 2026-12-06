@@ -1,0 +1,238 @@
+# Poziom 3 - średnie (pytania 5-7 w grze). Format: Kategoria|Pytanie?|Poprawna|Błędna|Błędna|Błędna
+Geografia|Jaka jest stolica Australii?|Canberra|Sydney|Melbourne|Perth
+Geografia|Jaka jest stolica Kanady?|Ottawa|Toronto|Montreal|Vancouver
+Geografia|Jak nazywa się najdłuższa rzeka Afryki?|Nil|Kongo|Niger|Zambezi
+Geografia|W jakim kraju leży Machu Picchu?|Peru|Boliwia|Chile|Meksyk
+Geografia|Jak nazywa się najgłębsze jezioro w Polsce?|Hańcza|Śniardwy|Mamry|Morskie Oko
+Geografia|Jakie jest największe jezioro w Polsce?|Śniardwy|Mamry|Hańcza|Gopło
+Geografia|Jaka jest stolica Turcji?|Ankara|Stambuł|Izmir|Antalya
+Geografia|Przez ile stolic europejskich przepływa Dunaj?|4|2|3|5
+Geografia|Jaka cieśnina oddziela Europę od Afryki?|Gibraltarska|Bosfor|Kaletańska|Mesyńska
+Geografia|Jaka jest stolica Szwajcarii?|Berno|Zurych|Genewa|Bazylea
+Geografia|W jakim paśmie górskim leży Śnieżka?|Karkonosze|Tatry|Bieszczady|Gorce
+Geografia|Jaki kraj ma najwięcej ludności w Afryce?|Nigeria|Egipt|Etiopia|RPA
+Geografia|Jaka jest stolica Nowej Zelandii?|Wellington|Auckland|Christchurch|Queenstown
+Geografia|Jakie miasto jest stolicą województwa warmińsko-mazurskiego?|Olsztyn|Elbląg|Ełk|Białystok
+Geografia|Na jakim morzu leży Sycylia?|Śródziemnym|Egejskim|Czarnym|Adriatyckim
+Geografia|Jaka jest stolica Norwegii?|Oslo|Bergen|Sztokholm|Kopenhaga
+Geografia|Jaka rzeka przepływa przez Kair?|Nil|Eufrat|Tygrys|Jordan
+Historia Polski|W którym roku wybuchło powstanie styczniowe?|1863|1830|1846|1794
+Historia Polski|W którym roku wybuchło powstanie listopadowe?|1830|1863|1848|1806
+Historia Polski|Kto dowodził insurekcją z 1794 roku?|Tadeusz Kościuszko|Józef Poniatowski|Jan Henryk Dąbrowski|Kazimierz Pułaski
+Historia Polski|Jak nazywała się pierwsza żona Mieszka I?|Dobrawa|Oda|Jadwiga|Rycheza
+Historia Polski|W którym roku zawarto unię lubelską?|1569|1385|1410|1610
+Historia Polski|W którym roku zawarto unię w Krewie?|1385|1569|1410|1466
+Historia Polski|Który król został wybrany jako pierwszy w wolnej elekcji?|Henryk Walezy|Stefan Batory|Zygmunt III Waza|Jan Kazimierz
+Historia Polski|Jak nazywał się zjazd w 1000 roku, na którym gościł cesarz Otton III?|Zjazd gnieźnieński|Zjazd łęczycki|Zjazd w Sieradzu|Sejm walny
+Historia Polski|Kto był premierem Polski na uchodźstwie i Naczelnym Wodzem, zginął w katastrofie w Gibraltarze?|Władysław Sikorski|Stanisław Mikołajczyk|Józef Beck|Edward Rydz-Śmigły
+Historia Polski|W jakiej bitwie w 1944 roku Polacy zdobyli klasztor na wzgórzu?|Pod Monte Cassino|Pod Lenino|Pod Falaise|Pod Arnhem
+Historia Polski|Jak nazywała się konspiracyjna armia podziemna w okupowanej Polsce?|Armia Krajowa|Armia Ludowa|Wojsko Polskie|Armia Czerwona
+Historia Polski|W którym roku odbyły się częściowo wolne wybory do Sejmu i Senatu?|1989|1980|1991|1985
+Historia Polski|Jak nazywa się dynastia panująca w Polsce po Piastach?|Jagiellonowie|Wazowie|Sasi|Habsburgowie
+Historia Polski|Kto wydał Statuty wiślicko-piotrkowskie?|Kazimierz Wielki|Władysław Łokietek|Bolesław Krzywousty|Kazimierz Jagiellończyk
+Historia Polski|W którym roku Polska przystąpiła do NATO?|1999|2004|1995|1991
+Historia Polski|Co postanowił w testamencie z 1138 roku Bolesław Krzywousty?|Podział kraju między synów|Przeniesienie stolicy|Wojnę z Krzyżakami|Koronację brata
+Historia świata|W którym roku Marcin Luter ogłosił swoje 95 tez?|1517|1492|1555|1618
+Historia świata|Kto był ostatnim carem Rosji?|Mikołaj II|Aleksander III|Piotr I|Iwan Groźny
+Historia świata|Jak nazywała się starożytna cywilizacja z Krety z pałacem w Knossos?|Minojska|Mykeńska|Etruska|Fenicka
+Historia świata|Kto był pierwszym cesarzem Rzymu?|Oktawian August|Juliusz Cezar|Neron|Trajan
+Historia świata|W którym roku upadło Cesarstwo Zachodniorzymskie?|476|410|395|1453
+Historia świata|Który podróżnik dotarł drogą morską do Indii, opływając Afrykę w 1498 roku?|Vasco da Gama|Bartolomeu Dias|Krzysztof Kolumb|Amerigo Vespucci
+Historia świata|Kto wymyślił pierwszą praktyczną maszynę parową z oddzielnym skraplaczem?|James Watt|Thomas Newcomen|George Stephenson|Robert Fulton
+Historia świata|W którym roku zakończyła się I wojna światowa?|1918|1917|1919|1920
+Historia świata|Jak nazywał się samolot, którego załoga zrzuciła bombę na Hiroszimę?|Enola Gay|Spirit of St. Louis|Memphis Belle|Bockscar
+Historia świata|Który kanclerz doprowadził do zjednoczenia Niemiec w 1871 roku?|Otto von Bismarck|Wilhelm II|Fryderyk Wielki|Helmut Kohl
+Historia świata|Jak nazywa się słynne pismo starożytnych Egipcjan?|Hieroglify|Pismo klinowe|Runy|Cyrylica
+Historia świata|Kto był przywódcą ZSRR podczas II wojny światowej?|Józef Stalin|Włodzimierz Lenin|Nikita Chruszczow|Lew Trocki
+Historia świata|W którym roku ludzie po raz pierwszy wylądowali na Księżycu?|1969|1961|1972|1957
+Historia świata|Który król Anglii miał sześć żon?|Henryk VIII|Ryszard Lwie Serce|Edward VI|Jakub I
+Historia świata|Jak nazywała się wojna między Północą a Południem w USA?|Wojna secesyjna|Wojna o niepodległość|Wojna burska|Wojna koreańska
+Historia świata|Która starożytna królowa Egiptu była kochanką Marka Antoniusza?|Kleopatra|Nefretete|Hatszepsut|Semiramida
+Piłka nożna|Ile goli strzelił Grzegorz Lato na mundialu w 1974 roku, zostając królem strzelców?|7|5|6|9
+Piłka nożna|Który kraj wygrał pierwsze mistrzostwa świata w 1930 roku?|Urugwaj|Brazylia|Argentyna|Włochy
+Piłka nożna|Jak nazywa się stadion Realu Madryt?|Santiago Bernabéu|Camp Nou|Wanda Metropolitano|Mestalla
+Piłka nożna|Kto był selekcjonerem reprezentacji Polski na mundialu w Niemczech w 2006 roku?|Paweł Janas|Jerzy Engel|Leo Beenhakker|Franciszek Smuda
+Piłka nożna|Który klub zdobył najwięcej Pucharów Europy i Lig Mistrzów?|Real Madryt|AC Milan|Bayern Monachium|Liverpool
+Piłka nożna|Z którego miasta pochodzi klub Wisła?|Kraków|Płock|Warszawa|Gdańsk
+Piłka nożna|W jakim kraju odbył się mundial w 2014 roku?|Brazylia|RPA|Rosja|Niemcy
+Piłka nożna|Który polski bramkarz grał w Juventusie i Arsenalu?|Wojciech Szczęsny|Łukasz Fabiański|Artur Boruc|Jerzy Dudek
+Piłka nożna|W którym klubie Jerzy Dudek wygrał Ligę Mistrzów w 2005 roku?|Liverpool|Real Madryt|Feyenoord|Celtic
+Piłka nożna|Jak nazywa się nagroda dla najlepszego piłkarza roku przyznawana przez „France Football”?|Złota Piłka|Złoty But|Złota Korona|Złoty Medal
+Piłka nożna|Jaki kraj zdobył mistrzostwo świata w 2018 roku?|Francja|Chorwacja|Niemcy|Belgia
+Piłka nożna|Który kraj wygrał mundial w Katarze w 2022 roku?|Argentyna|Francja|Brazylia|Chorwacja
+Piłka nożna|Z którego kraju pochodzi klub Ajax?|Z Holandii|Z Belgii|Z Danii|Z Niemiec
+Piłka nożna|Jak nazywa się derby Mediolanu?|Derby della Madonnina|El Clásico|Old Firm|Der Klassiker
+Sport|Ile wynosi wysokość siatki w siatkówce mężczyzn?|243 cm|224 cm|250 cm|235 cm
+Sport|W jakim mieście odbyły się pierwsze nowożytne igrzyska olimpijskie w 1896 roku?|Ateny|Paryż|Londyn|Rzym
+Sport|Który polski chodziarz zdobył cztery złote medale olimpijskie?|Robert Korzeniowski|Tomasz Majewski|Paweł Fajdek|Bronisław Malinowski
+Sport|W jakiej konkurencji startowała Anita Włodarczyk?|Rzut młotem|Pchnięcie kulą|Rzut dyskiem|Rzut oszczepem
+Sport|Ile rund ma mistrzowska walka bokserska zawodowców?|12|10|15|8
+Sport|Jak nazywa się zwycięstwo w tenisie we wszystkich czterech turniejach wielkoszlemowych w jednym roku?|Wielki Szlem|Złoty Szlem|Potrójna korona|Hat-trick
+Sport|Który kierowca F1 zdobył 7 tytułów mistrza świata jako pierwszy?|Michael Schumacher|Ayrton Senna|Lewis Hamilton|Alain Prost
+Sport|Na jakim obiekcie w Zakopanem rozgrywa się Puchar Świata w skokach?|Wielka Krokiew|Średnia Krokiew|Skocznia w Wiśle|Planica
+Sport|Ile punktów ma set w tenisie stołowym do wygrania?|11|21|15|25
+Sport|W jakim mieście odbyły się letnie igrzyska w 2008 roku?|Pekin|Londyn|Ateny|Sydney
+Sport|W jakiej dyscyplinie startowała Justyna Kowalczyk?|Biegi narciarskie|Biathlon|Łyżwiarstwo szybkie|Skoki narciarskie
+Sport|Który polski skoczek zdobył trzy złote medale olimpijskie w konkursach indywidualnych?|Kamil Stoch|Adam Małysz|Dawid Kubacki|Piotr Żyła
+Sport|Ile metrów ma bieżnia standardowego stadionu lekkoatletycznego na pierwszym torze?|400|300|500|200
+Sport|W jakim sporcie zdobywa się przyłożenie, czyli „try”?|Rugby|Krykiet|Baseball|Hokej na trawie
+Sport|Ile kręgli ustawia się na torze w bowlingu?|10|9|12|8
+Muzyka|Jak nazywał się zespół, w którym grał Jimmy Page?|Led Zeppelin|Deep Purple|Black Sabbath|The Who
+Muzyka|Kto jest autorem „Czterech pór roku”?|Antonio Vivaldi|Jan Sebastian Bach|Georg Friedrich Händel|Joseph Haydn
+Muzyka|Jak nazywa się polski zespół, którego liderem był Grzegorz Ciechowski?|Republika|Perfect|Kult|Lady Pank
+Muzyka|Który polski wokalista śpiewał w zespole Kult?|Kazik Staszewski|Muniek Staszczyk|Grzegorz Markowski|Paweł Kukiz
+Muzyka|Z jakiego miasta pochodził zespół The Beatles?|Liverpool|Londyn|Manchester|Birmingham
+Muzyka|Jaka polska wokalistka śpiewała „Kolorowe jarmarki”?|Maryla Rodowicz|Edyta Górniak|Kayah|Anna Jantar
+Muzyka|Kto śpiewał „Purple Rain”?|Prince|Michael Jackson|David Bowie|George Michael
+Muzyka|Jaki rodzaj głosu męskiego jest najwyższy wśród naturalnych głosów męskich?|Tenor|Baryton|Bas|Alt
+Muzyka|Jaki zespół wylansował album „The Dark Side of the Moon”?|Pink Floyd|Genesis|Yes|The Doors
+Muzyka|Jak nazywał się zespół Kurta Cobaina?|Nirvana|Pearl Jam|Soundgarden|Alice in Chains
+Muzyka|Który kompozytor ogłuchł, a mimo to skomponował IX Symfonię?|Ludwig van Beethoven|Wolfgang Amadeusz Mozart|Franz Schubert|Johannes Brahms
+Muzyka|Jak nazywa się festiwal muzyczny organizowany przez Jurka Owsiaka?|Pol’and’Rock|Open’er|Off Festival|Jarocin
+Muzyka|Który polski raper nagrał album „Marmur”?|Taco Hemingway|Quebonafide|O.S.T.R.|Sokół
+Muzyka|Kto śpiewał piosenkę „Sen o Warszawie”?|Czesław Niemen|Marek Grechuta|Krzysztof Krawczyk|Seweryn Krajewski
+Muzyka|Ile symfonii skomponował Beethoven?|9|7|12|5
+Muzyka|Jak nazywa się szwedzki zespół, który wygrał Eurowizję piosenką „Waterloo”?|ABBA|Roxette|Ace of Base|Europe
+Film i seriale|Który film zdobył Oscara dla najlepszego filmu za rok 1997?|Titanic|Szeregowiec Ryan|Gladiator|Forrest Gump
+Film i seriale|Kto wyreżyserował „Pulp Fiction”?|Quentin Tarantino|Martin Scorsese|Guy Ritchie|David Fincher
+Film i seriale|Jak nazywa się polski film Andrzeja Wajdy o stoczni z 1981 roku?|Człowiek z żelaza|Człowiek z marmuru|Popiół i diament|Ziemia obiecana
+Film i seriale|Kto zagrał Forresta Gumpa?|Tom Hanks|Kevin Costner|Robin Williams|Jim Carrey
+Film i seriale|Jaki polski reżyser zdobył Oscara za „Pianistę”?|Roman Polański|Andrzej Wajda|Krzysztof Kieślowski|Agnieszka Holland
+Film i seriale|Który polski film dostał Oscara dla najlepszego filmu nieanglojęzycznego w 2015 roku?|Ida|Zimna wojna|Boże Ciało|W ciemności
+Film i seriale|W jakim filmie pada kwestia „Houston, mamy problem”?|Apollo 13|Grawitacja|Armageddon|Interstellar
+Film i seriale|Kto zagrał Jokera w „Mrocznym Rycerzu” z 2008 roku?|Heath Ledger|Joaquin Phoenix|Jack Nicholson|Jared Leto
+Film i seriale|Jak nazywa się kapitan statku Enterprise w oryginalnym „Star Treku”?|James T. Kirk|Jean-Luc Picard|Han Solo|Spock
+Film i seriale|Ile filmów liczy oryginalna trylogia „Władcy Pierścieni” Petera Jacksona?|3|2|4|6
+Film i seriale|W jakim serialu występuje Sheldon Cooper?|Teoria wielkiego podrywu|Przyjaciele|Jak poznałem waszą matkę|Community
+Film i seriale|Kto napisał muzykę do „Gwiezdnych wojen”?|John Williams|Hans Zimmer|Ennio Morricone|Howard Shore
+Film i seriale|Kto wyreżyserował „Avatara” z 2009 roku?|James Cameron|Steven Spielberg|Ridley Scott|Peter Jackson
+Film i seriale|W którym filmie Machulskiego mężczyźni budzą się w świecie rządzonym przez kobiety?|Seksmisja|Vabank|Kingsajz|Kiler
+Film i seriale|Jaki serial Netfliksa opowiada o grze na śmierć i życie w Korei?|Squid Game|Dom z papieru|Stranger Things|Dark
+Film i seriale|Kto zagrał Neo w „Matriksie”?|Keanu Reeves|Brad Pitt|Tom Cruise|Will Smith
+Gry komputerowe|W którym roku wydano „Wiedźmina 3: Dziki Gon”?|2015|2013|2017|2011
+Gry komputerowe|Jak nazywa się córka przybrana Geralta z „Wiedźmina”?|Ciri|Yennefer|Triss|Keira
+Gry komputerowe|Jak ma na imię główny bohater GTA: San Andreas?|Carl Johnson|Tommy Vercetti|Niko Bellic|Claude
+Gry komputerowe|Jak nazywa się bohater GTA: Vice City?|Tommy Vercetti|Carl Johnson|Niko Bellic|Trevor Philips
+Gry komputerowe|Jak nazywa się studio, które stworzyło serię GTA?|Rockstar Games|Ubisoft|Electronic Arts|Bethesda
+Gry komputerowe|Która polska gra opowiada o ludziach cywilach w oblężonym mieście?|This War of Mine|Frostpunk|Gothic|Medal of Honor
+Gry komputerowe|Jak nazywa się bohater serii „Half-Life”?|Gordon Freeman|Master Chief|Duke Nukem|Marcus Fenix
+Gry komputerowe|Jak nazywa się bohater w zielonej zbroi z serii „Halo”?|Master Chief|Gordon Freeman|Samus Aran|Doomguy
+Gry komputerowe|W jakiej grze występują Zergowie, Protossi i Terranie?|StarCraft|Warcraft|Command & Conquer|Age of Empires
+Gry komputerowe|Jak nazywa się przyjaciel bard Geralta?|Jaskier|Zoltan|Vesemir|Lambert
+Gry komputerowe|W jakiej grze z 1993 roku walczy się z demonami w bazach na księżycach Marsa?|Doom|Quake|Wolfenstein 3D|Heretic
+Gry komputerowe|Jak nazywa się główny przeciwnik Mario?|Bowser|Wario|Donkey Kong|Ganon
+Gry komputerowe|Jaka gra Bethesdy zawiera smoki i okrzyk „Fus Ro Dah”?|Skyrim|Oblivion|Fallout 4|Morrowind
+Gry komputerowe|Jak nazywa się gra polskiego studia 11 bit studios o mroźnym mieście i generatorze?|Frostpunk|This War of Mine|Anomaly|Moonlighter
+Gry komputerowe|Która konsola Sony zadebiutowała w Europie w 1995 roku?|PlayStation|Nintendo 64|Xbox|Dreamcast
+Gry komputerowe|Jak nazywa się miasto z gry „Cyberpunk 2077”?|Night City|Neo Tokyo|Rapture|Midgar
+Nauka|Jaki pierwiastek ma symbol Au?|Złoto|Srebro|Glin|Argon
+Nauka|Jaki pierwiastek ma symbol Ag?|Srebro|Złoto|Rtęć|Glin
+Nauka|Jaki pierwiastek ma symbol Na?|Sód|Azot|Nikiel|Neon
+Nauka|Ile kości ma szkielet dorosłego człowieka?|206|186|226|250
+Nauka|Jak nazywa się jednostka siły w układzie SI?|Niuton|Dżul|Wat|Paskal
+Nauka|Ile w przybliżeniu tysięcy kilometrów na sekundę pokonuje światło w próżni?|300|30|3000|150
+Nauka|Kto odkrył penicylinę?|Alexander Fleming|Louis Pasteur|Robert Koch|Maria Skłodowska-Curie
+Nauka|Jak nazywa się najmniejsza cząstka pierwiastka zachowująca jego właściwości?|Atom|Cząsteczka|Elektron|Kwark
+Nauka|Ile chromosomów ma typowa komórka człowieka?|46|23|44|48
+Nauka|Za co Maria Skłodowska-Curie dostała pierwszą Nagrodę Nobla?|Badania nad promieniotwórczością|Odkrycie penicyliny|Teorię względności|Budowę atomu
+Nauka|Jak nazywa się najlżejszy pierwiastek?|Wodór|Hel|Lit|Tlen
+Nauka|Ile wynosi liczba pi w przybliżeniu do dwóch miejsc po przecinku?|3.14|3.41|3.12|3.16
+Nauka|Jak nazywa się galaktyka, w której leży Układ Słoneczny?|Droga Mleczna|Andromeda|Wielki Obłok Magellana|Galaktyka Wir
+Nauka|W jakiej jednostce mierzy się natężenie prądu?|Amper|Wolt|Om|Wat
+Nauka|Ile wynosi 2 do potęgi 10?|1024|1000|512|2048
+Nauka|Która planeta obraca się najszybciej wokół własnej osi?|Jowisz|Merkury|Ziemia|Mars
+Nauka|Jaki gaz stanowi większość ziemskiej atmosfery?|Azot|Tlen|Dwutlenek węgla|Argon
+Przyroda|Jak nazywa się największy kot świata?|Tygrys|Lew|Jaguar|Puma
+Przyroda|Który ptak ma największą rozpiętość skrzydeł?|Albatros wędrowny|Kondor andyjski|Orzeł przedni|Pelikan
+Przyroda|Jakie zwierzę jest symbolem WWF?|Panda wielka|Tygrys|Słoń|Koala
+Przyroda|Które zwierzę ma najdłuższą ciążę spośród ssaków lądowych?|Słoń|Żyrafa|Nosorożec|Wieloryb
+Przyroda|Jak nazywa się samiec pszczoły?|Truteń|Robotnica|Matka|Szerszeń
+Przyroda|Jak nazywa się największy rekin?|Rekin wielorybi|Żarłacz biały|Rekin tygrysi|Młot
+Przyroda|W jakim okresie geologicznym wyginęły dinozaury?|Pod koniec kredy|W jurze|W triasie|W permie
+Przyroda|Które zwierzę ma czarno-białe paski i żyje w Afryce?|Zebra|Okapi|Tapir|Antylopa
+Przyroda|Ile skrzydeł ma pszczoła?|4|2|6|8
+Przyroda|Jak nazywa się chmura burzowa?|Cumulonimbus|Cirrus|Stratus|Altocumulus
+Przyroda|Który ptak jest symbolem pokoju?|Gołąb|Sowa|Łabędź|Bocian
+Przyroda|Jakie zwierzę ma najlepszy węch spośród wymienionych?|Pies|Kot|Człowiek|Koń
+Przyroda|Jak nazywa się małpa człekokształtna z Borneo i Sumatry o rudej sierści?|Orangutan|Goryl|Szympans|Gibbon
+Przyroda|Jak nazywa się gad zdolny do odrastania ogona?|Jaszczurka|Żółw|Wąż|Krokodyl
+Przyroda|Ile komór ma serce ptaka?|4|2|3|5
+Język polski|Kto napisał „Ferdydurke”?|Witold Gombrowicz|Bruno Schulz|Stanisław Ignacy Witkiewicz|Sławomir Mrożek
+Język polski|Kto napisał „Wesele”?|Stanisław Wyspiański|Gabriela Zapolska|Stefan Żeromski|Juliusz Słowacki
+Język polski|Która poetka dostała literackiego Nobla w 1996 roku?|Wisława Szymborska|Olga Tokarczuk|Maria Pawlikowska-Jasnorzewska|Halina Poświatowska
+Język polski|Kto napisał „Przedwiośnie”?|Stefan Żeromski|Władysław Reymont|Bolesław Prus|Zofia Nałkowska
+Język polski|Kto jest autorem „Trylogii” z „Ogniem i mieczem”?|Henryk Sienkiewicz|Józef Ignacy Kraszewski|Bolesław Prus|Adam Mickiewicz
+Język polski|Kto napisał „Solaris”?|Stanisław Lem|Janusz Zajdel|Andrzej Sapkowski|Jacek Dukaj
+Język polski|Co znaczy „krokodyle łzy”?|Udawany żal|Szczery smutek|Łzy ze śmiechu|Płacz dziecka
+Język polski|Jak nazywa się krótki, dowcipny utwór poetycki popularny u Kochanowskiego?|Fraszka|Tren|Sonet|Oda
+Język polski|Po śmierci której córki Kochanowski napisał „Treny”?|Urszuli|Hanny|Anny|Zofii
+Język polski|Kto napisał „Medaliony”?|Zofia Nałkowska|Maria Dąbrowska|Tadeusz Borowski|Gustaw Herling-Grudziński
+Język polski|Kto napisał „Kamienie na szaniec”?|Aleksander Kamiński|Melchior Wańkowicz|Kornel Makuszyński|Arkady Fiedler
+Język polski|Jak nazywa się środek stylistyczny polegający na przypisaniu przedmiotom cech ludzkich?|Personifikacja|Metafora|Epitet|Hiperbola
+Język polski|Co znaczy „mieć węża w kieszeni”?|Być skąpym|Być niebezpiecznym|Być bogatym|Kłamać
+Język polski|Kto stworzył postać Wiedźmina Geralta?|Andrzej Sapkowski|Stanisław Lem|Jacek Piekara|Jarosław Grzędowicz
+Język polski|Kto jest autorem „Ziemi obiecanej”?|Władysław Reymont|Bolesław Prus|Stefan Żeromski|Eliza Orzeszkowa
+Język polski|Jak nazywa się epopeja narodowa Mickiewicza?|Pan Tadeusz|Dziady|Konrad Wallenrod|Grażyna
+Kuchnia|Z jakiego regionu Polski pochodzi oscypek?|Z Podhala|Z Kaszub|Z Mazur|Ze Śląska
+Kuchnia|Jaki ser jest głównym składnikiem greckiej sałatki?|Feta|Halloumi|Ricotta|Parmezan
+Kuchnia|Jak nazywa się japoński chrzan o zielonym kolorze?|Wasabi|Imbir|Miso|Nori
+Kuchnia|Jak nazywa się suszony glon używany do sushi?|Nori|Wakame|Kombu|Agar
+Kuchnia|Z jakiego mięsa robi się tatar?|Z wołowiny|Z wieprzowiny|Z jagnięciny|Z kurczaka
+Kuchnia|Jak nazywa się śląskie kluski z dziurką?|Kluski śląskie|Kopytka|Pyzy|Szare kluski
+Kuchnia|Jaka przyprawa jest najdroższa na świecie i pochodzi z krokusa?|Szafran|Wanilia|Kardamon|Cynamon
+Kuchnia|Jak nazywa się włoska pasta w kształcie rurek ściętych ukośnie?|Penne|Farfalle|Fusilli|Rigatoni
+Kuchnia|Jakie zwierzę daje mleko na ser roquefort?|Owca|Krowa|Koza|Bawolica
+Kuchnia|Jak nazywa się meksykański placek kukurydziany?|Tortilla|Naan|Pita|Chapati
+Kuchnia|Jaki owoc jest suszony jako rodzynki?|Winogrono|Śliwka|Morela|Figa
+Kuchnia|Jak nazywa się zimna hiszpańska zupa pomidorowa?|Gazpacho|Minestrone|Bouillabaisse|Chłodnik
+Kuchnia|Z czego jest robiony tofu?|Z soi|Z ryżu|Z ciecierzycy|Z mleka krowiego
+Kuchnia|Jak nazywa się regionalny przysmak z Torunia?|Pierniki|Obwarzanki|Rogale|Krówki
+Kuchnia|Jakie rogale wypieka się w Poznaniu na 11 listopada?|Świętomarcińskie|Kruche|Drożdżowe|Francuskie
+Motoryzacja|W jakim mieście mieściła się Fabryka Samochodów Osobowych?|W Warszawie|W Tychach|W Bielsku-Białej|W Lublinie
+Motoryzacja|Z jakiego kraju pochodzi marka Dacia?|Z Rumunii|Z Bułgarii|Z Czech|Z Węgier
+Motoryzacja|Jak nazywa się silnik, w którym paliwo zapala się od sprężania, bez świecy zapłonowej?|Diesel|Benzynowy|Wankla|Elektryczny
+Motoryzacja|Jaka firma produkuje samochody elektryczne Model S i Model 3?|Tesla|Rivian|Lucid|BYD
+Motoryzacja|Jakie miasto było siedzibą FSM, gdzie produkowano malucha?|Bielsko-Biała|Lublin|Starachowice|Jelcz
+Motoryzacja|Do jakiej grupy należy marka Porsche?|Volkswagen|BMW|Stellantis|Daimler
+Motoryzacja|Z jakiego kraju pochodzi marka Peugeot?|Z Francji|Z Włoch|Z Belgii|Z Hiszpanii
+Motoryzacja|Jak nazywa się słynny wyścig 24-godzinny we Francji?|24h Le Mans|Rajd Dakar|Grand Prix Monako|Indianapolis 500
+Motoryzacja|Jaka marka ciężarówek z PRL słynęła z modelu 266?|Star|Jelcz|Żuk|Nysa
+Motoryzacja|Jak nazywa się mała polska furgonetka produkowana w Lublinie w PRL?|Żuk|Nysa|Tarpan|Syrena
+Motoryzacja|Z jakiego kraju pochodzi marka Seat?|Z Hiszpanii|Z Włoch|Z Portugalii|Z Meksyku
+Motoryzacja|Jak nazywa się urządzenie w aucie zmieniające ruch posuwisty tłoków na obrotowy?|Wał korbowy|Wałek rozrządu|Skrzynia biegów|Dyferencjał
+Motoryzacja|Jaka marka ma w logo niebiesko-białą szachownicę w kole?|BMW|Audi|Opel|Saab
+Motoryzacja|Jaki kraj oznacza się na tablicach rejestracyjnych literą D?|Niemcy|Dania|Holandia|Hiszpania
+Motoryzacja|Do jakiego koncernu należy Škoda?|Volkswagen|Renault|Fiat|Hyundai
+Technologia|Co oznacza skrót USB?|Universal Serial Bus|United System Board|Universal Signal Bridge|Unified Storage Base
+Technologia|W którym roku zaprezentowano pierwszego iPhone’a?|2007|2005|2009|2010
+Technologia|Jak nazywa się system operacyjny z pingwinem Tux jako maskotką?|Linux|FreeBSD|Windows|macOS
+Technologia|Kto założył Amazon?|Jeff Bezos|Elon Musk|Larry Page|Steve Ballmer
+Technologia|Ile bitów ma bajt?|8|4|16|10
+Technologia|Jaki język programowania ma w nazwie wyspę?|Java|Python|Ruby|Rust
+Technologia|Jak nazywa się protokół szyfrowanego połączenia ze stronami internetowymi?|HTTPS|FTP|SMTP|DNS
+Technologia|Jak nazywa się kryptowaluta stworzona przez Satoshiego Nakamoto?|Bitcoin|Ethereum|Dogecoin|Litecoin
+Technologia|Jaka firma kupiła w 2005 roku twórców systemu Android?|Google|Samsung|Apple|Nokia
+Technologia|Co oznacza skrót AI?|Sztuczna inteligencja|Automatyczny interfejs|Analiza informacji|Aktywny internet
+Technologia|Jak nazywa się jednostka 1024 kilobajtów?|Megabajt|Gigabajt|Terabajt|Bit
+Technologia|Jaka fińska firma była liderem telefonów komórkowych na przełomie wieków?|Nokia|Ericsson|Siemens|Alcatel
+Technologia|Jak nazywa się chiński serwis z krótkimi filmikami wideo?|TikTok|Snapchat|Vine|Pinterest
+Technologia|Jak nazywa się technologia łączności krótkiego zasięgu nazwana od duńskiego króla?|Bluetooth|Wi-Fi|NFC|Zigbee
+Technologia|Co oznacza skrót SMS?|Short Message Service|Simple Mail System|Standard Mobile Signal|Send My Status
+Technologia|Kogo uważa się za ojca informatyki i autora testu sprawdzającego inteligencję maszyn?|Alan Turing|Charles Babbage|John von Neumann|Konrad Zuse
+Rozmaitości|Jak nazywa się waluta Chin?|Juan|Jen|Won|Rupia
+Rozmaitości|Kto namalował „Bitwę pod Grunwaldem”?|Jan Matejko|Józef Chełmoński|Stanisław Wyspiański|Jacek Malczewski
+Rozmaitości|Jak nazywał się rzymski odpowiednik greckiego Zeusa?|Jowisz|Mars|Neptun|Merkury
+Rozmaitości|Kto namalował „Damę z gronostajem”?|Leonardo da Vinci|Rafael|Tycjan|Rembrandt
+Rozmaitości|W jakim mieście jest Muzeum Czartoryskich z „Damą z gronostajem”?|W Krakowie|W Warszawie|We Wrocławiu|W Gdańsku
+Rozmaitości|Jak nazywa się słynna świątynia na Akropolu w Atenach?|Partenon|Panteon|Erechtejon|Koloseum
+Rozmaitości|Która religia uznaje Buddę za założyciela?|Buddyzm|Hinduizm|Sikhizm|Dżinizm
+Rozmaitości|Jak nazywał się nordycki bóg z młotem?|Thor|Odyn|Loki|Baldur
+Rozmaitości|Kto namalował sufit Kaplicy Sykstyńskiej?|Michał Anioł|Leonardo da Vinci|Rafael|Botticelli
+Rozmaitości|W jakim kraju stoi Tadż Mahal?|W Indiach|W Pakistanie|W Iranie|W Bangladeszu
+Rozmaitości|Jak nazywa się żydowskie święto świateł trwające 8 dni?|Chanuka|Pascha|Jom Kippur|Purim
+Rozmaitości|Jakie zwierzę jest symbolem Warszawy w herbie?|Syrenka|Smok|Orzeł|Niedźwiedź
+Rozmaitości|Kiedy obchodzi się Dzień Matki w Polsce?|26 maja|8 marca|1 czerwca|23 czerwca
+Rozmaitości|Jak nazywa się słynny obraz Edvarda Muncha?|Krzyk|Pocałunek|Słoneczniki|Narodziny Wenus
+Rozmaitości|Jaka waluta obowiązuje w Czechach?|Korona czeska|Euro|Złoty|Forint
+Rozmaitości|Kto namalował „Słoneczniki”?|Vincent van Gogh|Paul Gauguin|Claude Monet|Paul Cézanne
+Rozmaitości|Jak nazywał się grecki bohater, którego jedynym słabym miejscem była pięta?|Achilles|Herakles|Odyseusz|Perseusz

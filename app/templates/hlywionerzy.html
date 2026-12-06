@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+.hw { --hw-bg: #0d0b24; --hw-panel: #171338; --hw-line: #3b3480; --hw-gold: #ffcc00; --hw-sel: #ff8a00; }
+.hw-stage { background: radial-gradient(ellipse at top, #241d63 0%, var(--hw-bg) 70%); border: 1px solid var(--hw-line);
+    border-radius: 10px; padding: 18px; }
+.hw-title { font-family: var(--gta-font-title); color: var(--hw-gold); text-shadow: var(--gta-outline); letter-spacing: 1px; }
+.hw-grid { display: flex; gap: 18px; }
+.hw-play { flex: 1; min-width: 0; }
+.hw-ladder { width: 210px; flex-shrink: 0; }
+.hw-ladder ol { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column-reverse; }
+.hw-ladder li { display: flex; justify-content: space-between; padding: 3px 10px; border-radius: 4px; font-weight: 600;
+    color: #b9b4e8; font-variant-numeric: tabular-nums; }
+.hw-ladder li.safe { color: #fff; }
+.hw-ladder li.done { color: #6c67a3; }
+.hw-ladder li.now { background: var(--hw-sel); color: #000; }
+.hw-lifelines { display: flex; gap: 10px; justify-content: center; margin-bottom: 14px; }
+.hw-life { width: 64px; height: 42px; border-radius: 50%; border: 2px solid var(--hw-line); background: var(--hw-panel);
+    color: #fff; font-weight: 700; font-size: 15px; }
+.hw-life:hover:not(:disabled) { border-color: var(--hw-gold); }
+.hw-life:disabled { opacity: .35; text-decoration: line-through; cursor: not-allowed; }
+.hw-meta { display: flex; justify-content: space-between; align-items: center; color: #b9b4e8; font-size: .9rem; margin-bottom: 8px; }
+.hw-timer { font-family: var(--gta-font-ui); font-size: 26px; color: var(--hw-gold); min-width: 50px; text-align: right; }
+.hw-timer.low { color: var(--gta-red); }
+.hw-question { background: var(--hw-panel); border: 2px solid var(--hw-line); border-radius: 40px; padding: 18px 28px;
+    font-size: 1.25rem; text-align: center; color: #fff; margin-bottom: 14px; min-height: 80px;
+    display: flex; align-items: center; justify-content: center; }
+.hw-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hw-ans { background: var(--hw-panel); border: 2px solid var(--hw-line); border-radius: 30px; padding: 12px 18px; color: #fff;
+    text-align: left; font-size: 1.05rem; transition: background .15s; }
+.hw-ans b { color: var(--hw-gold); margin-right: 8px; }
+.hw-ans:hover:not(:disabled) { border-color: var(--hw-gold); }
+.hw-ans.sel { background: var(--hw-sel); border-color: var(--hw-sel); color: #000; }
+.hw-ans.sel b { color: #000; }
+.hw-ans.ok { background: #1f9d3a; border-color: #1f9d3a; animation: hw-blink .35s 4; }
+.hw-ans.bad { background: #b3261e; border-color: #b3261e; }
+.hw-ans.gone { visibility: hidden; }
+@keyframes hw-blink { 50% { filter: brightness(1.6); } }
+.hw-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.hw-help { background: rgba(0,0,0,.35); border: 1px dashed var(--hw-line); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
+.hw-bars { display: flex; gap: 14px; align-items: flex-end; height: 110px; justify-content: center; }
+.hw-bar { width: 40px; text-align: center; font-size: .8rem; color: #ddd; }
+.hw-bar div { background: var(--hw-gold); border-radius: 3px 3px 0 0; margin-top: 2px; }
+.hw-end { text-align: center; padding: 10px 0; }
+.hw-big { font-family: var(--gta-font-title); font-size: 3rem; color: var(--hw-gold); text-shadow: var(--gta-outline); }
+.hw-history li { margin-bottom: 6px; }
+@media (max-width: 767px) {
+    .hw-grid { flex-direction: column-reverse; }
+    .hw-ladder { width: auto; }
+    .hw-ladder ol { flex-direction: row-reverse; flex-wrap: wrap; justify-content: center; gap: 4px; }
+    .hw-ladder li { font-size: .75rem; padding: 2px 6px; }
+    .hw-ladder li span:first-child { display: none; }
+    .hw-answers { grid-template-columns: 1fr; }
+    .hw-question { font-size: 1.05rem; border-radius: 20px; padding: 14px; }
+}
+</style>
+
+<div class="hw">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap hl-gap">
+        <h2 class="mb-0 hw-title">Hlywionerzy</h2>
+        <div>
+            <a href="{{ url_for('ranking_hlywionerzy') }}" class="btn btn-outline-secondary btn-sm">Ranking</a>
+            {% if current_user.is_admin != "0" %}
+            <a href="{{ url_for('hlyw_admin') }}" class="btn btn-outline-secondary btn-sm">Pytania (admin)</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="hw-stage" id="hw-stage">
+        <!-- ekran startowy (podmieniany przez skrypt w czasie gry) -->
+        <div id="hw-start">
+            <div class="text-center">
+                <p class="lead">12 pytań, 4 odpowiedzi, 3 koła ratunkowe - i milion dolarów do wygrania.</p>
+                <p class="mb-1">Pytania wymyśla <b>AI (Claude)</b> - im wyższa kwota, tym trudniej. Kwoty gwarantowane:
+                    <b>{{ amounts[guaranteed[0]]|money }} $</b> i <b>{{ amounts[guaranteed[1]]|money }} $</b>.</p>
+                <p class="mb-1">{% if divisor == 1 %}Cała wygrana trafia na Twoje konto.
+                    {% else %}Na Twoje konto trafia <b>{{ '%g'|format(100 / divisor) }}% wygranej</b>
+                    (milion w grze = {{ (amounts[-1] // divisor)|money }} $ na koncie).{% endif %}
+                    {% if cash_left is not none %}
+                    {% if cash_left > 0 %}Dziś jeszcze <b>{{ cash_left|plural('gra', 'gry', 'gier') }}</b> za kasę, potem gra tylko do rankingu.
+                    {% else %}Dzisiejsze gry za kasę wykorzystane - teraz grasz tylko do rankingu.{% endif %}
+                    {% endif %}</p>
+                <p class="text-muted small">AI czasem się myli - jeśli pytanie jest błędne, zgłoś je po grze.
+                    {% if best %}Twój rekord: <b>{{ best|money }} $</b>.{% endif %}</p>
+                {% if pool < amounts|length %}
+                <div class="alert alert-info">AI jeszcze wymyśla pierwsze pytania ({{ pool }} gotowych) - zajrzyj za chwilę.</div>
+                {% endif %}
+                <button class="btn btn-primary btn-lg mt-2" id="hw-go"{{ ' disabled' if pool < amounts|length }}>Gramy!</button>
+            </div>
+            {% if last %}<div id="hw-last" class="mt-4"></div>{% endif %}
+        </div>
+        <div id="hw-game" class="d-none"></div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const AMOUNTS = {{ amounts|tojson }};
+    const SAFE = {{ guaranteed|tojson }};
+    const URLS = {start: '{{ url_for("hlyw_start") }}', answer: '{{ url_for("hlyw_answer") }}',
+                  life: '{{ url_for("hlyw_lifeline") }}', quit: '{{ url_for("hlyw_quit") }}', report: '{{ url_for("hlyw_report") }}'};
+    const L = 'ABCD';
+    const startBox = document.getElementById('hw-start');
+    const box = document.getElementById('hw-game');
+    let game = null, selected = null, busy = false, timer = null, deadline = null;
+
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    const usd = n => Number(n).toLocaleString('en-US') + ' $';
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const sound = name => { try { window.gta && gta.sound(name); } catch (e) {} };
+
+    function post(url, body) {
+        return fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+                           body: JSON.stringify(body || {})}).then(r => r.json());
+    }
+
+    function ladder(level, done) {
+        return '<div class="hw-ladder"><ol>' + AMOUNTS.map((a, i) => {
+            const cls = [SAFE.includes(i) ? 'safe' : '', i === level && !done ? 'now' : '', i < level ? 'done' : ''].join(' ');
+            return `<li class="${cls}"><span>${i + 1}</span><span>${usd(a)}</span></li>`;
+        }).join('') + '</ol></div>';
+    }
+
+    function renderPlay(g) {
+        const q = g.question;
+        const used = g.used || [];
+        let help = '';
+        if (g.audience) {
+            help += '<div class="hw-help"><div class="small mb-1">👥 Publiczność głosowała:</div><div class="hw-bars">' +
+                g.audience.map((p, i) => `<div class="hw-bar">${p}%<div style="height:${p}px"></div><b>${L[i]}</b></div>`).join('') +
+                '</div></div>';
+        }
+        if (g.phone) {
+            help += `<div class="hw-help">📞 <b>${esc(g.phone.name)}</b>: „${esc(g.phone.text)}”</div>`;
+        }
+        const current = g.level > 0 ? AMOUNTS[g.level - 1] : 0;
+        box.innerHTML = '<div class="hw-grid"><div class="hw-play">' +
+            `<div class="hw-lifelines">
+                <button class="hw-life" data-life="5050" ${used.includes('5050') ? 'disabled' : ''} title="Pół na pół">50:50</button>
+                <button class="hw-life" data-life="telefon" ${used.includes('telefon') ? 'disabled' : ''} title="Telefon do przyjaciela">📞</button>
+                <button class="hw-life" data-life="publicznosc" ${used.includes('publicznosc') ? 'disabled' : ''} title="Pytanie do publiczności">👥</button>
+            </div>
+            <div class="hw-meta"><span>Pytanie ${g.level + 1} z 12 za <b>${usd(AMOUNTS[g.level])}</b> · ${esc(q.category)} · ${esc(q.tier)}</span>
+                <span class="hw-timer" id="hw-timer"></span></div>
+            <div class="hw-question">${esc(q.text)}</div>
+            ${help}
+            <div class="hw-answers">` +
+            q.answers.map((a, i) => `<button class="hw-ans${q.removed.includes(i) ? ' gone' : ''}" data-ans="${i}"><b>${L[i]}:</b>${esc(a)}</button>`).join('') +
+            `</div>
+            <div class="hw-actions">
+                <button class="btn btn-outline-light btn-sm" id="hw-quit">${current ? 'Rezygnuję i biorę ' + usd(current) : 'Rezygnuję'}</button>
+                <button class="btn btn-warning d-none" id="hw-final">To moja ostateczna odpowiedź!</button>
+            </div>` +
+            (g.cash ? '' : '<p class="small text-muted mt-2 mb-0">Ta gra jest tylko do rankingu (dzisiejsze gry za kasę wykorzystane).</p>') +
+            '</div>' + ladder(g.level, false) + '</div>';
+        selected = null;
+        box.querySelectorAll('[data-ans]').forEach(b => b.addEventListener('click', () => {
+            if (busy) return;
+            selected = +b.dataset.ans;
+            box.querySelectorAll('.hw-ans').forEach(x => x.classList.toggle('sel', x === b));
+            document.getElementById('hw-final').classList.remove('d-none');
+        }));
+        box.querySelectorAll('[data-life]').forEach(b => b.addEventListener('click', () => lifeline(b.dataset.life)));
+        document.getElementById('hw-final').addEventListener('click', () => answer(selected));
+        document.getElementById('hw-quit').addEventListener('click', quit);
+        startTimer(g);
+    }
+
+    function startTimer(g) {
+        clearInterval(timer);
+        const el = document.getElementById('hw-timer');
+        if (!g.seconds || g.time_left === undefined) { el.textContent = ''; return; }
+        deadline = Date.now() + g.time_left * 1000;
+        const tick = () => {
+            const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+            el.textContent = left;
+            el.classList.toggle('low', left <= 10);
+            if (left <= 0) { clearInterval(timer); if (!busy) answer(-1); }
+        };
+        tick();
+        timer = setInterval(tick, 250);
+    }
+
+    function lifeline(kind) {
+        if (busy) return;
+        busy = true;
+        post(URLS.life, {kind}).then(d => {
+            busy = false;
+            if (!d.ok) return alert(d.error || 'Nie wyszło.');
+            const keep = selected;
+            game = d.game;
+            renderPlay(game);
+            if (keep !== null && !game.question.removed.includes(keep)) box.querySelector(`[data-ans="${keep}"]`).click();
+        }).catch(() => { busy = false; });
+    }
+
+    async function answer(picked) {
+        if (busy || !game) return;
+        busy = true;
+        clearInterval(timer);
+        const level = game.level;
+        box.querySelectorAll('.hw-ans, .hw-life, #hw-quit, #hw-final').forEach(b => b.disabled = true);
+        await sleep(picked >= 0 ? 1200 : 0);     // chwila napięcia
+        let d;
+        try { d = await post(URLS.answer, {level, answer: picked}); } catch (e) { busy = false; return alert('Brak połączenia.'); }
+        const g = d.game;
+        const correct = g.status === 'koniec' ? g.correct : d.correct;
+        if (correct !== undefined) {
+            const btn = box.querySelector(`[data-ans="${correct}"]`);
+            if (btn) btn.classList.add('ok');
+            if (picked >= 0 && picked !== correct) box.querySelector(`[data-ans="${picked}"]`).classList.add('bad');
+        }
+        await sleep(2600);
+        busy = false;
+        game = g;
+        if (g.status === 'koniec') return renderEnd(g, true);
+        renderPlay(g);
+    }
+
+    function quit() {
+        if (busy) return;
+        const current = game.level > 0 ? AMOUNTS[game.level - 1] : 0;
+        if (!confirm(current ? `Na pewno kończysz i bierzesz ${usd(current)}?` : 'Na pewno kończysz grę?')) return;
+        busy = true;
+        clearInterval(timer);
+        post(URLS.quit).then(d => { busy = false; game = d.game; renderEnd(d.game, true); });
+    }
+
+    function endTitle(g) {
+        return {wygrana: '🏆 MILIONER! 🏆', zla: 'Zła odpowiedź…', czas: '⏰ Czas minął!', rezygnacja: 'Koniec gry'}[g.ending] || 'Koniec gry';
+    }
+
+    function renderEnd(g, fresh, target) {
+        const el = target || box;
+        if (!target) { startBox.classList.add('d-none'); box.classList.remove('d-none'); }
+        const reported = new Set(g.reported || []);
+        const hist = (g.history || []).map(h => `<li><span class="text-muted">${usd(h.amount)}:</span> ${esc(h.text)}
+            <b class="text-success">→ ${esc(h.answer)}</b>
+            ${reported.has(h.id) ? '<span class="small text-muted">(zgłoszone)</span>' :
+              `<button class="btn btn-link btn-sm p-0 ml-1" data-report="${h.id}">⚠️ błędne?</button>`}</li>`).join('');
+        el.innerHTML = `<div class="hw-end">
+            <h3 class="hw-title">${target ? 'Twoja ostatnia gra' : endTitle(g)}</h3>
+            <div class="hw-big">${usd(g.won)}</div>
+            ${g.won_cash ? `<p class="lead">+${g.won_cash.toLocaleString('en-US')} $ na Twoje konto 💵</p>` :
+              (g.won && !g.cash ? '<p class="text-muted">Gra tylko do rankingu - nic nie trafia na konto.</p>' : '')}
+            ${target ? '' : '<button class="btn btn-primary btn-lg my-2" id="hw-again">Gram jeszcze raz</button>'}
+        </div>
+        ${hist ? `<h6 class="mt-3">Pytania z tej gry:</h6><ol class="hw-history small pl-3">${hist}</ol>` : ''}`;
+        el.querySelectorAll('[data-report]').forEach(b => b.addEventListener('click', () => report(b)));
+        const again = el.querySelector('#hw-again');
+        if (again) again.addEventListener('click', start);
+        if (fresh && window.gta) {
+            if (g.ending === 'wygrana') gta.passed('Milion!', usd(g.won));
+            else if (g.won > 0) gta.passed('Wygrana', usd(g.won));
+            else gta.wasted('Wygrana', usd(0));
+        }
+    }
+
+    function report(btn) {
+        const li = btn.closest('li');
+        const form = document.createElement('div');
+        form.className = 'input-group input-group-sm mt-1';
+        form.innerHTML = '<input class="form-control" maxlength="300" placeholder="Co jest nie tak? (np. dobra odpowiedź to C)">' +
+            '<div class="input-group-append"><button class="btn btn-warning">Zgłoś</button></div>';
+        btn.replaceWith(form);
+        form.querySelector('input').focus();
+        form.querySelector('button').addEventListener('click', () => {
+            post(URLS.report, {question: +btn.dataset.report, reason: form.querySelector('input').value}).then(d => {
+                form.outerHTML = d.ok ? '<span class="small text-success">Dzięki, zgłoszone!</span>'
+                                      : `<span class="small text-danger">${esc(d.error || 'Nie wyszło')}</span>`;
+            });
+        });
+        li.appendChild(form);
+    }
+
+    function start() {
+        if (busy) return;
+        busy = true;
+        post(URLS.start).then(d => {
+            busy = false;
+            if (!d.ok) return alert(d.error || 'Nie udało się zacząć.');
+            game = d.game;
+            startBox.classList.add('d-none');
+            box.classList.remove('d-none');
+            if (game.status === 'koniec') return renderEnd(game, false);
+            renderPlay(game);
+        }).catch(() => { busy = false; });
+    }
+
+    document.getElementById('hw-go').addEventListener('click', start);
+    const resume = {{ game|tojson }};
+    const last = {{ last|tojson }};
+    if (resume) { game = resume; startBox.classList.add('d-none'); box.classList.remove('d-none'); renderPlay(game); }
+    else if (last) renderEnd(last, false, document.getElementById('hw-last'));
+})();
+</script>
+{% endblock %}

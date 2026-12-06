@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="20%" r="85%">
+      <stop offset="0" stop-color="#2b2378"/>
+      <stop offset="1" stop-color="#0b0920"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff2a8"/>
+      <stop offset=".5" stop-color="#ffcc00"/>
+      <stop offset="1" stop-color="#c98a00"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="200" fill="url(#bg)"/>
+  <g opacity=".18" stroke="#8f86ff" stroke-width="2" fill="none">
+    <circle cx="200" cy="100" r="70"/><circle cx="200" cy="100" r="110"/><circle cx="200" cy="100" r="150"/>
+  </g>
+  <!-- stosy monet -->
+  <g fill="url(#gold)" stroke="#7a5200" stroke-width="2">
+    <ellipse cx="70" cy="160" rx="34" ry="10"/><ellipse cx="70" cy="148" rx="34" ry="10"/>
+    <ellipse cx="70" cy="136" rx="34" ry="10"/><ellipse cx="70" cy="124" rx="34" ry="10"/>
+    <ellipse cx="330" cy="160" rx="34" ry="10"/><ellipse cx="330" cy="148" rx="34" ry="10"/>
+    <ellipse cx="330" cy="136" rx="34" ry="10"/>
+  </g>
+  <!-- znak zapytania w rombie -->
+  <g transform="translate(200 82)">
+    <rect x="-46" y="-46" width="92" height="92" rx="12" transform="rotate(45)" fill="#171338" stroke="url(#gold)" stroke-width="5"/>
+    <text x="0" y="24" text-anchor="middle" font-family="Georgia, serif" font-weight="bold" font-size="72" fill="url(#gold)">?</text>
+  </g>
+  <text x="200" y="186" text-anchor="middle" font-family="Impact, 'Arial Black', sans-serif" font-size="34" letter-spacing="2"
+        fill="url(#gold)" stroke="#000" stroke-width="1.5">HLYWIONERZY</text>
+</svg>
