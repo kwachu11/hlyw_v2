@@ -284,7 +284,7 @@ MENU_ITEMS = {
     'albums': ('Galeria', 'albums', ('/album', '/add_album', '/add_image'), None),
     'news': ('Breaking News', 'news', ('/news', '/add_new'), None),
     'games': ('🎮 Gry', 'games', ('/games', '/ranking_', '/snake', '/tetris', '/dino', '/ice_tower', '/kolko_krzyzyk',
-                                 '/formula', '/gorka', '/skok', '/hlywionerzy'), None),
+                                 '/formula', '/gorka', '/skok', '/skocznia', '/hlywionerzy'), None),
     'ai': ('🤖 Hlyw AI', 'ai_chat', ('/ai',), None),
     'camera': ('Kamera', 'camera', ('/camera',), None),
     'calendar': ('Kalendarz', 'calendar', ('/calendar', '/add_entry', '/event'), None),
@@ -302,9 +302,9 @@ MENU_ITEMS = {
 # Przeglądanie (rankingi, galeria, newsy, kalendarz) zostaje - blokujemy robienie rzeczy.
 USER_PERMISSIONS = [
     ('games', '🎮 Granie w gry', 'gry i zapis wyników (rankingi dalej widzi)',
-     {'snake', 'tetris', 'dino', 'ice_tower', 'kolko_krzyzyk', 'formula', 'gorka', 'skok', 'game_run_start',
+     {'snake', 'tetris', 'dino', 'ice_tower', 'kolko_krzyzyk', 'formula', 'gorka', 'skok', 'skocznia', 'game_run_start',
       'save_score', 'save_score_tetris', 'save_score_dino', 'save_score_ice_tower', 'save_score_kolko_krzyzyk',
-      'save_score_formula', 'save_score_gorka', 'save_score_skok', 'skok_ghosts', 'skok_profile_save', 'skok_races',
+      'save_score_formula', 'save_score_gorka', 'save_score_skok', 'save_score_skocznia', 'skok_ghosts', 'skok_profile_save', 'skok_races',
       'skok_race_create', 'skok_race_join', 'skok_race_leave', 'skok_race_start', 'skok_race_sync',
       'hlywionerzy', 'hlyw_start', 'hlyw_answer', 'hlyw_lifeline', 'hlyw_quit', 'hlyw_report'}, set()),
     ('ai', '🤖 Czat Hlyw AI', 'rozmowy z lokalnym AI', {'ai_chat', 'ai_send', 'ai_state', 'ai_stop', 'ai_delete'}, set()),
@@ -373,6 +373,15 @@ GAME_SCORE_LIMITS = {          # gra: (zapas, punktów na sekundę)
     'formula': (10, 20),
     'gorka': (50, 25),         # wynik = dystans w metrach; maks. prędkość ~18 m/s
     'skok': (0, 0),            # Turbo Skok sprawdza czas przejazdu osobno (SKOK_TRACKS), punkty liczy serwer
+    'skocznia': (60, 20),      # nota jak w skokach (60 za punkt K + odległość + styl), skok trwa kilka sekund
+}
+SKOCZNIA_MAX_POINTS = 260      # więcej się nie da (HS z wiatrem + komplet not) - wyższe wyniki odrzucamy
+# Skocznie w grze Skocznia: klucz -> (nazwa, punkt K, HS). Geometria i fizyka w templates/skocznia.html (HILLS) -
+# K/HS muszą się zgadzać. Punkty za metr dobrane tak, żeby idealny skok na każdej dawał podobną notę (jeden ranking).
+SKOCZNIA_HILLS = {
+    'mala': ('Mała Hlywka', 90, 110),
+    'duza': ('Hlyw Hill', 120, 146),
+    'mamut': ('Mamut', 200, 243),
 }
 # „Dobry wynik” w każdej grze - za tyle punktów (i więcej) gra daje całą premię cash_game_bonus z /panel,
 # za mniej proporcjonalnie (połowa wyniku = połowa premii). Wyrównuje różne skale punktów w grach.
@@ -385,6 +394,7 @@ GAME_CASH_GOOD = {
     'formula': 100,            # wyprzedzone auta
     'skok': 1500,              # przejazd 1,5x szybciej niż czas wzorcowy (1000 pkt = wzorcowy)
     'gorka': 1000,
+    'skocznia': 130,           # skok za punkt K z dobrymi notami za styl
 }
 # ===== Hlywionerzy - teleturniej z pytaniami wymyślanymi przez Hlyw AI =====
 # 12 pytań; kwoty gwarantowane po 2. i 7. pytaniu. Poziom trudności pytania (1-5) zależy od grającej kwoty.
@@ -1133,6 +1143,16 @@ def create_app():
         created_at = db.Column(db.DateTime, default=datetime.utcnow)
         created_by = db.Column(db.String(500))
 
+    class Skocznia(db.Model):
+        """Skok w grze Skocznia: points = nota łączna (odległość + styl), distance = odległość w metrach
+        (tylko ustany skok, przy upadku None)."""
+        id = db.Column(db.Integer, primary_key=True)
+        points = db.Column(db.Integer)
+        distance = db.Column(db.Float)
+        hill = db.Column(db.String(20), nullable=False, default='duza', server_default='duza')   # SKOCZNIA_HILLS
+        created_at = db.Column(db.DateTime, default=datetime.utcnow)
+        created_by = db.Column(db.String(500))
+
     class Skok(db.Model):
         """Przejazd Turbo Skoku. points/created_at/created_by jak w innych grach (Hall of Fame, kasa za grę),
         do tego trasa, czas i duch (pozycje co SKOK_GHOST_STEP_MS) - duch tylko przy rekordzie gracza na trasie."""
@@ -1462,6 +1482,7 @@ def create_app():
             ('user', 'created_at', "DATETIME"),
             ('user', 'last_seen', "DATETIME"),
             ('user', 'denied', "TEXT"),
+            ('skocznia', 'hill', "VARCHAR(20) NOT NULL DEFAULT 'duza'"),
         ] if db.engine.dialect.name == 'sqlite' else []):
             existing = [row[1] for row in db.session.execute(db.text(f'PRAGMA table_info({table})'))]
             if column not in existing:
@@ -1900,7 +1921,7 @@ def create_app():
         'participant': 'zapisy', 'fifa_participant': 'FIFA', 'report': 'zgłoszenia', 'comment': 'komentarze',
         'print_request': 'druk 3D', 'print_photo': 'zdjęcia wydruków', 'print_photo_like': 'lajki wydruków',
         'snake': 'Snake', 'tetris': 'Tetris', 'dino': 'Dino', 'ice_tower': 'Ice Tower', 'kolko_krzyzyk': 'Kółko i krzyżyk',
-        'formula': 'Formuła', 'gorka': 'Górka', 'skok': 'Turbo Skok', 'quiz_response': 'quiz', 'tm_time': 'Trackmania',
+        'formula': 'Formuła', 'gorka': 'Górka', 'skok': 'Turbo Skok', 'skocznia': 'Skocznia', 'quiz_response': 'quiz', 'tm_time': 'Trackmania',
         'casino_bet': 'kasyno', 'roulette_bet': 'ruletka', 'tournament_match': 'mecze', 'upgrade': 'ulepszenia',
         'carousel_image': 'karuzela', 'site_setting': 'ustawienia', 'filament': 'filamenty'}
 
@@ -4312,6 +4333,9 @@ def create_app():
         skok_leader = Skok.query.order_by(Skok.points.desc()).first()
         user8 = User.query.filter_by(id=skok_leader.created_by).first() if skok_leader else None
         games.append(['Turbo Skok', 'static/images/skok.svg', skok_leader, user8, 'skok', 'ranking_skok'])
+        skocznia_leader = Skocznia.query.order_by(Skocznia.points.desc()).first()
+        user9 = User.query.filter_by(id=skocznia_leader.created_by).first() if skocznia_leader else None
+        games.append(['Skocznia', 'static/images/skocznia.svg', skocznia_leader, user9, 'skocznia', 'ranking_skocznia'])
         # games.append(['Pod Górkę', 'static/images/gorka.svg', gorka_leader, user7, 'gorka', 'ranking_gorka'])
         casino_leader = None
         if site_settings()['casino_on']:
@@ -4417,6 +4441,7 @@ def create_app():
             ('Kółko i krzyżyk', KolkoKrzyzyk, 'kolko_krzyzyk', False),
             ('Formuła', Formula, 'formula', False),
             ('Turbo Skok', Skok, 'skok', False),
+            ('Skocznia', Skocznia, 'skocznia', False),
             # ('Pod Górkę', Gorka, 'gorka', False),  # ukryta
         ]:
             current, previous = edition(model) if has_editions else (true(), None)
@@ -7277,6 +7302,64 @@ def create_app():
     def ranking_gorka():
         ranking_data, rozegranych_gier = game_ranking(Gorka, true())
         return render_template('ranking_gorka.html', ranking_data=ranking_data, rozegranych_gier=rozegranych_gier)
+
+    # ===================== Skocznia (skoki narciarskie) =====================
+    def skocznia_longest(user_id=None):
+        """{skocznia: najdłuższy ustany skok} - wszystkich albo jednego gracza."""
+        q = db.session.query(Skocznia.hill, func.max(Skocznia.distance)).filter(Skocznia.distance.isnot(None))
+        if user_id is not None:
+            q = q.filter(Skocznia.created_by == str(user_id))
+        found = dict(q.group_by(Skocznia.hill).all())
+        return {key: found.get(key) or 0 for key in SKOCZNIA_HILLS}
+
+    @app.route('/skocznia', methods=['GET'])
+    @login_required
+    def skocznia():
+        me = str(current_user.id)
+        best = db.session.query(func.max(Skocznia.points)).filter(Skocznia.created_by == me).scalar() or 0
+        return render_template('skocznia.html', best=best, longest=skocznia_longest(current_user.id),
+                               hill_records=skocznia_longest())
+
+    @app.route('/skocznia/save_score', methods=['POST'])
+    @login_required
+    def save_score_skocznia():
+        data = request.get_json(silent=True, force=True) or {}
+        try:
+            score = max(0, int(data.get('score', 0)))
+            distance = round(max(0.0, min(400.0, float(data.get('distance', 0)))), 1)
+        except (TypeError, ValueError):
+            return jsonify({'ok': False}), 400
+        hill = data.get('hill') if data.get('hill') in SKOCZNIA_HILLS else 'duza'
+        if score > SKOCZNIA_MAX_POINTS:
+            return jsonify({'ok': False, 'error': 'Ten wynik wygląda na niemożliwy - nie został zapisany.'}), 400
+
+        error = check_game_run('skocznia', score, data)
+        if error:
+            return jsonify({'ok': False, 'error': error}), 400
+
+        # odległość zapisujemy tylko przy ustanym skoku - upadki nie biją rekordów skoczni
+        db.session.add(Skocznia(points=score, distance=distance if data.get('stood') else None, hill=hill,
+                                created_by=current_user.id))
+        db.session.commit()
+
+        me = str(current_user.id)
+        best = db.session.query(func.max(Skocznia.points)).filter(Skocznia.created_by == me).scalar() or 0
+        return jsonify({'ok': True, 'best': best, 'longest': skocznia_longest(current_user.id)})
+
+    @app.route('/ranking_skocznia', methods=['GET', 'POST'])
+    @login_required
+    def ranking_skocznia():
+        ranking_data, rozegranych_gier = game_ranking(Skocznia, true())
+        # na każdej skoczni: najdłuższe ustane skoki (najlepszy skok gracza, top 10)
+        hills = []
+        for key, (name, k_point, hs) in SKOCZNIA_HILLS.items():
+            rows = db.session.query(User, func.max(Skocznia.distance)) \
+                .join(Skocznia, Skocznia.created_by == User.id) \
+                .filter(Skocznia.hill == key, Skocznia.distance.isnot(None)) \
+                .group_by(User.id).order_by(func.max(Skocznia.distance).desc()).limit(10).all()
+            hills.append({'name': name, 'k': k_point, 'hs': hs, 'rows': rows})
+        return render_template('ranking_skocznia.html', ranking_data=ranking_data, rozegranych_gier=rozegranych_gier,
+                               hills=hills)
 
     # ===================== Hlyw AI (czat z lokalnym modelem na Raspberry Pi) =====================
 

@@ -1,0 +1,1067 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  @font-face{font-family:'Pricedown';src:url("{{ url_for('static', filename='css/fonts/pricedown.otf') }}") format('opentype');font-display:swap}
+  .sj-wrap{max-width:900px;margin:0 auto;padding:10px 8px 28px;text-align:center}
+  .sj-title{font-family:'Pricedown',Impact,sans-serif;font-size:2.6rem;letter-spacing:1px;margin:4px 0 10px;color:#ffcc00;
+    -webkit-text-stroke:1px #000;text-shadow:3px 3px 0 #000}
+  #sjCanvas{display:block;margin:0 auto;width:min(100%,880px);aspect-ratio:16/9;border-radius:4px;background:#14082b;cursor:ns-resize;
+    box-shadow:0 0 0 6px #ff3d8b,0 14px 40px rgba(0,0,0,.5);touch-action:none;outline:none;user-select:none;-webkit-user-select:none}
+  .sj-bar{display:flex;gap:10px;justify-content:center;align-items:center;margin:16px 0 0;flex-wrap:wrap}
+  .sj-bar .sj-stat{font-weight:800}
+  .sj-bar .sj-stat b{font-family:'Pricedown',Impact,sans-serif;font-size:1.5rem;font-weight:400;color:#7CFC00;-webkit-text-stroke:1px #000;margin-left:4px}
+  .sj-act{display:none;margin:14px auto 0;max-width:420px}
+  .touch .sj-act{display:block}
+  .sj-act button{width:100%;border:0;border-radius:14px;padding:20px 0;font-size:1.4rem;color:#000;background:#ffcc00;
+    font-family:'Pricedown',Impact,sans-serif;letter-spacing:1px;touch-action:none;user-select:none;box-shadow:0 5px 0 rgba(0,0,0,.45)}
+  .sj-act .sj-feet{display:none;margin-top:10px;padding:12px 0;font-size:1.1rem;background:#18e0c8}
+  .sj-act.sj-flying .sj-feet{display:block}
+  .sj-act button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.45)}
+  .sj-hills{display:flex;gap:8px;justify-content:center;margin:14px auto 0;max-width:880px;flex-wrap:wrap}
+  .sj-hills button{flex:1;min-width:150px;max-width:260px;border:2px solid #3a2a55;border-radius:8px;background:#1a0b2e;color:#ddd;
+    padding:6px 8px;line-height:1.15;touch-action:manipulation}
+  .sj-hills button .sj-hn{display:block;font-family:'Pricedown',Impact,sans-serif;font-size:1.3rem;letter-spacing:1px}
+  .sj-hills button small{color:#9aa}
+  .sj-hills button.active{border-color:#ffcc00;background:#2d1450;color:#ffcc00;box-shadow:0 0 12px rgba(255,204,0,.35)}
+  .sj-hills button:disabled{opacity:.45;cursor:not-allowed}
+  .sj-help{font-size:.85rem;color:#8a93a0;margin-top:12px;line-height:1.75}
+  .sj-help kbd{background:#1d1d1d;color:#ffcc00;border-radius:4px;padding:1px 6px;font-size:.75rem}
+  .sj-touchhelp{display:none}.touch .sj-touchhelp{display:inline}.touch .sj-keys{display:none}
+  html.sj-playing,html.sj-playing body{overscroll-behavior:none}
+  @media (orientation:landscape) and (max-height:520px){.sj-title{display:none}#sjCanvas{width:min(100%,calc(78vh * 16 / 9))}}
+</style>
+
+<div class="sj-wrap">
+  <h1 class="sj-title">Skocznia</h1>
+
+  <canvas id="sjCanvas" width="800" height="450" tabindex="0" aria-label="Gra Skocznia - skoki narciarskie"></canvas>
+
+  <div class="sj-hills" id="sj-hills">
+    {% for key, name, k, hs in [('mala', 'Mała Hlywka', 90, 110), ('duza', 'Hlyw Hill', 120, 146), ('mamut', 'Mamut', 200, 243)] %}
+    <button type="button" data-hill="{{ key }}"><span class="sj-hn">{{ name }}</span><small>K {{ k }} • HS {{ hs }}</small></button>
+    {% endfor %}
+  </div>
+
+  <div class="sj-act"><button type="button" id="sj-action">START</button><button type="button" id="sj-feet" class="sj-feet">DWIE NOGI</button></div>
+
+  <div class="sj-bar">
+    <span class="sj-stat">Twój rekord: <b id="sj-best">{{ best|default(0)|int }} pkt</b></span>
+    <span class="sj-stat">Najdłuższy skok: <b id="sj-longest">0.0 m</b></span>
+    <a href="{{ url_for('ranking_skocznia') }}" class="btn btn-outline-primary btn-sm">Ranking</a>
+    <button type="button" id="sj-restart" class="btn btn-warning btn-sm">↻ Od nowa <span class="sj-keys">(R)</span></button>
+    <label class="mb-0 small" style="cursor:pointer"><input type="checkbox" id="sj-hints" checked> Podpowiedzi</label>
+  </div>
+
+  <div class="sj-help">
+    <span class="sj-keys"><b>Klik</b> / <kbd>Spacja</kbd> — start z belki i wybicie na progu
+    &nbsp;•&nbsp; w locie <b>ruch myszy w górę/dół</b> (albo <kbd>↑</kbd> <kbd>↓</kbd>) pochyla skoczka do przodu/do tyłu
+    &nbsp;•&nbsp; lądowanie: <b>lewy</b> przycisk / <kbd>Spacja</kbd> telemark, <b>prawy</b> / <kbd>Shift</kbd> na dwie nogi
+    &nbsp;•&nbsp; <kbd>R</kbd> skok od nowa w każdej chwili, <b>klik</b> po lądowaniu pomija zjazd
+    &nbsp;•&nbsp; <kbd>Esc</kbd> oddaje kursor<br></span>
+    <span class="sj-touchhelp">Żółty przycisk: start, wybicie i telemark (turkusowy: lądowanie na dwie nogi). W locie <b>przesuwaj palcem po planszy</b> w górę/dół, żeby pochylać skoczka.<br></span>
+    Wybij się w ostatniej chwili przed krawędzią progu. W locie skoczek sam traci równowagę, więc łap balans myszą i trzymaj go w zielonym polu wskaźnika.
+    Telemark daje lepsze noty, ale przy długim skoku łatwiej się na nim wywrócić. Na dwie nogi jest bezpieczniej.
+    Nota = 60 pkt za punkt K ± punkty za każdy metr (Mała Hlywka 2,4, Hlyw Hill 1,8, Mamut 1,05) + styl od sędziów. Za HS robi się groźnie.
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const SAVE_URL = "{{ url_for('save_score_skocznia') }}";
+let best = {{ best|default(0)|int }};
+
+const cv = document.getElementById('sjCanvas'), ctx = cv.getContext('2d');
+const bestEl = document.getElementById('sj-best'), longestEl = document.getElementById('sj-longest');
+const actBtn = document.getElementById('sj-action'), feetBtn = document.getElementById('sj-feet'), wrapEl = document.querySelector('.sj-wrap');
+const IS_TOUCH = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0;
+const FONT = "'Pricedown',Impact,sans-serif";
+
+// ===== stałe świata (metry, sekundy; oś y w górę, krawędź progu = (0,0)) =====
+const W = 800, H = 450, JUMPER_PX = 18;        // skoczek zawsze w tej samej skali (px na metr)
+const D2R = Math.PI / 180, G = 9.81, STEP = 1 / 120;
+const INRUN_MU = 0.035;
+const LAM_OPT = 28;                            // najlepsze pochylenie w locie (stopnie)
+const LAM_FALL_HI = 72, LAM_FALL_LO = -8;      // poza tym skoczek leci na twarz / na plecy
+const LAM_BAL = 26;            // przy tym pochyleniu skoczek jest w równowadze; dalej sam się przewraca
+const LAM_DRIFT = 1.3;         // tempo utraty równowagi (1/s) - trzeba ciągle korygować myszą
+const LEAN_PER_PX = 0.15;      // stopnie na piksel ruchu myszy
+
+// Skocznie (K i HS jak SKOCZNIA_HILLS w app/__init__.py). Każda to ta sama, dostrojona skocznia K120 przeskalowana
+// o F = K/120: długości ×F, prędkości ×√F, opór/siła nośna ×1/F - lot zachowuje się tak samo, tylko w innej skali.
+// perM - punkty za metr, dobrane tak, żeby idealny skok dawał na każdej podobną notę (jeden ranking).
+const HILLS = {
+  mala:  {name: 'Mała Hlywka', K: 90,  HS: 110, perM: 2.4},
+  duza:  {name: 'Hlyw Hill',   K: 120, HS: 146, perM: 1.8},
+  mamut: {name: 'Mamut',       K: 200, HS: 243, perM: 1.05},
+};
+const HILL_DX = 0.25;
+let HILL_KEY, F, SF, Z, K_POINT, HS, PER_M, KL, KD, IMPULSE, INRUN_DRAG, TAKEOFF_WIN;
+let VN_CRASH_TELEMARK, VN_CRASH_FEET, VN_CRASH_NONE, VN_SOFT;   // twardość lądowania (m/s prostopadle do zeskoku)
+let INRUN, INRUN_LEN, HILL, HILL_END, OUT_Y, X_K, X_HS, OUTRUN_X, PINES, CROWD;
+
+function setHill(key){
+  if (!HILLS[key]) key = 'duza';
+  const h = HILLS[key];
+  HILL_KEY = key; F = h.K / 120; SF = Math.sqrt(F);
+  Z = 9 / SF;                                  // na większej skoczni kamera trochę dalej
+  K_POINT = h.K; HS = h.HS; PER_M = h.perM;
+  KL = 0.0036 / F; KD = 0.0042 / F; INRUN_DRAG = 0.0011 / F;
+  IMPULSE = 2.6 * SF;                          // m/s z idealnego wybicia
+  TAKEOFF_WIN = 1.6 * SF;                      // idealne okno wybicia przed krawędzią (m) - w czasie zawsze tyle samo
+  // telemark trudniejszy, dwie nogi bezpieczniejsze, bez przygotowania najgorzej
+  VN_CRASH_TELEMARK = 12.5 * SF; VN_CRASH_FEET = 15 * SF; VN_CRASH_NONE = 10.5 * SF; VN_SOFT = 10.5 * SF;
+  // rozbieg: 96·F m po łuku, 35° → próg 11°
+  const L = 96 * F, raw = [], ia = s => s < 58 * F ? 35 : s < 89 * F ? 35 - 24 * (0.5 - 0.5 * Math.cos(Math.PI * (s - 58 * F) / (31 * F))) : 11;
+  let px = 0, py = 0;
+  for (let s = 0; s <= L + 1e-9; s += 0.25){ raw.push([px, py, ia(s)]); const a = ia(s) * D2R; px += Math.cos(a) * 0.25; py -= Math.sin(a) * 0.25; }
+  const [ex, ey] = raw[raw.length - 1];
+  INRUN = raw.map(([ax, ay, a], i) => ({x: ax - ex, y: ay - ey, a, s: i * 0.25}));
+  INRUN_LEN = INRUN[INRUN.length - 1].s;
+  // zeskok: bula → 36° → wypłaszczenie → płaski wybieg (od x = 175·F)
+  HILL_END = 330 * F; OUTRUN_X = 175 * F;
+  const ha = x => x < 40 * F ? 10 + 26 * Math.sin(x / (40 * F) * Math.PI / 2) : x < 100 * F ? 36 : x < 175 * F ? 36 * (0.5 + 0.5 * Math.cos(Math.PI * (x - 100 * F) / (75 * F))) : 0;
+  HILL = []; let hy = -3 * F, hs = 0;
+  for (let x = 0; x <= HILL_END + 1e-9; x += HILL_DX){ const a = ha(x); HILL.push({x, y: hy, a, s: hs}); const tn = Math.tan(a * D2R); hy -= tn * HILL_DX; hs += Math.sqrt(1 + tn * tn) * HILL_DX; }
+  OUT_Y = HILL[HILL.length - 1].y; X_K = xAtDist(K_POINT); X_HS = xAtDist(HS);
+  // dekoracje rozstawione wzdłuż tej skoczni
+  const r = seeded(7);
+  PINES = Array.from({length: Math.round(70 * F)}, (_, i) => ({x: -140 * F + i * 7 + r() * 5, h: 5 + r() * 6}));
+  CROWD = Array.from({length: Math.round(140 * F)}, (_, i) => ({x: OUTRUN_X + 7 + i * 0.6 + r() * 0.4, c: ['#ff3d8b', '#18e0c8', '#ffcc00', '#fff', '#7c4dff'][Math.floor(r() * 5)], p: r() * 6}));
+}
+function inrunAt(s){
+  const f = Math.max(0, Math.min(INRUN.length - 1.001, s / 0.25)), i = Math.floor(f), t = f - i, p = INRUN[i], q = INRUN[i + 1];
+  return {x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t, a: p.a + (q.a - p.a) * t};
+}
+function hillAt(x){
+  const f = Math.max(0, Math.min(HILL.length - 1.001, x / HILL_DX)), i = Math.floor(f), t = f - i, p = HILL[i], q = HILL[i + 1];
+  return {y: p.y + (q.y - p.y) * t, a: p.a + (q.a - p.a) * t, s: p.s + (q.s - p.s) * t};
+}
+function xAtDist(d){ let lo = 0, hi = HILL_END; for (let i = 0; i < 40; i++){ const m = (lo + hi) / 2; if (hillAt(m).s < d) lo = m; else hi = m; } return lo; }
+function seeded(seed){ let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+
+const CL = l => l < 0 ? l / 40 * 0.4 : l <= 34 ? Math.sin(l / 34 * Math.PI / 2) : Math.max(0.25, 1 - (l - 34) / 30);
+const CD = l => 0.35 + 1.6 * Math.pow(Math.sin(Math.max(0, l) * D2R), 2);
+
+// ===== tło (stałe na całą sesję) =====
+const rnd = seeded(11);
+const STARS = Array.from({length: 90}, () => [rnd() * W, rnd() * H * 0.55, rnd() * 1.4 + 0.3]);
+const CITY = [];
+for (let x = -200; x < 2600;){ const w = 22 + rnd() * 40, h = 25 + rnd() * 75; CITY.push({x, w, h, c: rnd() < 0.5 ? '#ff3d8b' : '#18e0c8', seed: rnd()}); x += w + rnd() * 8; }
+let hillRecords = {{ hill_records|tojson }}, longestBy = {{ longest|tojson }};
+let hillPick = 'duza';
+try { hillPick = localStorage.getItem('sj-hill') || 'duza'; } catch (e) {}
+setHill(hillPick);
+let hillRecord = hillRecords[HILL_KEY] || 0;
+
+// ===== stan =====
+let phase = 'gate';     // gate | inrun | flight | landed | crash | done
+let s, v, x, y, vx, vy, lam, landT, landAsk, q, takeoffMsg, wind, gustP, t, tFlight, devSum, devN;
+let dist, vn, landing, notes, styleSum, points, saveState, newRecord, newHill, doneAt, spin, rot, crashMsg, maxH;
+let camX = 0, camY = 0, parts = [], diedAt = 0, landedAt = 0, msgFx = 0, shake = 0, lastCamX = 0, lastCamY = 0;
+const keys = {up: false, down: false};
+
+function reset(){
+  phase = 'gate'; s = 0; v = 0; t = 0; tFlight = 0;
+  const p = inrunAt(0); x = p.x; y = p.y; vx = vy = 0;
+  lam = 40; landT = -1; landAsk = false; q = 0; takeoffMsg = '';
+  wind = Math.round((-2 + Math.random() * 4.5) * 10) / 10;   // + = pod narty (pomaga)
+  gustP = [Math.random() * 6, Math.random() * 6, Math.random() * 6];
+  devSum = 0; devN = 0; dist = 0; vn = 0; landing = ''; notes = null; styleSum = 0; points = 0;
+  saveState = null; newRecord = false; newHill = false; doneAt = 0; spin = 0; rot = 0; crashMsg = ''; maxH = 0;
+  parts = []; msgFx = 0;
+  camX = x + 20; camY = y - 8;
+  updateAct();
+}
+
+function fit(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), css = cv.getBoundingClientRect().width || W;
+  cv.width = Math.round(css * dpr); cv.height = Math.round(css * dpr * H / W);
+  ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  render();
+}
+function buzz(p){ if (IS_TOUCH && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} }
+
+// ===== akcje gracza =====
+// kind: 'telemark' (lewy przycisk / Spacja) albo 'feet' (prawy przycisk / Shift) - liczy się tylko w locie
+function action(kind){
+  if (phase === 'gate'){
+    phase = 'inrun'; hlRun.start('skocznia'); document.documentElement.classList.add('sj-playing'); cv.focus({preventScroll: true});
+    // kursor zostaje w grze (mysz nie ucieka poza planszę w trakcie lotu); Esc go oddaje
+    if (!IS_TOUCH && cv.requestPointerLock) try { const p = cv.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  }
+  else if (phase === 'inrun'){ if (!takeoffMsg) takeOff(INRUN_LEN - s); }
+  else if (phase === 'flight'){ if (!landAsk && tFlight > 0.35){ landAsk = kind === 'feet' ? 'feet' : 'telemark'; landT = 0; } }
+  else if ((phase === 'landed' || phase === 'crash') && landing && !doneAt && performance.now() - landedAt > 400) finish();   // pomiń zjazd
+  else if (phase === 'done' && performance.now() - doneAt > 700){ reset(); action(); return; }
+  updateAct();
+}
+// skok od nowa w każdej chwili (R / przycisk). Przerwany przed lądowaniem = nic się nie zapisuje;
+// po lądowaniu wynik i tak już poszedł do zapisu w touchDown.
+function restart(){
+  if (landing && !doneAt && newHill){ hillRecord = dist; hillRecords[HILL_KEY] = dist; }
+  reset(); action();
+}
+// d = ile metrów przed krawędzią kliknięto; samo odbicie dzieje się na krawędzi
+function takeOff(d){
+  if (d <= TAKEOFF_WIN){ q = 1 - d / SF * 0.02; takeoffMsg = 'IDEALNE WYBICIE'; }
+  else { q = Math.max(0.15, 1 - (d - TAKEOFF_WIN) / (7 * SF)); takeoffMsg = q > 0.7 ? 'TROCHĘ ZA WCZEŚNIE' : 'ZA WCZEŚNIE!'; }
+  msgFx = 1.4;
+}
+function updateAct(){
+  actBtn.textContent = {gate: 'START', inrun: 'WYBICIE!', flight: 'TELEMARK', landed: 'POMIŃ', crash: landing ? 'POMIŃ' : '…', done: 'NASTĘPNY SKOK'}[phase];
+  actBtn.parentNode.classList.toggle('sj-flying', phase === 'flight' && !landAsk);
+  showStats();
+}
+
+// ===== fizyka =====
+function gust(){ return 9 * Math.sin(1.7 * t + gustP[0]) + 6 * Math.sin(3.1 * t + gustP[1]) + 4 * Math.sin(5.3 * t + gustP[2]); }
+
+function physics(dt){
+  t += dt; rot += spin * dt;
+  if (phase === 'inrun'){
+    const a = inrunAt(s).a * D2R;
+    v += (G * Math.sin(a) - INRUN_MU * G * Math.cos(a) - INRUN_DRAG * v * v) * dt;
+    s += v * dt;
+    if (rnd() < 0.5) spray(x, y, -Math.cos(a), Math.sin(a), 1);
+    if (s >= INRUN_LEN){
+      if (!takeoffMsg){ q = 0.1; takeoffMsg = 'SPÓŹNIONE WYBICIE!'; msgFx = 1.4; }
+      const ta = -11 * D2R, imp = IMPULSE * q;
+      vx = v * Math.cos(ta) + Math.sin(11 * D2R) * imp;
+      vy = v * Math.sin(ta) + Math.cos(11 * D2R) * imp;
+      x = 0; y = 0; lam = 38 - 8 * q; phase = 'flight'; tFlight = 0; updateAct();
+      return;
+    }
+    const p = inrunAt(s); x = p.x; y = p.y;
+    return;
+  }
+  if (phase === 'flight' || phase === 'crash' && y > hillAt(Math.max(0, x)).y + 0.01 && !landing){
+    tFlight += dt;
+    let aoa;
+    if (phase === 'flight'){
+      if (landAsk){ landT += dt; lam += 6 * (45 - lam) * dt; }       // skoczek sam przechodzi do lądowania
+      else {
+        // mysz obraca skoczka bezpośrednio (lean), a on sam ucieka od równowagi + podmuchy
+        if (keys.up) lam -= 40 * dt;
+        if (keys.down) lam += 40 * dt;
+        lam += (LAM_DRIFT * (lam - LAM_BAL) + 0.6 * gust()) * dt;
+      }
+      if (!landAsk){ devSum += Math.abs(lam - LAM_OPT) * dt; devN += dt; }
+      if (lam > LAM_FALL_HI || lam < LAM_FALL_LO){
+        crashMsg = lam > LAM_FALL_HI ? 'Za mocno odchylony - poleciał na plecy!' : 'Za mocno pochylony - nurkuje!';
+        phase = 'crash'; diedAt = performance.now(); spin = lam > LAM_FALL_HI ? 5 : -6; rot = lam * D2R; buzz([60, 40, 90]); updateAct();
+      }
+      aoa = lam;
+    } else aoa = 70;                                          // koziołkujący skoczek - tylko opór
+    const rx = vx + wind * SF, ry = vy, sp = Math.hypot(rx, ry) || 1, ux = rx / sp, uy = ry / sp;
+    const L = (phase === 'flight' ? KL * CL(aoa) * (1 + 0.04 * wind) : 0) * sp * sp, Dr = KD * CD(aoa) * sp * sp;
+    vx += (-Dr * ux - L * uy) * dt;
+    vy += (-Dr * uy + L * ux - G) * dt;
+    x += vx * dt; y += vy * dt;
+    const hh = hillAt(Math.max(0, x));
+    maxH = Math.max(maxH, y - hh.y);
+    if (x > 0.5 && y <= hh.y) touchDown(hh);
+    return;
+  }
+  if (phase === 'landed' || phase === 'crash'){
+    // zjazd po zeskoku / koziołkowanie
+    const hh = hillAt(x), a = hh.a * D2R;
+    let sp = Math.hypot(vx, vy);
+    const brake = x > OUTRUN_X ? (phase === 'crash' ? 7 : 4.2) : (phase === 'crash' ? 2.5 : 0);
+    sp += (G * Math.sin(a) - 0.04 * G * Math.cos(a) - 0.002 * sp * sp - brake) * dt;
+    if (sp < 0) sp = 0;
+    vx = sp * Math.cos(a); vy = -sp * Math.sin(a);
+    x += vx * dt; y = hillAt(x).y;
+    if (phase === 'crash') spin *= (1 - 1.2 * dt);
+    if (sp > 3 && rnd() < (phase === 'crash' ? 0.9 : 0.4)) spray(x, y, -Math.cos(a), Math.sin(a), phase === 'crash' ? 3 : 1);
+    if ((sp < 0.5 || x > HILL_END - 5) && !doneAt){ finish(); }
+  }
+}
+
+function touchDown(hh){
+  const n = hh.a * D2R;
+  vn = Math.abs(vx * Math.sin(n) + vy * Math.cos(n));
+  dist = Math.floor(hh.s * 2) / 2;
+  y = hh.y;
+  const ready = landAsk && landT >= 0.12;                 // zdążył przyjąć pozycję do lądowania
+  const telemark = ready && landAsk === 'telemark';
+  if (phase === 'crash'){ landing = 'upadek'; }
+  else if (telemark && vn <= VN_CRASH_TELEMARK) landing = 'telemark';
+  else if (ready && landAsk === 'feet' && vn <= VN_CRASH_FEET) landing = 'dwie nogi';
+  else if (!ready && vn <= VN_CRASH_NONE && lam > -2 && lam < 55) landing = 'bez przygotowania';
+  else {
+    landing = 'upadek'; crashMsg = !ready ? 'Nie przygotował się do lądowania!' : 'Za twarde lądowanie!';
+    spin = -6; rot = lam * D2R; diedAt = performance.now(); buzz([60, 40, 90]);
+  }
+  for (let i = 0; i < (landing === 'upadek' ? 40 : 18); i++) spray(x, y, (rnd() - 0.3) * 2, rnd() * 1.5, 2.5);
+  if (landing === 'upadek') phase = 'crash'; else { phase = 'landed'; buzz(25); }
+  // tangent prędkości wzdłuż stoku - jedziemy dalej
+  const tsp = Math.max(0, vx * Math.cos(n) - vy * Math.sin(n)) * (landing === 'upadek' ? 0.7 : 0.97);
+  vx = tsp * Math.cos(n); vy = -tsp * Math.sin(n);
+  shake = landing === 'upadek' ? 12 : Math.min(6, 1.5 + Math.max(0, vn / SF - 9) * 1.5);   // wstrząs kamery
+  landedAt = performance.now();
+  judge(telemark);
+  updateAct();
+  save();
+}
+
+// noty: 5 sędziów, najwyższa i najniższa odpadają
+function judge(telemark){
+  let ded = (1 - q) * 1.5;
+  const avgDev = devN > 0 ? devSum / devN : 20;
+  ded += Math.max(0, Math.min(3, (avgDev - 5) / 5));
+  if (landing === 'telemark'){ if (landT > 1.2) ded += 0.5; }
+  else if (landing === 'dwie nogi') ded += 2;
+  else if (landing === 'bez przygotowania') ded += 4;
+  else ded += 9.5;
+  if (landing !== 'upadek') ded += Math.max(0, vn - VN_SOFT) / SF * 0.7;
+  notes = [];
+  for (let i = 0; i < 5; i++){
+    const n = Math.round((20 - ded + (rnd() - 0.5) * 1.1) * 2) / 2;
+    notes.push(Math.max(0, Math.min(20, n)));
+  }
+  const sorted = notes.map((n, i) => [n, i]).sort((a, b) => a[0] - b[0]);
+  notes.dropped = [sorted[0][1], sorted[4][1]];
+  styleSum = sorted[1][0] + sorted[2][0] + sorted[3][0];
+  points = Math.max(0, Math.round((distPoints() + styleSum) * 10) / 10);
+}
+// punkty za odległość; przy upadku połowa (inaczej opłacałoby się lecieć za HS i się wywracać)
+function distPoints(){
+  const p = 60 + (dist - K_POINT) * PER_M;
+  return landing === 'upadek' ? p / 2 : p;
+}
+
+function save(){
+  const score = Math.round(points);
+  newRecord = score > best && score > 0;
+  newHill = dist > hillRecord && landing !== 'upadek';
+  saveState = 'saving';
+  // odległość do rekordów (najdłuższy skok, rekord skoczni) liczy się tylko ustana
+  hlRun.send(SAVE_URL, score, {distance: dist, stood: landing !== 'upadek', hill: HILL_KEY})
+    .then(r => r.json().then(d => ({ok: r.ok, d})))
+    .then(({ok, d}) => {
+      if (!ok || !d.ok) throw new Error(d && d.error || 'błąd');
+      saveState = 'ok';
+      best = Math.max(best, d.best || 0); if (d.longest) longestBy = d.longest;
+      showStats();
+    })
+    .catch(() => { saveState = 'err'; });
+}
+
+function finish(){
+  phase = 'done'; doneAt = performance.now();
+  document.documentElement.classList.remove('sj-playing');
+  if (document.pointerLockElement === cv && document.exitPointerLock) document.exitPointerLock();
+  if (newHill){ hillRecord = dist; hillRecords[HILL_KEY] = dist; }
+  if (window.gta){
+    try {
+      if (landing === 'upadek') gta.wasted('Nota', points.toFixed(1));
+      else if (newRecord) gta.passed('Nowy rekord', points.toFixed(1) + ' pkt');
+      else if (dist >= K_POINT) gta.passed('Skok za punkt K', dist.toFixed(1) + ' m');
+    } catch (e) {}
+  }
+  updateAct();
+}
+
+function spray(px, py, dx, dy, n){
+  for (let i = 0; i < n; i++) parts.push({x: px, y: py + 0.2, vx: dx * (2 + rnd() * 4) + (rnd() - 0.5) * 2, vy: dy * (2 + rnd() * 3) + rnd() * 2, life: 0.5 + rnd() * 0.6, r: 1.2 + rnd() * 2.6});
+}
+
+// ===== pętla =====
+let last = performance.now(), acc = 0;
+function loop(now){
+  const dt = Math.min(now - last, 100) / 1000; last = now;
+  if (phase !== 'gate' && phase !== 'done'){ acc += dt; while (acc >= STEP){ acc -= STEP; physics(STEP); } } else acc = 0;
+  if (phase === 'done') { /* skoczek stoi */ }
+  for (let i = parts.length - 1; i >= 0; i--){ const p = parts[i]; p.vy -= G * 0.6 * dt; p.vx *= 1 - 1.5 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.life <= 0) parts.splice(i, 1); }
+  shake = Math.max(0, shake - 22 * dt);
+  moveSnow(dt);
+  if (msgFx > 0) msgFx = Math.max(0, msgFx - dt);
+  // kamera: w locie patrzymy w przód i w dół zeskoku
+  const lookX = (phase === 'flight' || phase === 'crash' ? 16 : phase === 'gate' ? 22 : 12) * SF;
+  const lookY = (phase === 'flight' ? -9 : phase === 'gate' ? -6 : phase === 'inrun' ? -3 : x > 150 * F ? 7 : 0) * SF;
+  const k = 1 - Math.pow(0.0015, dt);
+  camX += (x + lookX - camX) * k; camY += (y + lookY - camY) * k;
+  render();
+  requestAnimationFrame(loop);
+}
+
+// ===== rysowanie =====
+const SX = wx => (wx - camX) * Z + W / 2, SY = wy => H / 2 - (wy - camY) * Z;
+const TAU = Math.PI * 2;
+function rr(x0, y0, w, h, r){
+  ctx.beginPath(); ctx.moveTo(x0 + r, y0); ctx.arcTo(x0 + w, y0, x0 + w, y0 + h, r); ctx.arcTo(x0 + w, y0 + h, x0, y0 + h, r);
+  ctx.arcTo(x0, y0 + h, x0, y0, r); ctx.arcTo(x0, y0, x0 + w, y0, r); ctx.closePath();
+}
+const NEON = ['#ff3d8b', '#18e0c8', '#ffcc00', '#7c4dff'];
+
+// --- tło stałe na całą sesję: pasma gór, chmury, miasto, śnieg ---
+const MTN = [0, 1, 2].map(layer => {
+  const r = seeded(31 + layer * 7), pts = []; let h = 70 - layer * 15;
+  for (let px = -500; px <= 2600; px += 22 + layer * 12){
+    h = Math.max(18, Math.min(150 - layer * 35, h + (r() - 0.5) * (70 - layer * 15)));
+    pts.push([px, h + (r() < 0.12 ? 25 : 0)]);
+  }
+  return pts;
+});
+const CLOUDS = Array.from({length: 7}, (_, i) => ({x: rnd() * 1400, y: 40 + rnd() * 150, w: 90 + rnd() * 160, h: 8 + rnd() * 10, a: 0.08 + rnd() * 0.1, v: 0.004 + rnd() * 0.006}));
+CITY.forEach(b => { b.ant = rnd() < 0.3; b.sign = rnd() < 0.18 ? NEON[Math.floor(rnd() * 4)] : null; b.top = rnd() < 0.35 ? 1 : 0; });
+const SNOW = Array.from({length: 130}, () => ({x: rnd() * W, y: rnd() * H, z: 0.3 + rnd() * 0.9, p: rnd() * TAU}));
+function moveSnow(dt){
+  // płatki przesuwają się razem z kamerą (paralaksa) i powoli opadają
+  const dx = (camX - lastCamX) * Z, dy = (camY - lastCamY) * Z; lastCamX = camX; lastCamY = camY;
+  const tt = performance.now() / 1000;
+  for (const f of SNOW){
+    f.x += (-dx * f.z * 0.6 + Math.sin(tt + f.p) * 12 * f.z * dt - wind * 6 * f.z * dt);
+    f.y += (dy * f.z * 0.6 + (18 + 30 * f.z) * dt);
+    if (f.y > H + 5) { f.y -= H + 10; f.x = rnd() * W; } if (f.y < -5) f.y += H + 10;
+    if (f.x < -5) f.x += W + 10; if (f.x > W + 5) f.x -= W + 10;
+  }
+}
+// słońce w paski rysowane do osobnego płótna (prześwity wycięte, niebo pod spodem zostaje)
+const sunCv = document.createElement('canvas'); sunCv.width = sunCv.height = 200;
+const sctx = sunCv.getContext('2d');
+function paintSun(now){
+  const R = 92, c = 100;
+  sctx.globalCompositeOperation = 'source-over'; sctx.clearRect(0, 0, 200, 200);
+  const g = sctx.createLinearGradient(0, c - R, 0, c + R);
+  g.addColorStop(0, '#fff6a8'); g.addColorStop(0.45, '#ffb347'); g.addColorStop(1, '#ff3d8b');
+  sctx.fillStyle = g; sctx.beginPath(); sctx.arc(c, c, R, 0, TAU); sctx.fill();
+  sctx.globalCompositeOperation = 'destination-out';
+  const off = (now / 90) % 13;
+  for (let yy = c - 6 + off; yy < c + R; yy += 13) sctx.fillRect(0, yy, 200, 1.5 + Math.max(0, yy - c + 6) / R * 6);
+  sctx.globalCompositeOperation = 'source-over';
+}
+
+function render(){
+  if (x == null) return;
+  const now = performance.now();
+  ctx.save();
+  if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+  drawSky(now);
+  drawWorld(now);
+  drawJumper(now);
+  for (const p of parts){
+    const a = Math.min(1, p.life * 1.8);
+    ctx.fillStyle = `rgba(240,248,255,${a * 0.85})`; ctx.beginPath(); ctx.arc(SX(p.x), SY(p.y), p.r * (1.4 - p.life * 0.4), 0, TAU); ctx.fill();
+  }
+  for (const f of SNOW){ ctx.fillStyle = `rgba(255,255,255,${0.25 + f.z * 0.5})`; ctx.beginPath(); ctx.arc(f.x, f.y, 0.6 + f.z * 1.3, 0, TAU); ctx.fill(); }
+  ctx.restore();
+  drawVignette();
+  drawHud(now);
+}
+
+let vignette = null;
+function drawVignette(){
+  if (!vignette){ vignette = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.62);
+    vignette.addColorStop(0, 'rgba(0,0,0,0)'); vignette.addColorStop(1, 'rgba(10,0,25,.55)'); }
+  ctx.fillStyle = vignette; ctx.fillRect(0, 0, W, H);
+  // czerwony błysk przy upadku
+  if (landing === 'upadek' || phase === 'crash'){
+    const a = Math.max(0, 0.35 - (performance.now() - diedAt) / 1500);
+    if (a > 0){ ctx.fillStyle = `rgba(255,30,60,${a})`; ctx.fillRect(0, 0, W, H); }
+  }
+}
+
+function drawSky(now){
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#0b0420'); g.addColorStop(0.35, '#2a1058'); g.addColorStop(0.62, '#6a1c7c'); g.addColorStop(0.84, '#c73a6e'); g.addColorStop(1, '#ff8a45');
+  ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40);
+  const vc = Math.max(-110, Math.min(60, camY / F));     // wysokość kamery, niezależna od rozmiaru skoczni
+  for (let i = 0; i < STARS.length; i++){
+    const [sx, sy, r] = STARS[i], a = (0.2 + 0.6 * (0.5 + 0.5 * Math.sin(now / 700 + i * 1.7))) * Math.min(1, r);
+    ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.fillRect(sx, sy, r, r);
+  }
+  // słońce z poświatą
+  const sunX = W * 0.7 - camX * 0.03 * Z, sunY = H * 0.8 + vc * 0.25;
+  const glow = ctx.createRadialGradient(sunX, sunY, 50, sunX, sunY, 240);
+  glow.addColorStop(0, 'rgba(255,150,90,.5)'); glow.addColorStop(1, 'rgba(255,60,140,0)');
+  ctx.fillStyle = glow; ctx.fillRect(sunX - 240, sunY - 240, 480, 480);
+  paintSun(now); ctx.drawImage(sunCv, sunX - 100, sunY - 100);
+  // chmury
+  for (const c of CLOUDS){
+    const cx0 = ((c.x - camX * 0.4 + now * c.v) % 1500 + 1500) % 1500 - 250, cy0 = c.y + vc * 0.3;
+    ctx.fillStyle = `rgba(255,140,200,${c.a})`; ctx.beginPath(); ctx.ellipse(cx0, cy0, c.w, c.h, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = `rgba(90,40,140,${c.a * 1.4})`; ctx.beginPath(); ctx.ellipse(cx0 + c.w * 0.25, cy0 + c.h * 0.7, c.w * 0.7, c.h * 0.55, 0, 0, TAU); ctx.fill();
+  }
+  // pasma gór (paralaksa), grzbiety ośnieżone
+  const MCOL = ['#40206b', '#2e1654', '#211040'];
+  MTN.forEach((pts, i) => {
+    const par = [0.25, 0.5, 0.8][i], base = H * (0.74 + i * 0.07) + vc * (0.15 + i * 0.15), ox = camX * par;
+    ctx.save(); ctx.beginPath(); ctx.moveTo(-20, H + 20);
+    for (const [px, h] of pts){ const sx = px - ox; if (sx < -80 || sx > W + 80) continue; ctx.lineTo(sx, base - h); }
+    ctx.lineTo(W + 20, H + 20); ctx.closePath();
+    ctx.fillStyle = MCOL[i]; ctx.fill(); ctx.clip();
+    ctx.strokeStyle = i === 0 ? 'rgba(255,200,235,.55)' : 'rgba(230,220,255,.35)'; ctx.lineWidth = 7 - i * 2; ctx.lineJoin = 'round';
+    ctx.beginPath(); let first = true;
+    for (const [px, h] of pts){ const sx = px - ox; if (sx < -80 || sx > W + 80) continue; first ? ctx.moveTo(sx, base - h) : ctx.lineTo(sx, base - h); first = false; }
+    ctx.stroke(); ctx.restore();
+    // mgła u podnóża
+    const hz = ctx.createLinearGradient(0, base - 60, 0, base + 40);
+    hz.addColorStop(0, 'rgba(199,58,110,0)'); hz.addColorStop(1, 'rgba(199,58,110,.35)');
+    ctx.fillStyle = hz; ctx.fillRect(0, base - 60, W, 100);
+  });
+  // napis HLYW na wzgórzu, podświetlony
+  const hx = 590 - camX * 0.35 * SF / F, hy = H * 0.5 + vc * 0.35;   // daleko w tle - przesuwa się powoli
+  if (hx > -300 && hx < W + 300){
+    ctx.fillStyle = '#1c0b33'; ctx.beginPath(); ctx.moveTo(hx - 170, hy + 90); ctx.quadraticCurveTo(hx + 70, hy - 40, hx + 320, hy + 90); ctx.fill();
+    ctx.strokeStyle = '#3a2a55'; ctx.lineWidth = 2;
+    for (let i = 0; i < 4; i++){ const lx = hx + 18 + i * 34; ctx.beginPath(); ctx.moveTo(lx, hy + 10); ctx.lineTo(lx, hy + 30); ctx.stroke(); }
+    ctx.save(); ctx.font = `44px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.shadowColor = '#ff3d8b'; ctx.shadowBlur = 14; ctx.fillStyle = '#fff4fb';
+    ctx.fillText('H L Y W', hx + 70, hy + 12); ctx.restore();
+  }
+  // miasto z neonami
+  const cy0 = H * 0.98 + vc * 0.8, off = camX * 1.1;
+  for (const b of CITY){
+    const bx = b.x - off; if (bx > W + 10 || bx + b.w < -10) continue;
+    const top = cy0 - b.h;
+    ctx.fillStyle = '#170828'; ctx.fillRect(bx, top, b.w, b.h + 400);
+    if (b.top){ ctx.fillRect(bx + b.w * 0.2, top - 10, b.w * 0.6, 10); }
+    if (b.ant){
+      ctx.strokeStyle = '#170828'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx + b.w / 2, top - (b.top ? 10 : 0)); ctx.lineTo(bx + b.w / 2, top - 30); ctx.stroke();
+      if (Math.floor(now / 600 + b.seed * 10) % 2) { ctx.fillStyle = '#ff2040'; ctx.beginPath(); ctx.arc(bx + b.w / 2, top - 30, 2, 0, TAU); ctx.fill(); }
+    }
+    for (let wy = top + 7; wy < cy0 + 60; wy += 8) for (let wx = bx + 4; wx < bx + b.w - 4; wx += 7){
+      const hsh = ((wx * 7 + wy * 13 + b.seed * 1000) | 0) % 9;
+      if (hsh < 3){ ctx.fillStyle = hsh === 0 ? 'rgba(255,214,120,.75)' : hsh === 1 ? b.c : 'rgba(180,160,255,.5)'; ctx.globalAlpha = hsh === 1 ? 0.55 : 1; ctx.fillRect(wx, wy, 3, 4); ctx.globalAlpha = 1; }
+    }
+    if (b.sign){
+      const sy = top + 14;
+      ctx.fillStyle = b.sign; ctx.globalAlpha = 0.25; ctx.fillRect(bx - 3, sy - 4, b.w + 6, 14); ctx.globalAlpha = 1;
+      ctx.fillRect(bx + 3, sy, b.w - 6, 5);
+    }
+  }
+  const fog = ctx.createLinearGradient(0, cy0 - 80, 0, cy0 + 20);
+  fog.addColorStop(0, 'rgba(255,90,140,0)'); fog.addColorStop(1, 'rgba(255,90,140,.28)');
+  ctx.fillStyle = fog; ctx.fillRect(0, cy0 - 80, W, 100);
+}
+
+function surfaceLine(fromX, toX, dy, step){
+  ctx.beginPath(); let first = true;
+  for (let wx = fromX; wx <= toX + 1e-6; wx += step){ const sx = SX(wx), sy = SY(hillAt(wx).y + dy); first ? ctx.moveTo(sx, sy) : ctx.lineTo(sx, sy); first = false; }
+}
+function pine(sx, sy, hpx){
+  const w = hpx * 0.42;
+  for (let i = 0; i < 3; i++){
+    const ty = sy - hpx * (0.28 + i * 0.27), bw = w * (1 - i * 0.25), by = sy - hpx * i * 0.27;
+    ctx.fillStyle = '#150930'; ctx.beginPath(); ctx.moveTo(sx - bw, by); ctx.lineTo(sx, ty - hpx * 0.18); ctx.lineTo(sx + bw, by); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(220,215,255,.55)'; ctx.beginPath(); ctx.moveTo(sx - bw * 0.15, ty - hpx * 0.1); ctx.lineTo(sx, ty - hpx * 0.18); ctx.lineTo(sx + bw * 0.5, by - hpx * 0.06); ctx.lineTo(sx + bw * 0.25, by - hpx * 0.08); ctx.closePath(); ctx.fill();
+  }
+}
+function lampGlow(sx, sy, r, col){
+  const lg = ctx.createRadialGradient(sx, sy, 1, sx, sy, r);
+  lg.addColorStop(0, col); lg.addColorStop(1, 'rgba(255,240,200,0)');
+  ctx.fillStyle = lg; ctx.fillRect(sx - r, sy - r, r * 2, r * 2);
+}
+
+function drawWorld(now){
+  const left = camX - W / 2 / Z - 8, right = camX + W / 2 / Z + 8, bottom = SY(OUT_Y - 600);
+  const g0 = INRUN[0];
+  // --- góra pod rozbiegiem ---
+  ctx.beginPath(); ctx.moveTo(SX(g0.x - 60 * F), SY(g0.y + 10 * F)); ctx.lineTo(SX(g0.x - 8), SY(g0.y - 2));
+  for (let i = 0; i < INRUN.length; i += 8) ctx.lineTo(SX(INRUN[i].x), SY(INRUN[i].y - 1.1));
+  ctx.lineTo(SX(-0.5), SY(-4 * F)); ctx.lineTo(SX(-0.5), bottom); ctx.lineTo(SX(g0.x - 60 * F), bottom); ctx.closePath();
+  const mg = ctx.createLinearGradient(0, SY(g0.y), 0, SY(-20 * F));
+  mg.addColorStop(0, '#6b5aa6'); mg.addColorStop(0.5, '#47387e'); mg.addColorStop(1, '#2c2155');
+  ctx.fillStyle = mg; ctx.fill();
+  // śnieżny brzeg zbocza
+  ctx.strokeStyle = 'rgba(235,240,255,.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(SX(g0.x - 60 * F), SY(g0.y + 10 * F)); ctx.lineTo(SX(g0.x - 8), SY(g0.y - 2)); ctx.stroke();
+  // las przy rozbiegu
+  for (const p of PINES){
+    if (p.x >= 0 || p.x < g0.x + 4 || p.x < left - 5 || p.x > right + 5) continue;
+    const s0 = Math.max(0, Math.min(INRUN_LEN, INRUN_LEN + p.x * 1.15));
+    pine(SX(p.x), SY(inrunAt(s0).y - 1.0), p.h * Z * 0.9);
+  }
+  // lampy wzdłuż rozbiegu
+  for (let si = 6; si < INRUN_LEN - 4; si += 12 * F){
+    const p = inrunAt(si); if (p.x < left || p.x > right) continue;
+    const sx = SX(p.x), sy = SY(p.y + 4);
+    ctx.strokeStyle = '#3a2d5c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx, SY(p.y)); ctx.lineTo(sx, sy); ctx.lineTo(sx + 6, sy); ctx.stroke();
+    lampGlow(sx + 6, sy + 2, 26, 'rgba(255,240,190,.55)');
+    ctx.fillStyle = '#fff6d0'; ctx.fillRect(sx + 3, sy, 7, 3);
+  }
+  // pomost rozbiegu: konstrukcja, tory, poręcz
+  ctx.fillStyle = '#251842'; ctx.beginPath(); ctx.moveTo(SX(g0.x), SY(g0.y));
+  for (let i = 0; i < INRUN.length; i += 4) ctx.lineTo(SX(INRUN[i].x), SY(INRUN[i].y));
+  ctx.lineTo(SX(0), SY(0)); ctx.lineTo(SX(0), SY(-1.4));
+  for (let i = INRUN.length - 1; i >= 0; i -= 4) ctx.lineTo(SX(INRUN[i].x), SY(INRUN[i].y - 1.4));
+  ctx.closePath(); ctx.fill();
+  const trackPath = dy => { ctx.beginPath(); for (let i = 0; i < INRUN.length; i += 4) (i ? ctx.lineTo : ctx.moveTo).call(ctx, SX(INRUN[i].x), SY(INRUN[i].y + dy)); ctx.lineTo(SX(0), SY(dy)); };
+  ctx.strokeStyle = '#f2f7ff'; ctx.lineWidth = 3.5; trackPath(0); ctx.stroke();
+  ctx.strokeStyle = 'rgba(120,200,255,.55)'; ctx.lineWidth = 1.2; trackPath(0.12); ctx.stroke();
+  ctx.strokeStyle = '#8f80c4'; ctx.lineWidth = 1.5; trackPath(1.0); ctx.stroke();      // poręcz
+  ctx.strokeStyle = 'rgba(143,128,196,.6)'; ctx.lineWidth = 1;
+  for (let si = 0; si < INRUN_LEN; si += 3){ const p = inrunAt(si); if (p.x < left || p.x > right) continue; ctx.beginPath(); ctx.moveTo(SX(p.x), SY(p.y)); ctx.lineTo(SX(p.x), SY(p.y + 1)); ctx.stroke(); }
+  // próg: krawędź w biało-czerwone pasy
+  for (let i = 0; i < 6; i++){ const a = inrunAt(INRUN_LEN - 3 + i * 0.5), b = inrunAt(INRUN_LEN - 2.5 + i * 0.5);
+    ctx.strokeStyle = i % 2 ? '#fff' : '#ff2d55'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(SX(a.x), SY(a.y - 0.25)); ctx.lineTo(SX(b.x), SY(b.y - 0.25)); ctx.stroke(); }
+  lampGlow(SX(0), SY(0.5), 40, 'rgba(255,90,150,.35)');
+  // kabina startowa z neonem
+  if (g0.x > left - 15 && g0.x < right + 15){
+    const cx0 = SX(g0.x - 3.5), cy0 = SY(g0.y + 0.5), cw = 7 * Z, ch = 6 * Z;
+    ctx.fillStyle = '#1d1236'; ctx.fillRect(cx0 - cw / 2, cy0 - ch, cw, ch + 6 * Z);
+    ctx.fillStyle = '#2b1d4d'; ctx.fillRect(cx0 - cw / 2 - 4, cy0 - ch - 5, cw + 8, 6);
+    for (let i = 0; i < 3; i++){ ctx.fillStyle = i === 1 ? '#ffd27a' : 'rgba(24,224,200,.7)'; ctx.fillRect(cx0 - cw / 2 + 6 + i * (cw - 12) / 3, cy0 - ch + 10, (cw - 12) / 3 - 4, ch * 0.32); }
+    ctx.save(); ctx.font = `${Math.round(Z * 1.6)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = '#ff3d8b'; ctx.shadowBlur = 10; ctx.fillStyle = Math.floor(now / 900) % 6 ? '#ff7ab0' : '#ffc6dd';
+    ctx.fillText('START', cx0, cy0 - ch - 16); ctx.restore();
+    ctx.strokeStyle = '#ccc'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx0 + cw / 2, cy0 - ch - 5); ctx.lineTo(cx0 + cw / 2, cy0 - ch - 40); ctx.stroke();
+    const wv = Math.sin(now / 200) * 3;
+    ctx.fillStyle = '#18e0c8'; ctx.beginPath(); ctx.moveTo(cx0 + cw / 2, cy0 - ch - 40); ctx.quadraticCurveTo(cx0 + cw / 2 + 12, cy0 - ch - 40 + wv, cx0 + cw / 2 + 24, cy0 - ch - 36); ctx.lineTo(cx0 + cw / 2, cy0 - ch - 28); ctx.fill();
+    // belka startowa
+    ctx.fillStyle = '#ffcc00'; ctx.fillRect(SX(g0.x) - 2, SY(g0.y) - 10, 14, 3);
+  }
+
+  // --- za zeskokiem: wieża sędziów, las, maszty reflektorów (dół zasłoni śnieg) ---
+  const xT = X_K * 0.5;
+  if (xT > left - 10 && xT < right + 10){
+    const base = hillAt(xT).y, tx = SX(xT), tw = 6 * Z;
+    ctx.fillStyle = '#1f1238'; ctx.fillRect(tx - tw / 2, SY(base + 16), tw, 30 * Z);
+    ctx.fillStyle = '#2d1c50'; ctx.fillRect(tx - tw / 2 - 6, SY(base + 16), tw + 12, 4 * Z);
+    for (let i = 0; i < 4; i++){ ctx.fillStyle = i % 2 ? '#ffd27a' : '#bfe9ff'; ctx.fillRect(tx - tw / 2 - 2 + i * (tw + 4) / 4, SY(base + 15), (tw + 4) / 4 - 3, 2.4 * Z); }
+    small('SĘDZIOWIE', tx, SY(base + 17.5), '#ffcc00', Math.max(9, Math.round(Z * 1.1)));
+  }
+  for (const p of PINES){
+    if (p.x < 0 || p.x < left - 5 || p.x > right + 5) continue;
+    pine(SX(p.x), SY(hillAt(p.x).y + 0.5), p.h * Z * 0.9);
+  }
+  const LIGHTS = [30 * F, 95 * F, 160 * F];
+  for (const lx of LIGHTS){
+    if (lx < left - 30 || lx > right + 30) continue;
+    const base = hillAt(lx).y, top = base + 28 * SF;
+    ctx.strokeStyle = '#3d3060'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(SX(lx), SY(base - 5)); ctx.lineTo(SX(lx), SY(top)); ctx.stroke();
+    ctx.lineWidth = 1; for (let hh = base; hh < top - 2; hh += 3){ ctx.beginPath(); ctx.moveTo(SX(lx) - 3, SY(hh)); ctx.lineTo(SX(lx) + 3, SY(hh + 3)); ctx.stroke(); }
+    ctx.fillStyle = '#2b2148'; ctx.fillRect(SX(lx) - 14, SY(top) - 9, 28, 10);
+    for (let i = 0; i < 4; i++){ ctx.fillStyle = '#fffbe0'; ctx.fillRect(SX(lx) - 12 + i * 7, SY(top) - 7, 5, 6); }
+  }
+
+  // --- zeskok ---
+  const hx0 = Math.max(0, left), hx1 = Math.min(HILL_END, right);
+  surfaceLine(hx0, hx1, 0, 1.5);
+  ctx.lineTo(SX(hx1), bottom); ctx.lineTo(SX(hx0), bottom); ctx.closePath();
+  const sg = ctx.createLinearGradient(0, SY(camY + 30), 0, SY(camY - 30));
+  sg.addColorStop(0, '#fbfdff'); sg.addColorStop(0.5, '#dfe7fb'); sg.addColorStop(1, '#b4c1ec');
+  ctx.fillStyle = sg; ctx.fill();
+  // ciepłe odbicie zachodu przy krawędzi
+  ctx.strokeStyle = 'rgba(255,170,200,.5)'; ctx.lineWidth = 3; surfaceLine(hx0, hx1, -0.15, 1.5); ctx.stroke();
+  // faktura ubitego śniegu
+  for (const [d, a] of [[1.3, 0.22], [2.8, 0.16], [4.6, 0.12], [7, 0.08]]){
+    ctx.strokeStyle = `rgba(130,150,220,${a})`; ctx.lineWidth = 1; surfaceLine(hx0, hx1, -d, 2); ctx.stroke();
+  }
+  // ściana pod progiem
+  ctx.fillStyle = '#251842'; ctx.fillRect(SX(-1.5), SY(0) - 1, 1.5 * Z, 3 * F * Z + 2);
+  // siatka ochronna wzdłuż zeskoku
+  const fx0 = Math.max(4 * F, left), fx1 = Math.min(OUTRUN_X + 10 * F, right);
+  if (fx1 > fx0){
+    ctx.strokeStyle = 'rgba(255,61,139,.6)'; ctx.lineWidth = 2; surfaceLine(fx0, fx1, 1.3, 1.5); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,61,139,.25)'; ctx.lineWidth = 1; surfaceLine(fx0, fx1, 0.7, 1.5); ctx.stroke();
+    ctx.strokeStyle = 'rgba(80,40,110,.7)';
+    for (let fx = Math.ceil(fx0 / 4) * 4; fx < fx1; fx += 4){ const fy = hillAt(fx).y; ctx.beginPath(); ctx.moveTo(SX(fx), SY(fy)); ctx.lineTo(SX(fx), SY(fy + 1.4)); ctx.stroke(); }
+  }
+  // tablice odległości, pas K i HS
+  const dStep = F > 1.3 ? 20 : 10;
+  for (let d = Math.round(K_POINT * 0.4 / dStep) * dStep; d <= HS + 25 * F; d += dStep){
+    const mx = xAtDist(d); if (mx < left || mx > right) continue;
+    distBoard(mx, String(d), '#ffffff', '#33407a');
+  }
+  const band = (dd, col) => { const a = xAtDist(dd - 1.2 * F), b = xAtDist(dd + 1.2 * F); if (b < left || a > right) return; ctx.strokeStyle = col; ctx.lineWidth = 5; surfaceLine(a, b, 0.05, 0.25); ctx.stroke(); };
+  band(K_POINT, '#ff2d55'); band(HS, '#ffcc00');
+  if (X_K > left && X_K < right) distBoard(X_K, 'K ' + K_POINT, '#ff2d55', '#fff');
+  if (X_HS > left && X_HS < right) distBoard(X_HS, 'HS ' + HS, '#ffcc00', '#000');
+  // zielony laser - rekord skoczni
+  if (hillRecord > K_POINT * 0.35){
+    const rx = xAtDist(hillRecord);
+    if (rx > left && rx < right){
+      const ry = hillAt(rx).y, sx = SX(rx), y0 = SY(ry), y1 = SY(ry + 7);
+      ctx.strokeStyle = 'rgba(80,255,120,.25)'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(sx, y0); ctx.lineTo(sx, y1); ctx.stroke();
+      ctx.strokeStyle = 'rgba(160,255,170,.95)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.font = '800 11px system-ui,sans-serif'; ctx.fillStyle = '#5dff86'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText('REKORD ' + hillRecord.toFixed(1) + ' m', sx, y1 - 3);
+    }
+  }
+  // --- wybieg: trybuny, kibice, bandy ---
+  const st0 = OUTRUN_X + 4 * F, st1 = OUTRUN_X + 100 * F;
+  if (st1 > left && st0 < right){
+    const a = Math.max(st0, left), b = Math.min(st1, right), sy0 = hillAt(a).y;
+    ctx.fillStyle = '#24143f'; ctx.beginPath(); ctx.moveTo(SX(a), SY(sy0 + 1.6));
+    ctx.lineTo(SX(a), SY(sy0 + 8)); ctx.lineTo(SX(b), SY(sy0 + 8)); ctx.lineTo(SX(b), SY(sy0 + 1.6)); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#33205a'; ctx.lineWidth = 1;
+    for (const rh of [3.4, 5.1, 6.8]){ ctx.beginPath(); ctx.moveTo(SX(a), SY(sy0 + rh)); ctx.lineTo(SX(b), SY(sy0 + rh)); ctx.stroke(); }
+  }
+  const cheer = phase === 'landed' || phase === 'done';
+  for (const c of CROWD){
+    if (c.x < left || c.x > right) continue;
+    const row = Math.floor(c.p * 3 / 6.3), base = hillAt(c.x).y + 2.2 + row * 1.7;
+    const jump = cheer ? Math.abs(Math.sin(now / 160 + c.p * 3)) * 0.45 : Math.abs(Math.sin(now / 900 + c.p)) * 0.08;
+    const sx = SX(c.x + row * 0.3), sy = SY(base + jump), u = Z / 9;
+    ctx.fillStyle = c.c; ctx.fillRect(sx - 2.2 * u, sy - 7 * u, 4.4 * u, 7 * u);
+    ctx.fillStyle = '#f1c27d'; ctx.beginPath(); ctx.arc(sx, sy - 9 * u, 2 * u, 0, TAU); ctx.fill();
+    if (cheer && c.p > 3){ ctx.strokeStyle = c.c; ctx.lineWidth = 1.5 * u; ctx.beginPath(); ctx.moveTo(sx - 2 * u, sy - 6 * u); ctx.lineTo(sx - 4 * u, sy - 12 * u); ctx.moveTo(sx + 2 * u, sy - 6 * u); ctx.lineTo(sx + 4 * u, sy - 12 * u); ctx.stroke(); }
+    if (c.p > 5.7 && Math.floor(now / 140 + c.p * 50) % 23 === 0){ ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(sx + 2, sy - 10 * u, 2.5, 0, TAU); ctx.fill(); }   // flesz telefonu
+    if (c.p < 0.25){ const fw = Math.sin(now / 180 + c.x) * 2; ctx.fillStyle = NEON[Math.floor(c.p * 16)]; ctx.fillRect(sx + 2 * u, sy - 20 * u + fw, 9 * u, 6 * u); ctx.fillStyle = '#ccc'; ctx.fillRect(sx + 1.5 * u, sy - 20 * u, 1, 14 * u); }
+  }
+  for (let bx = 150 * F; bx < 320 * F; bx += 14){
+    if (bx < left - 14 || bx > right) continue;
+    const by = hillAt(bx).y, alt = Math.round(bx / 14) % 2 === 0, x0 = SX(bx), y0 = SY(by + 1.5), w = 13 * Z, h = 1.2 * Z;
+    const bg = ctx.createLinearGradient(0, y0, 0, y0 + h);
+    bg.addColorStop(0, alt ? '#ff5a9f' : '#2ff0d8'); bg.addColorStop(1, alt ? '#c41f63' : '#0b9e8c');
+    ctx.fillStyle = bg; ctx.fillRect(x0, y0, w, h);
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x0, y0 + h, w, 2);
+    ctx.fillStyle = alt ? '#fff' : '#120626'; ctx.font = `${Math.round(h * 0.75)}px ${FONT}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+    ctx.fillText(alt ? 'HLYW.PL' : HILLS[HILL_KEY].name.toUpperCase(), x0 + w / 2, y0 + h / 2 + 1);
+  }
+  // snopy światła reflektorów (rozjaśniają)
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const lx of LIGHTS){
+    if (lx < left - 40 || lx > right + 40) continue;
+    const top = hillAt(lx).y + 28 * SF, sx = SX(lx), sy = SY(top) - 2;
+    const a = hillAt(lx + 10 * F), b = hillAt(lx + 34 * F);
+    const beam = ctx.createLinearGradient(sx, sy, SX(lx + 20 * F), SY(a.y));
+    beam.addColorStop(0, 'rgba(255,240,200,.28)'); beam.addColorStop(1, 'rgba(255,240,200,0)');
+    ctx.fillStyle = beam; ctx.beginPath(); ctx.moveTo(sx - 10, sy); ctx.lineTo(SX(lx + 6 * F), SY(a.y + 0.5)); ctx.lineTo(SX(lx + 34 * F), SY(b.y + 0.5)); ctx.lineTo(sx + 10, sy); ctx.closePath(); ctx.fill();
+    lampGlow(sx, sy, 50, 'rgba(255,245,210,.6)');
+  }
+  ctx.restore();
+}
+function distBoard(mx, label, bg, fg){
+  const my = hillAt(mx).y, sx = SX(mx), y0 = SY(my + 2.6), bw = Math.max(22, label.length * 7 + 8), bh = 13;
+  ctx.strokeStyle = '#4a3a70'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(sx, SY(my)); ctx.lineTo(sx, y0); ctx.stroke();
+  ctx.fillStyle = bg; rr(sx - bw / 2, y0 - bh, bw, bh, 3); ctx.fill();
+  ctx.font = '800 10px system-ui,sans-serif'; ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(label, sx, y0 - bh / 2 + 0.5);
+}
+
+// --- skoczek: lokalny układ (metry, x wzdłuż nart, y w górę) ---
+function drawJumper(now){
+  const px = SX(x), py = SY(y), k = JUMPER_PX;
+  let ang, pose;
+  if (phase === 'gate' || phase === 'inrun'){ ang = inrunAt(s).a * -D2R; pose = phase === 'gate' ? 'sit' : 'crouch'; }
+  else if (phase === 'flight'){ ang = Math.atan2(vy, vx) + lam * D2R; pose = landAsk && landT > 0.15 ? (landAsk === 'telemark' ? 'tele' : 'stand') : 'fly'; }
+  else if (phase === 'crash'){ ang = Math.atan2(vy, vx) + rot; pose = 'fly'; }
+  else if (landing === 'upadek'){ ang = -hillAt(x).a * D2R + Math.PI; pose = 'fly'; }    // leży na śniegu
+  else { ang = -hillAt(x).a * D2R; pose = landing === 'telemark' && phase !== 'done' ? 'tele' : 'stand'; }
+  // cień na zeskoku
+  if (x > 0 && (phase === 'flight' || phase === 'crash')){
+    const hh = hillAt(x), h = y - hh.y, a = Math.max(0, 0.35 - h * 0.012 / F);
+    if (a > 0){ ctx.save(); ctx.translate(SX(x), SY(hh.y)); ctx.rotate(hh.a * D2R); ctx.fillStyle = `rgba(40,30,90,${a})`;
+      ctx.beginPath(); ctx.ellipse(0, 0, k * (1.3 + h * 0.01), 3, 0, 0, TAU); ctx.fill(); ctx.restore(); }
+  }
+  // smugi prędkości w locie
+  if (phase === 'flight'){
+    const sp = Math.hypot(vx, vy), ux = vx / sp, uy = -vy / sp;
+    ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1.2;
+    for (let i = 0; i < 6; i++){
+      const o = ((now / 40 + i * 37) % 60), off = (i - 2.5) * 6;
+      const sx = px - ux * (20 + o) - uy * off, sy = py - uy * (20 + o) + ux * off;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - ux * 22, sy - uy * 22); ctx.stroke();
+    }
+  }
+  ctx.save(); ctx.translate(px, py); ctx.rotate(-ang); ctx.scale(k, -k);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const ski = (x0, y0, x1, y1, col) => {
+    ctx.strokeStyle = '#111'; ctx.lineWidth = 0.17; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.strokeStyle = col; ctx.lineWidth = 0.11; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(x1 + dx / l * 0.18, y1 + dy / l * 0.18, x1 + dx / l * 0.2 - dy / l * -0.14, y1 + dy / l * 0.2 + dx / l * 0.14); ctx.stroke();
+  };
+  if (pose === 'fly'){ ski(-0.95, 0.02, 1.55, -0.16, '#d19a00'); }        // narta dalsza (V)
+  const P = {
+    sit:    {k: [0.3, 0.45], h: [-0.15, 0.55], s: [0.1, 1.1], hd: [0.18, 1.32], ha: [0.45, 0.8]},
+    crouch: {k: [0.38, 0.42], h: [-0.18, 0.55], s: [0.45, 0.82], hd: [0.72, 0.9], ha: [-0.45, 0.5]},
+    fly:    {k: [0.3, 0.28], h: [0.62, 0.42], s: [1.2, 0.62], hd: [1.45, 0.7], ha: [0.25, 0.3]},
+    tele:   {k: [0.38, 0.45], h: [0.05, 0.85], s: [0.15, 1.45], hd: [0.2, 1.68], ha: [0.65, 1.15], k2: [-0.35, 0.35], ha2: [-0.45, 1.2]},
+    stand:  {k: [0.12, 0.5], h: [0, 0.95], s: [0.05, 1.5], hd: [0.08, 1.73], ha: [0.3, 1.0]},
+  }[pose];
+  const limb = (pts, col, w) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke(); };
+  const outline = (pts, w) => limb(pts, 'rgba(10,0,25,.85)', w + 0.07);
+  // noga dalsza (telemark), potem bliższa
+  if (P.k2){ outline([[-0.5, 0.05], P.k2, P.h], 0.2); limb([[-0.5, 0.05], P.k2, P.h], '#b0245f', 0.2); }
+  if (pose === 'fly') ski(-0.95, -0.02, 1.6, 0.18, '#ffcc00');
+  else ski(-1.0, 0, 1.45, 0, '#ffcc00');
+  outline([[0, 0.05], P.k, P.h], 0.23); outline([P.h, P.s], 0.32);
+  limb([[0, 0.05], P.k, P.h], '#ff3d8b', 0.23);
+  limb([[0.02, 0.06], [0.04, 0.18]], '#222', 0.2);                       // but
+  limb([P.h, P.s], '#ff3d8b', 0.32);
+  // pas turkusowy na kombinezonie i numer startowy
+  limb([[P.h[0] + (P.s[0] - P.h[0]) * 0.15, P.h[1] + (P.s[1] - P.h[1]) * 0.15], [P.h[0] + (P.s[0] - P.h[0]) * 0.85, P.h[1] + (P.s[1] - P.h[1]) * 0.85]], '#18e0c8', 0.07);
+  const bx = P.h[0] + (P.s[0] - P.h[0]) * 0.5, by = P.h[1] + (P.s[1] - P.h[1]) * 0.5;
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(bx, by, 0.1, 0, TAU); ctx.fill();
+  // ręce z rękawicami
+  outline([[P.s[0] * 0.95, P.s[1] * 0.97], P.ha], 0.13); limb([[P.s[0] * 0.95, P.s[1] * 0.97], P.ha], '#7c4dff', 0.13);
+  ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(P.ha[0], P.ha[1], 0.08, 0, TAU); ctx.fill();
+  if (P.ha2){ outline([[P.s[0], P.s[1] * 0.97], P.ha2], 0.13); limb([[P.s[0], P.s[1] * 0.97], P.ha2], '#7c4dff', 0.13); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(P.ha2[0], P.ha2[1], 0.08, 0, TAU); ctx.fill(); }
+  // kask z szybką
+  const hg = ctx.createLinearGradient(P.hd[0] - 0.2, P.hd[1] + 0.2, P.hd[0] + 0.2, P.hd[1] - 0.2);
+  hg.addColorStop(0, '#5ff7e4'); hg.addColorStop(1, '#0a8f80');
+  ctx.fillStyle = 'rgba(10,0,25,.85)'; ctx.beginPath(); ctx.arc(P.hd[0], P.hd[1], 0.25, 0, TAU); ctx.fill();
+  ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(P.hd[0], P.hd[1], 0.21, 0, TAU); ctx.fill();
+  const vg = ctx.createLinearGradient(P.hd[0], P.hd[1] + 0.06, P.hd[0], P.hd[1] - 0.08);
+  vg.addColorStop(0, '#ff9ad0'); vg.addColorStop(1, '#3b0d5a');
+  ctx.fillStyle = vg; ctx.beginPath(); ctx.ellipse(P.hd[0] + 0.12, P.hd[1] - 0.01, 0.12, 0.07, 0, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+
+function txt(t, x0, y0, size, col, align, stroke){
+  ctx.font = `${size}px ${FONT}`; ctx.textAlign = align || 'left'; ctx.textBaseline = 'top';
+  ctx.lineWidth = stroke || 4; ctx.strokeStyle = '#000'; ctx.lineJoin = 'round'; ctx.strokeText(t, x0, y0); ctx.fillStyle = col; ctx.fillText(t, x0, y0);
+}
+function small(t, x0, y0, col, size, align){
+  ctx.font = `700 ${size || 14}px system-ui,sans-serif`; ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col || '#fff'; ctx.fillText(t, x0, y0);
+}
+function panel(x0, y0, w, h, accent){
+  ctx.fillStyle = 'rgba(8,3,22,.72)'; rr(x0, y0, w, h, 8); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = accent; rr(x0, y0 + 6, 4, h - 12, 2); ctx.fill();
+}
+
+function drawHud(now){
+  // prędkość i odległość
+  const sp = phase === 'inrun' || phase === 'gate' ? v : Math.hypot(vx, vy);
+  const showDist = ((phase === 'flight' || phase === 'crash') && x > 0) || landing;
+  panel(10, 10, 178, showDist ? 84 : 50, '#ffcc00');
+  txt((sp * 3.6).toFixed(1), 24, 13, 30, '#ffcc00');
+  ctx.font = `30px ${FONT}`; const sw = ctx.measureText((sp * 3.6).toFixed(1)).width;
+  small('KM/H', 30 + sw, 32, '#c8b6e8', 11, 'left');
+  if (showDist){
+    const dv = landing ? dist : hillAt(x).s, col = landing === 'upadek' ? '#ff6b6b' : landing ? '#7CFC00' : '#fff';
+    txt(dv.toFixed(1), 24, 50, 30, col);
+    ctx.font = `30px ${FONT}`; small('M', 30 + ctx.measureText(dv.toFixed(1)).width, 69, '#c8b6e8', 11, 'left');
+  }
+  // wiatr i skocznia
+  const wc = wind >= 0 ? '#7CFC00' : '#ff5a5a';
+  panel(W - 180, 10, 170, 64, wc);
+  small('WIATR', W - 162, 26, '#c8b6e8', 11, 'left');
+  small((wind >= 0 ? '+' : '') + wind.toFixed(1) + ' m/s', W - 20, 26, wc, 15, 'right');
+  ctx.save(); ctx.translate(W - 128, 48); ctx.rotate(wind >= 0 ? Math.PI : 0);
+  const wob = Math.sin(now / 150) * 2 * Math.min(1, Math.abs(wind));
+  ctx.fillStyle = wc; ctx.beginPath(); ctx.moveTo(-18 + wob, -4); ctx.lineTo(6, -4); ctx.lineTo(6, -9); ctx.lineTo(18, 0); ctx.lineTo(6, 9); ctx.lineTo(6, 4); ctx.lineTo(-18 + wob, 4); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  small(wind >= 0 ? 'pod narty' : 'w plecy', W - 20, 48, '#aaa', 11, 'right');
+  small(HILLS[HILL_KEY].name + '  K' + K_POINT, W - 95, 84, 'rgba(255,255,255,.7)', 11);
+  // wskaźnik pochylenia
+  if (phase === 'flight'){
+    const gx = 22, gy = H - 30, gw = 196;
+    panel(10, H - 62, 222, 52, '#18e0c8');
+    small('POCHYLENIE', gx + gw / 2, gy - 18, '#c8b6e8', 11);
+    const toX = l => gx + (l - LAM_FALL_LO) / (LAM_FALL_HI - LAM_FALL_LO) * gw;
+    const bar = ctx.createLinearGradient(gx, 0, gx + gw, 0);
+    const z = l => (l - LAM_FALL_LO) / (LAM_FALL_HI - LAM_FALL_LO);
+    bar.addColorStop(0, '#a3182e'); bar.addColorStop(z(10), '#c8a000'); bar.addColorStop(z(22), '#2bd35a'); bar.addColorStop(z(34), '#2bd35a');
+    bar.addColorStop(z(46), '#c8a000'); bar.addColorStop(1, '#a3182e');
+    ctx.fillStyle = bar; rr(gx, gy, gw, 10, 5); ctx.fill();
+    const mx = toX(Math.max(LAM_FALL_LO, Math.min(LAM_FALL_HI, lam)));
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(mx, gy - 2); ctx.lineTo(mx - 6, gy - 10); ctx.lineTo(mx + 6, gy - 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillRect(mx - 1.5, gy - 2, 3, 14);
+  }
+  if (msgFx > 0 && takeoffMsg){
+    ctx.globalAlpha = Math.min(1, msgFx * 2);
+    const sc = 1 + Math.max(0, msgFx - 1.1) * 0.6;
+    txt(takeoffMsg, W / 2, 96, Math.round(34 * sc), q > 0.9 ? '#7CFC00' : q > 0.5 ? '#ffcc00' : '#ff5a5a', 'center', 5);
+    ctx.globalAlpha = 1;
+  }
+  if (phase === 'gate'){
+    const og = ctx.createLinearGradient(0, 0, 0, H);
+    og.addColorStop(0, 'rgba(8,2,20,.55)'); og.addColorStop(0.6, 'rgba(8,2,20,.25)'); og.addColorStop(1, 'rgba(8,2,20,.55)');
+    ctx.fillStyle = og; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.shadowColor = '#ff3d8b'; ctx.shadowBlur = 24; txt('SKOCZNIA', W / 2, H * 0.2, 76, '#ffcc00', 'center', 7); ctx.restore();
+    ctx.fillStyle = '#ff3d8b'; ctx.fillRect(W / 2 - 150, H * 0.2 + 88, 300, 3);
+    small(HILLS[HILL_KEY].name + '  •  K ' + K_POINT + '  •  HS ' + HS, W / 2, H * 0.2 + 108, '#fff', 18);
+    if (hillRecord > 0) small('Rekord skoczni: ' + hillRecord.toFixed(1) + ' m', W / 2, H * 0.2 + 133, '#7CFC00', 15);
+    small(IS_TOUCH ? 'Skocznię wybierasz przyciskami pod planszą' : 'Skocznia: przyciski pod planszą albo klawisze 1 / 2 / 3', W / 2, H * 0.2 + 155, '#bbb', 13);
+  }
+  if (phase === 'crash'){
+    const a = Math.min(1, (performance.now() - diedAt) / 200);
+    ctx.globalAlpha = a; txt('UPADEK!', W / 2, 104, 50, '#ff3d3d', 'center', 6);
+    if (crashMsg) small(crashMsg, W / 2, 168, '#fff', 15); ctx.globalAlpha = 1;
+  }
+  // skróty: od nowa / pomiń
+  if (phase !== 'gate' && phase !== 'done'){
+    const skip = (phase === 'landed' || phase === 'crash') && landing;
+    const label = (skip ? (IS_TOUCH ? 'DOTKNIJ - pomiń  •  ' : 'KLIK - pomiń  •  ') : '') + (IS_TOUCH ? '↻ OD NOWA - przycisk pod planszą' : 'R - od nowa');
+    ctx.font = '700 12px system-ui,sans-serif'; const lw = ctx.measureText(label).width + 22;
+    ctx.fillStyle = 'rgba(8,3,22,.6)'; rr(W / 2 - lw / 2, 12, lw, 22, 11); ctx.fill();
+    small(label, W / 2, 23, skip ? '#ffcc00' : 'rgba(255,255,255,.75)', 12);
+  }
+  coach();
+  if (phase === 'done') drawResults();
+}
+
+// ===== trener: na bieżąco mówi, co teraz zrobić (wyłączany przełącznikiem pod planszą) =====
+let hintsOn = true;
+try { hintsOn = localStorage.getItem('sj-hints') !== 'off'; } catch (e) {}
+const CLICK = IS_TOUCH ? 'DOTKNIJ' : 'KLIKNIJ';
+function coachBox(line1, col, line2, flash){
+  const cxm = phase === 'flight' ? 510 : W / 2, bw = 520, top = H - (line2 ? 78 : 56);
+  const on = !flash || Math.floor(performance.now() / 180) % 2 === 0;
+  ctx.fillStyle = 'rgba(8,3,22,.78)'; rr(cxm - bw / 2, top, bw, H - top - 8, 10); ctx.fill();
+  ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
+  if (on) txt(line1, cxm, top + 6, 30, col, 'center', 4);
+  if (line2) small(line2, cxm, top + 54, '#fff', 14);
+}
+function arrowAt(sx, sy, up, col){
+  const b = Math.sin(performance.now() / 120) * 4;
+  ctx.save(); ctx.translate(sx, sy + (up ? -b : b)); if (!up) ctx.rotate(Math.PI);
+  ctx.fillStyle = col; ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(16, 0); ctx.lineTo(6, 0); ctx.lineTo(6, 18); ctx.lineTo(-6, 18); ctx.lineTo(-6, 0); ctx.lineTo(-16, 0); ctx.closePath();
+  ctx.fill(); ctx.stroke(); ctx.restore();
+}
+// za ile sekund skoczek dotknie zeskoku (wysokość nad stokiem / tempo zbliżania się do niego)
+const LAND_HINT_S = 0.95;      // tyle przed zetknięciem zapala się LĄDUJ! (czas reakcji + przyjęcie pozycji)
+function timeToContact(){
+  const hh = hillAt(Math.max(0, x)), h = y - hh.y, closing = -(vy + vx * Math.tan(hh.a * D2R));
+  return closing > 0.1 ? h / closing : 99;
+}
+function coach(){
+  if (!hintsOn) return;
+  if (phase === 'gate'){
+    const a = 0.6 + 0.4 * Math.sin(performance.now() / 250);
+    ctx.globalAlpha = a; txt(CLICK + ', ŻEBY RUSZYĆ', W / 2, H * 0.68, 34, '#7CFC00', 'center', 5); ctx.globalAlpha = 1;
+    small('Skoczek sam zjedzie po rozbiegu — Ty klikasz tylko na progu', W / 2, H * 0.68 + 52, '#fff', 14);
+    return;
+  }
+  if (phase === 'inrun' && !takeoffMsg){
+    const d = INRUN_LEN - s, span = 30 * SF, bw = 400, bx = W / 2 - bw / 2, by = H - 30;
+    // pasek: ile zostało do krawędzi progu (zielone = idealny moment)
+    ctx.fillStyle = 'rgba(0,0,0,.66)'; ctx.fillRect(bx - 6, by - 52, bw + 12, 70);
+    ctx.fillStyle = '#444'; ctx.fillRect(bx, by, bw, 10);
+    const gz = TAKEOFF_WIN / span * bw;
+    ctx.fillStyle = '#2bd35a'; ctx.fillRect(bx + bw - gz, by, gz, 10);
+    ctx.fillStyle = '#ffcc00'; ctx.fillRect(bx + bw - 6 * SF / span * bw, by, 6 * SF / span * bw - gz, 10);
+    const mx = bx + bw * (1 - Math.min(span, d) / span);
+    ctx.fillStyle = '#fff'; ctx.fillRect(mx - 3, by - 5, 6, 20);
+    small('PRÓG', bx + bw - 14, by + 22, '#aaa', 10);
+    if (d <= TAKEOFF_WIN){ if (Math.floor(performance.now() / 120) % 2 === 0) txt(CLICK + ' TERAZ!', W / 2, by - 48, 34, '#7CFC00', 'center', 5); }
+    else if (d <= 8 * SF) txt('PRZYGOTUJ SIĘ…', W / 2, by - 46, 30, '#ffcc00', 'center', 4);
+    else small('Czekaj… ' + CLICK.toLowerCase() + ' dopiero, gdy znacznik wjedzie w zielone pole', W / 2, by - 26, '#fff', 14);
+    return;
+  }
+  if (phase !== 'flight' || landAsk) return;
+  const tc = timeToContact();
+  const how = IS_TOUCH ? 'ŻÓŁTY = telemark (lepsze noty)  •  TURKUSOWY = dwie nogi (bezpieczniej)'
+                       : 'LEWY przycisk = telemark (lepsze noty)  •  PRAWY = dwie nogi (bezpieczniej)';
+  // za HS lądowanie jest twarde - telemark łatwo kończy się upadkiem
+  const far = x > 0 && hillAt(x + vx * Math.min(tc, 2)).s > HS - 3 * F;     // przewidywane miejsce lądowania
+  if (tFlight > 1.2 * SF && tc < LAND_HINT_S){
+    coachBox('LĄDUJ!', '#7CFC00', far ? 'Bardzo daleko! Bezpieczniej na dwie nogi: ' + (IS_TOUCH ? 'TURKUSOWY' : 'PRAWY przycisk') : how, true);
+    return;
+  }
+  if (tFlight > 1.2 * SF && tc < LAND_HINT_S + 0.9){ coachBox('ZARAZ LĄDOWANIE…', '#ffcc00', 'Czekaj, aż zobaczysz LĄDUJ! — za wcześnie skróci skok'); }
+  else if (tFlight > 0.35){
+    const up = IS_TOUCH ? 'PALEC W GÓRĘ' : 'MYSZ W GÓRĘ', down = IS_TOUCH ? 'PALEC W DÓŁ' : 'MYSZ W DÓŁ';
+    if (lam > 34) coachBox('▲ ' + up, lam > 48 ? '#ff5a5a' : '#ffcc00', 'Za bardzo odchylony do tyłu — pochyl się do przodu' + (lam > 55 ? ', bo spadnie na plecy!' : ''));
+    else if (lam < 22) coachBox('▼ ' + down, lam < 8 ? '#ff5a5a' : '#ffcc00', 'Za bardzo pochylony — odchyl się trochę' + (lam < 3 ? ', bo zanurkuje!' : ''));
+    else coachBox('DOBRZE — TRZYMAJ', '#7CFC00', 'Skoczek sam ucieka z równowagi, poprawiaj małymi ruchami');
+  }
+  // strzałka przy skoczku
+  if (tFlight > 0.35 && (lam > 34 || lam < 22)) arrowAt(SX(x) + 46, SY(y) - 40, lam > 34, lam > 48 || lam < 8 ? '#ff5a5a' : '#ffcc00');
+}
+
+function drawResults(){
+  const bw = 460, bh = 262, bx = (W - bw) / 2, by = 58, fell = landing === 'upadek';
+  const age = Math.min(1, (performance.now() - doneAt) / 250), acc = fell ? '#ff3d5a' : '#ff3d8b';
+  ctx.save(); ctx.globalAlpha = age; ctx.translate(0, (1 - age) * 16);
+  // tło z neonową ramką
+  ctx.shadowColor = acc; ctx.shadowBlur = 22;
+  const bg = ctx.createLinearGradient(0, by, 0, by + bh); bg.addColorStop(0, 'rgba(36,12,66,.94)'); bg.addColorStop(1, 'rgba(10,4,24,.94)');
+  ctx.fillStyle = bg; rr(bx, by, bw, bh, 12); ctx.fill();
+  ctx.shadowBlur = 0; ctx.strokeStyle = acc; ctx.lineWidth = 2.5; ctx.stroke();
+  // pasek nagłówka
+  ctx.fillStyle = acc; rr(bx + 16, by - 12, 150, 24, 6); ctx.fill();
+  small(HILLS[HILL_KEY].name.toUpperCase() + ' K' + K_POINT, bx + 91, by, '#fff', 12);
+  txt(dist.toFixed(1) + ' m', W / 2, by + 16, 56, fell ? '#ff6b6b' : '#ffcc00', 'center', 6);
+  small({telemark: 'Lądowanie telemarkiem', 'dwie nogi': 'Lądowanie na dwie nogi', 'bez przygotowania': 'Lądowanie bez przygotowania', upadek: 'Upadek'}[landing] + '  •  wybicie ' + Math.round(q * 100) + '%  •  wiatr ' + (wind >= 0 ? '+' : '') + wind.toFixed(1),
+        W / 2, by + 90, '#d8cdf0', 13);
+  // noty sędziów
+  const nw = 66, nx0 = W / 2 - nw * 2.5;
+  small('NOTY SĘDZIÓW', W / 2, by + 110, '#8f80c4', 10);
+  for (let i = 0; i < 5; i++){
+    const nx = nx0 + i * nw, dropped = notes.dropped.includes(i);
+    ctx.fillStyle = dropped ? 'rgba(255,255,255,.06)' : 'rgba(24,224,200,.16)'; rr(nx + 5, by + 120, nw - 10, 36, 6); ctx.fill();
+    ctx.strokeStyle = dropped ? 'rgba(255,255,255,.1)' : 'rgba(24,224,200,.55)'; ctx.lineWidth = 1; ctx.stroke();
+    small(notes[i].toFixed(1), nx + nw / 2, by + 138, dropped ? '#6f6788' : '#fff', 19);
+    if (dropped){ ctx.strokeStyle = '#ff5a5a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(nx + 14, by + 138); ctx.lineTo(nx + nw - 14, by + 138); ctx.stroke(); }
+  }
+  small('Styl: ' + styleSum.toFixed(1) + '   •   odległość: ' + distPoints().toFixed(1) + (fell ? ' (upadek: połowa)' : ''), W / 2, by + 172, '#bdb2d9', 13);
+  txt(points.toFixed(1) + ' PKT', W / 2, by + 184, 42, '#7CFC00', 'center', 5);
+  let line = {saving: 'Zapisywanie wyniku…', ok: 'Wynik zapisany ✓', err: 'Nie udało się zapisać wyniku'}[saveState] || '';
+  if (newRecord && saveState === 'ok') line = 'Nowy rekord! ✓';
+  if (newHill) line += '   •   REKORD SKOCZNI!';
+  small(line, W / 2, by + 240, saveState === 'err' ? '#ff6b6b' : newHill || newRecord ? '#7CFC00' : '#9a90b8', 13);
+  ctx.restore();
+  const pulse = 0.6 + 0.4 * Math.sin(performance.now() / 260);
+  ctx.globalAlpha = pulse; small(IS_TOUCH ? 'NASTĘPNY SKOK - żółty przycisk' : 'Klik / Spacja - następny skok', W / 2, by + bh + 22, '#ffcc00', 14); ctx.globalAlpha = 1;
+}
+
+// ===== wybór skoczni (tylko przed skokiem albo po nim) =====
+const hillBtns = document.querySelectorAll('#sj-hills button');
+function showStats(){
+  bestEl.textContent = best + ' pkt';
+  longestEl.textContent = (longestBy[HILL_KEY] || 0).toFixed(1) + ' m';
+  hillBtns.forEach(b => { b.classList.toggle('active', b.dataset.hill === HILL_KEY); b.disabled = phase !== 'gate' && phase !== 'done'; });
+}
+function selectHill(key){
+  if (!HILLS[key] || (phase !== 'gate' && phase !== 'done')) return;
+  setHill(key); hillRecord = hillRecords[HILL_KEY] || 0;
+  try { localStorage.setItem('sj-hill', key); } catch (e) {}
+  reset(); showStats();
+}
+hillBtns.forEach(b => b.addEventListener('click', () => { selectHill(b.dataset.hill); b.blur(); }));
+
+// ===== sterowanie =====
+document.addEventListener('keydown', e => {
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+  if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); if (!e.repeat) action('telemark'); }
+  else if (e.key === '1' || e.key === '2' || e.key === '3'){ selectHill(['mala', 'duza', 'mamut'][+e.key - 1]); }
+  else if (e.key === 'r' || e.key === 'R'){ if (!e.repeat){ e.preventDefault(); restart(); } }
+  else if (e.key === 'Shift'){ if (phase === 'flight' && !e.repeat) action('feet'); }
+  else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W'){ if (phase === 'flight'){ e.preventDefault(); keys.up = true; } }
+  else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S'){ if (phase === 'flight'){ e.preventDefault(); keys.down = true; } }
+});
+document.addEventListener('keyup', e => {
+  if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.up = false;
+  if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = false;
+});
+// balans: ruch myszy / palca w górę = skoczek od razu pochyla się do przodu, w dół = odchyla do tyłu
+function lean(dy){ if (phase === 'flight' && !landAsk) lam += dy * LEAN_PER_PX; }
+document.addEventListener('mousemove', e => { if (e.movementY) lean(e.movementY); });
+cv.addEventListener('mousedown', e => {
+  if (e.button === 0){ e.preventDefault(); action('telemark'); }
+  else if (e.button === 2){ e.preventDefault(); if (phase === 'flight') action('feet'); }
+});
+cv.addEventListener('contextmenu', e => e.preventDefault());
+let touchY = null;
+cv.addEventListener('touchstart', e => {
+  e.preventDefault(); if (!e.touches[0]) return;
+  touchY = e.touches[0].clientY;
+  if (phase !== 'flight') action();          // w locie dotyk planszy tylko steruje
+}, {passive: false});
+cv.addEventListener('touchmove', e => {
+  e.preventDefault(); if (!e.touches[0] || touchY == null) return;
+  const ny = e.touches[0].clientY; lean((ny - touchY) * 1.3); touchY = ny;
+}, {passive: false});
+cv.addEventListener('touchend', e => { e.preventDefault(); touchY = null; }, {passive: false});
+actBtn.addEventListener('touchstart', e => { e.preventDefault(); action('telemark'); }, {passive: false});
+actBtn.addEventListener('click', () => action('telemark'));
+feetBtn.addEventListener('touchstart', e => { e.preventDefault(); action('feet'); }, {passive: false});
+feetBtn.addEventListener('click', () => action('feet'));
+
+const restartBtn = document.getElementById('sj-restart');
+restartBtn.addEventListener('click', () => { restart(); restartBtn.blur(); });
+const hintsBox = document.getElementById('sj-hints');
+hintsBox.checked = hintsOn;
+hintsBox.addEventListener('change', () => {
+  hintsOn = hintsBox.checked; hintsBox.blur();
+  try { localStorage.setItem('sj-hints', hintsOn ? 'on' : 'off'); } catch (e) {}
+});
+addEventListener('resize', fit);
+addEventListener('orientationchange', () => setTimeout(fit, 250));
+if (document.fonts) document.fonts.load(`20px ${FONT}`).then(render, () => {});
+if (IS_TOUCH) wrapEl.classList.add('touch');
+
+reset(); fit();
+requestAnimationFrame(loop);
+})();
+</script>
+{% endblock %}

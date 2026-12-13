@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between hl-gap mb-3">
+        <h2 class="mb-0">Ranking gry Skocznia</h2>
+        <a href="{{ url_for('skocznia') }}" class="btn btn-primary">Zagraj</a>
+    </div>
+
+    <h4>Najdłuższe skoki</h4>
+    <p class="text-muted small">Liczą się tylko ustane skoki.</p>
+    <div class="row">
+        {% for h in hills %}
+        <div class="col-md-4 mb-3">
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered table-hover mb-0">
+                    <thead class="thead-light"><tr><th colspan="3">{{ h.name }} <small class="text-muted">K {{ h.k }} • HS {{ h.hs }}</small></th></tr></thead>
+                    <tbody>
+                        {% for user, distance in h.rows %}
+                        <tr class="{{ ['hl-podium-1', 'hl-podium-2', 'hl-podium-3'][loop.index0] if loop.index <= 3 }}{{ ' table-active' if user.id == current_user.id }}">
+                            <td class="hl-place" style="width:48px">{% if loop.index <= 3 %}<span class="hl-medal-emoji">{{ ['🥇', '🥈', '🥉'][loop.index0] }}</span>{% else %}{{ loop.index }}{% endif %}</td>
+                            <td><a href="{{ url_for('profil', user_id=user.id) }}"><img src="{{ user.photo|avatar_url }}" class="rounded-circle" width="28" height="28" style="object-fit: cover;" alt=""> {{ user.username }}</a>{{ crown(user.id) }}</td>
+                            <td><strong>{{ '%.1f'|format(distance) }} m</strong></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-center text-muted">Jeszcze nikt tu nie ustał skoku.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <h4 class="mt-3">Punkty (Hall of Fame)</h4>
+    <p class="text-muted small">Nota za skok: 60 pkt za lądowanie na punkcie K, plus/minus punkty za każdy metr (Mała Hlywka 2,4, Hlyw Hill 1,8, Mamut 1,05), do tego noty za styl od trzech sędziów (najwyżej 60). Za upadek liczy się tylko połowa punktów za odległość. Jeden ranking dla wszystkich skoczni, liczy się najlepszy skok.</p>
+    {% include "_ranking_table.html" %}
+</div>
+{% endblock %}

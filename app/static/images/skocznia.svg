@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a0f4a"/>
+      <stop offset=".55" stop-color="#c2387a"/>
+      <stop offset="1" stop-color="#ff9a3c"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="12" fill="url(#sky)"/>
+  <circle cx="47" cy="40" r="9" fill="#ffcf5c" opacity=".9"/>
+  <!-- miasto w tle -->
+  <path d="M0 54 V44 H5 V40 H9 V46 H13 V36 H17 V46 H22 V42 H26 V48 H64 V54 Z" fill="#1a0b2e"/>
+  <!-- zeskok -->
+  <path d="M0 64 V52 Q22 50 34 58 Q44 63 64 62 V64 Z" fill="#e8f4ff"/>
+  <!-- rozbieg -->
+  <path d="M2 8 L4 8 Q10 24 22 27 L22 30 Q8 27 2 11 Z" fill="#e8f4ff" stroke="#1a0b2e" stroke-width=".8"/>
+  <!-- skoczek w locie (narty w V) -->
+  <g transform="translate(36 24) rotate(18)">
+    <path d="M-12 3 L12 -1" stroke="#ffcc00" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M-12 5 L12 5" stroke="#ffcc00" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M-7 2 L6 -3" stroke="#ff3d8b" stroke-width="4.2" stroke-linecap="round"/>
+    <circle cx="8.5" cy="-4" r="2.6" fill="#18e0c8"/>
+  </g>
+</svg>
