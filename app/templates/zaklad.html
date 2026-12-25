@@ -5,11 +5,12 @@
 <div class="container mt-4">
     <a href="{{ url_for('bets') }}" class="small">← wszystkie zakłady</a>
     <div class="d-flex flex-wrap align-items-center justify-content-between hl-gap mb-2 mt-1">
-        <h2 class="mb-0">{{ '⚽' if b.kind == 'fifa' else '🎲' }} {{ b.title }}</h2>
+        <h2 class="mb-0">{{ b.icon }} {{ b.title }}</h2>
         <span class="hl-cash-amount" style="font-size: 1.5rem" title="cała pula">${{ v.total|money }}</span>
     </div>
     <div class="small text-muted mb-3">
         {% if b.kind == 'fifa' %}Mecz turnieju FIFA - rozliczy się sam po wpisaniu wyniku.
+        {% elif b.kind == 'sport' %}Stawki do startu, rozliczenie samo po oficjalnym wyniku (sprawdzane co kilkadziesiąt minut).
         {% elif b.author %}Wystawił(a) <a href="{{ url_for('profil', user_id=b.author.id) }}">{{ b.author.username }}</a> {{ b.created_at|when }}.{% endif %}
         {{ statuses[b.status] }}
         {% if b.status == 'otwarty' %}

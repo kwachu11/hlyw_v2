@@ -183,6 +183,10 @@ SITE_SETTINGS = [
     ('bets_max_stake', 'int', 50000, 'Najwięcej $, ile jedna osoba może łącznie postawić w jednym zakładzie', 'Bukmacher'),
     ('bets_max_open', 'int', 5, 'Ile otwartych własnych zakładów może mieć naraz jedna osoba (admin bez limitu)', 'Bukmacher'),
     ('bets_feed_min', 'int', 1000, 'Postawienie od tylu $ trafia do „Co się dzieje” (nowe zakłady i wyniki zawsze)', 'Bukmacher'),
+    ('sport_f1_on', 'bool', True, 'F1: zakłady na każdy wyścig same (zwycięzca, zespół, pole position) i same się rozliczają', 'Bukmacher'),
+    ('sport_cl_on', 'bool', True, 'Liga Mistrzów: zakłady na mecze same (potrzebny darmowy klucz FOOTBALL_DATA_TOKEN w .env)', 'Bukmacher'),
+    ('sport_days_ahead', 'int', 7, 'Sport: zakłady pojawiają się tyle dni przed startem (Liga Mistrzów najwyżej 7)', 'Bukmacher'),
+    ('sport_sync_minutes', 'int', 30, 'Sport: sprawdzanie terminarza i wyników co tyle minut', 'Bukmacher'),
     ('print_status_mail', 'bool', True, 'Mail do autora propozycji przy każdej zmianie statusu', 'Druk 3D'),
     ('ai_on', 'bool', True, 'Czat Hlyw AI włączony (wyłączony widzi tylko admin)', 'Hlyw AI i Hlywionerzy'),
     ('ai_daily_limit', 'int', 60, 'Czat: najwięcej wiadomości na osobę dziennie (0 = bez limitu)', 'Hlyw AI i Hlywionerzy'),
@@ -375,6 +379,23 @@ REWARD_LIMIT_DAYS = 30
 BET_MAX_OPTIONS = 6       # własny zakład: 2-6 odpowiedzi
 BET_MAX_DAYS = 60         # zamknięcie najpóźniej za tyle dni
 BET_STATUSES = {'otwarty': '🟢 otwarty', 'rozliczony': '🏁 rozliczony', 'anulowany': '❌ anulowany'}
+# Bukmacher - prawdziwy sport: zakłady tworzą się i rozliczają same (bets kind='sport', ext_key 'f1:...' / 'cl:...').
+# F1 z darmowego API Jolpica (następca Ergasta, bez klucza), Liga Mistrzów z football-data.org (darmowy klucz
+# FOOTBALL_DATA_TOKEN w .env; bez niego LM po prostu się nie pojawia).
+F1_API = 'https://api.jolpi.ca/ergast/f1'
+CL_API = 'https://api.football-data.org/v4/competitions/CL/matches'
+CL_STAGES = {'LEAGUE_STAGE': 'faza ligowa', 'PLAYOFFS': 'baraże', 'LAST_16': '1/8 finału', 'QUARTER_FINALS': 'ćwierćfinał',
+             'SEMI_FINALS': 'półfinał', 'FINAL': 'finał'}
+BET_CATEGORIES = [('wlasny', '🎲 Zakłady ziomków'), ('fifa', '⚽ Turniej FIFA'), ('cl', '⭐ Liga Mistrzów'), ('f1', '🏎️ Formuła 1')]
+
+
+def sport_http_get(url, headers=None):
+    """GET z JSON-em z API sportowego (osobna funkcja na poziomie modułu - w teście da się ją podmienić)."""
+    import urllib.request
+    time.sleep(0.4)          # Jolpica: najwyżej 4 zapytania/s (inaczej 429), football-data: 10/min
+    req = urllib.request.Request(url, headers={'User-Agent': 'hlyw-bukmacher/1.0', **(headers or {})})
+    with urllib.request.urlopen(req, timeout=12) as resp:
+        return json.loads(resp.read().decode('utf-8'))
 MENU_MAX_GROUPS = 8
 
 # Zdjęcia propozycji druku 3D: 'wydruk' = gotowy wydruk (admin: kamera drukarki, chmura Bambu, plik),
@@ -1408,8 +1429,18 @@ def create_app():
         winner_option_id = db.Column(db.Integer, nullable=True)
         resolved_at = db.Column(db.DateTime, nullable=True)
         resolved_by = db.Column(db.Integer, nullable=True)
+        ext_key = db.Column(db.String(60), nullable=True)      # sport: 'f1:2027:3:race' / 'cl:<id meczu>' (unikalny indeks niżej)
         author = db.relationship('User')
         options = db.relationship('BetOption', backref='bet', order_by='BetOption.position', cascade='all, delete-orphan')
+
+        @property
+        def category(self):
+            key = self.ext_key or ''
+            return 'f1' if key.startswith('f1:') else 'cl' if key.startswith('cl:') else self.kind
+
+        @property
+        def icon(self):
+            return {'f1': '🏎️', 'cl': '⭐', 'fifa': '⚽'}.get(self.category, '🎲')
         stakes = db.relationship('BetStake', backref='bet', cascade='all, delete-orphan')
 
     class BetOption(db.Model):
@@ -1573,6 +1604,7 @@ def create_app():
             ('user', 'last_seen', "DATETIME"),
             ('user', 'denied', "TEXT"),
             ('skocznia', 'hill', "VARCHAR(20) NOT NULL DEFAULT 'duza'"),
+            ('bet', 'ext_key', "VARCHAR(60)"),
         ] if db.engine.dialect.name == 'sqlite' else []):
             existing = [row[1] for row in db.session.execute(db.text(f'PRAGMA table_info({table})'))]
             if column not in existing:
@@ -1583,6 +1615,12 @@ def create_app():
                     db.session.rollback()
                     if 'duplicate column' not in str(e):
                         raise
+        # jeden zakład na wydarzenie sportowe - unikalny indeks (ALTER nie doda ograniczenia do istniejącej tabeli)
+        try:
+            db.session.execute(db.text('CREATE UNIQUE INDEX IF NOT EXISTS uq_bet_ext_key ON bet (ext_key)'))
+            db.session.commit()
+        except OperationalError:
+            db.session.rollback()
 
         # 21.11.2026: kasyno przechodzi z darmowych dziennych żetonów na kasę $ z gier - raz zerujemy portfele
         # (na prośbę usera bez zwrotu): saldo, rozdania blackjacka, nierozliczone zakłady ruletki, stół pokera.
@@ -5019,11 +5057,206 @@ def create_app():
         except OperationalError:
             db.session.rollback()
 
+    # ---------- prawdziwy sport: F1 (Jolpica) i Liga Mistrzów (football-data.org) ----------
+
+    def sport_bet_upsert(key, title, description, closes_at, options):
+        """Zakład na wydarzenie sportowe - jeden na ext_key. Istniejący, jeszcze nierozliczony: aktualizacja godziny
+        (przełożony mecz) bez ruszania odpowiedzi i stawek."""
+        bet = Bet.query.filter_by(ext_key=key).first()
+        if bet:
+            if bet.status == 'otwarty' and bet.closes_at != closes_at:
+                bet.closes_at = closes_at
+                db.session.commit()
+            return bet
+        bet = Bet(title=title[:150], description=description[:500], kind='sport', ext_key=key, closes_at=closes_at)
+        bet.options = [BetOption(label=label[:100], code=code[:10] if code else None, position=i)
+                       for i, (code, label) in enumerate(options)]
+        db.session.add(bet)
+        try:
+            db.session.commit()
+        except IntegrityError:          # inny worker właśnie go dodał
+            db.session.rollback()
+            return Bet.query.filter_by(ext_key=key).first()
+        return bet
+
+    def sport_resolve(bet, code):
+        """Oficjalny wynik -> rozliczenie (albo przeliczenie, jeśli wynik się zmienił). Zwycięzcy spoza listy
+        (np. nowy kierowca) = odpowiedź „inny”, a jak jej nie ma - zwrot stawek."""
+        option = next((o for o in bet.options if o.code == code), None) or \
+            next((o for o in bet.options if o.code == '_other'), None)
+        if option is None:
+            bet_cancel(bet)
+            return
+        if bet.status == 'rozliczony' and bet.winner_option_id != option.id:
+            bet_unsettle(bet)
+        if bet.status == 'otwarty':
+            bet_settle(bet, option.id)
+
+    def api_time(day, clock=None):
+        """'2027-03-14' + '05:00:00Z' -> datetime UTC (bez godziny: 12:00)."""
+        return datetime.fromisoformat(f'{day}T{(clock or "12:00:00Z").rstrip("Z")}')
+
+    def f1_code(text):
+        """Identyfikator kierowcy / zespołu z API na kod odpowiedzi (BetOption.code ma 10 znaków)."""
+        return hashlib.md5(text.encode()).hexdigest()[:10]
+
+    def f1_entrants(season):
+        """(kierowcy, zespoły) do zakładów: obsada z ostatniego wyścigu tego sezonu, a przed pierwszym - z poprzedniego.
+        Kierowcy w kolejności tamtego wyniku (najmocniejsi na górze)."""
+        for year in (season, season - 1):
+            races = sport_http_get(f'{F1_API}/{year}/last/results.json')['MRData']['RaceTable']['Races']
+            if races:
+                results = races[0]['Results']
+                drivers = [(f1_code(r['Driver']['driverId']), f'{r["Driver"]["givenName"]} {r["Driver"]["familyName"]}')
+                           for r in results]
+                teams = []
+                for r in results:
+                    team = (f1_code(r['Constructor']['constructorId']), r['Constructor']['name'])
+                    if team not in teams:
+                        teams.append(team)
+                return drivers, teams
+        return [], []
+
+    def f1_sync(now):
+        s = site_settings()
+        ahead = now + timedelta(days=max(1, s['sport_days_ahead']))
+        entrants = None
+        for season in sorted({now.year, ahead.year}):
+            for race in sport_http_get(f'{F1_API}/{season}.json')['MRData']['RaceTable']['Races']:
+                start = api_time(race['date'], race.get('time'))
+                quali = race.get('Qualifying') or {}
+                quali_start = api_time(quali['date'], quali.get('time')) if quali.get('date') else start - timedelta(days=1)
+                base = f'f1:{season}:{race["round"]}'
+                name = race['raceName'].replace('Grand Prix', 'GP')
+                where = f'{race["Circuit"]["circuitName"]}, {race["Circuit"]["Location"]["country"]}'
+                markets = [('race', start, f'F1 {name}: kto wygra wyścig?', 'Zwycięzca wyścigu'),
+                           ('team', start, f'F1 {name}: który zespół wygra?', 'Zespół zwycięzcy wyścigu'),
+                           ('pole', quali_start, f'F1 {name}: pole position', 'Najszybszy w kwalifikacjach')]
+                for market, closes, title, what in markets:
+                    if not now < closes <= ahead:
+                        continue
+                    if entrants is None:
+                        entrants = f1_entrants(season)
+                    drivers, teams = entrants
+                    if not drivers:
+                        continue
+                    options = teams + [('_other', 'inny zespół')] if market == 'team' else drivers + [('_other', 'inny kierowca')]
+                    sport_bet_upsert(f'{base}:{market}', title,
+                                     f'{what} · {where} · start {when_label(closes)} · rozliczy się samo po oficjalnym wyniku',
+                                     closes, options)
+        # rozliczenie: zakłady po starcie, nierozliczone albo świeżo rozliczone (gdyby wynik poprawiono)
+        results_cache = {}
+        recent = now - timedelta(days=3)
+        for bet in Bet.query.filter(Bet.ext_key.like('f1:%'), Bet.status != 'anulowany', Bet.closes_at <= now,
+                                    db.or_(Bet.status == 'otwarty', Bet.resolved_at >= recent)).all():
+            _, season, rnd, market = bet.ext_key.split(':')
+            kind = 'qualifying' if market == 'pole' else 'results'
+            if (season, rnd, kind) not in results_cache:
+                races = sport_http_get(f'{F1_API}/{season}/{rnd}/{kind}.json')['MRData']['RaceTable']['Races']
+                rows = races[0].get('QualifyingResults' if kind == 'qualifying' else 'Results', []) if races else []
+                results_cache[(season, rnd, kind)] = next((r for r in rows if r.get('position') == '1'), None)
+            first = results_cache[(season, rnd, kind)]
+            if first:
+                key = first['Constructor']['constructorId'] if market == 'team' else first['Driver']['driverId']
+                sport_resolve(bet, f1_code(key))
+
+    def cl_outcome(score):
+        """Wynik po 90 minutach: 'home' / 'draw' / 'away' (przy dogrywce/karnych football-data daje regularTime)."""
+        part = score.get('regularTime') if score.get('duration') not in (None, 'REGULAR') and score.get('regularTime') \
+            else score.get('fullTime')
+        home, away = (part or {}).get('home'), (part or {}).get('away')
+        if home is None or away is None:
+            return None
+        return 'home' if home > away else 'away' if away > home else 'draw'
+
+    def cl_sync(now, token):
+        s = site_settings()
+        days = min(7, max(1, s['sport_days_ahead']))       # darmowy plan: zakres dat najwyżej 10 dni
+        url = f'{CL_API}?dateFrom={(now - timedelta(days=3)).date()}&dateTo={(now + timedelta(days=days)).date()}'
+        for m in sport_http_get(url, {'X-Auth-Token': token}).get('matches', []):
+            home = (m.get('homeTeam') or {}).get('shortName') or (m.get('homeTeam') or {}).get('name')
+            away = (m.get('awayTeam') or {}).get('shortName') or (m.get('awayTeam') or {}).get('name')
+            if not home or not away:
+                continue                 # para pucharowa jeszcze nieznana
+            key, status = f'cl:{m["id"]}', m.get('status')
+            start = datetime.fromisoformat(m['utcDate'].rstrip('Z'))
+            stage = CL_STAGES.get(m.get('stage'), 'Liga Mistrzów')
+            if status in ('SCHEDULED', 'TIMED', 'POSTPONED') and start > now:
+                sport_bet_upsert(key, f'LM ({stage}): {home} vs {away}',
+                                 f'Liga Mistrzów · {stage} · start {when_label(start)} · liczy się wynik po 90 minutach '
+                                 f'(bez dogrywki i karnych) · rozliczy się samo',
+                                 start, [('home', f'wygra {home}'), ('draw', 'remis'), ('away', f'wygra {away}')])
+                continue
+            bet = Bet.query.filter_by(ext_key=key).first()
+            if not bet or bet.status == 'anulowany':
+                continue
+            if status == 'FINISHED':
+                outcome = cl_outcome(m.get('score') or {})
+                if outcome:
+                    sport_resolve(bet, outcome)
+            elif status == 'CANCELLED':
+                bet_cancel(bet)
+
+    def sport_sync(now=None):
+        now = now or datetime.utcnow()
+        s = site_settings()
+        if s['sport_f1_on']:
+            try:
+                f1_sync(now)
+            except Exception as e:      # API nie odpowiada / zmienił się format - spróbujemy następnym razem
+                db.session.rollback()
+                app.logger.warning('Bukmacher F1: %s', e)
+        token = os.getenv('FOOTBALL_DATA_TOKEN')
+        if s['sport_cl_on'] and token:
+            try:
+                cl_sync(now, token)
+            except Exception as e:
+                db.session.rollback()
+                app.logger.warning('Bukmacher LM: %s', e)
+
+    def sport_sync_maybe():
+        """Co sport_sync_minutes jeden worker (dzierżawa w site_setting) sprawdza terminarz i wyniki - w tle,
+        żeby strona nie czekała na zewnętrzne API."""
+        s = site_settings()
+        if not (s['sport_f1_on'] or (s['sport_cl_on'] and os.getenv('FOOTBALL_DATA_TOKEN'))):
+            return
+        now = datetime.utcnow()
+        row = db.session.get(SiteSetting, 'sport_synced_at')
+        try:
+            last = datetime.fromisoformat(row.value) if row and row.value else None
+        except ValueError:
+            last = None
+        if last and now - last < timedelta(minutes=max(5, s['sport_sync_minutes'])):
+            return
+        try:
+            if row is None:
+                db.session.add(SiteSetting(key='sport_synced_at', value=now.isoformat()))
+                db.session.commit()
+            elif not SiteSetting.query.filter_by(key='sport_synced_at', value=row.value) \
+                    .update({SiteSetting.value: now.isoformat()}, synchronize_session=False):
+                db.session.rollback()
+                return                  # inny worker był szybszy
+            else:
+                db.session.commit()
+        except (IntegrityError, OperationalError):
+            db.session.rollback()
+            return
+
+        def run():
+            with app.app_context():
+                try:
+                    sport_sync()
+                finally:
+                    db.session.remove()
+        threading.Thread(target=run, daemon=True).start()
+
     def bet_can_resolve(bet):
         if bet.kind == 'fifa' or bet.status != 'otwarty':
             return False
         if current_user.is_admin != "0":
             return True
+        if bet.kind == 'sport':
+            return False                # sport rozlicza się sam; ręcznie tylko admin (gdyby API padło)
         return bet.created_by == current_user.id and \
             not BetStake.query.filter_by(bet_id=bet.id, user_id=current_user.id).first()
 
@@ -5048,13 +5281,18 @@ def create_app():
         if blocked:
             return blocked
         bets_sync_fifa()
+        sport_sync_maybe()
         active = Bet.query.filter_by(status='otwarty').order_by(Bet.closes_at.is_(None), Bet.closes_at, Bet.id.desc()).all()
         views = [bet_view(b, current_user.id) for b in active]
+        open_views = [v for v in views if v['open']]
+        categories = [(key, name, [v for v in open_views if v['bet'].category == key]) for key, name in BET_CATEGORIES]
         done = Bet.query.filter(Bet.status != 'otwarty').order_by(Bet.resolved_at.desc()).limit(10).all()
-        return render_template('zaklady.html', open_bets=[v for v in views if v['open']],
+        s = site_settings()
+        return render_template('zaklady.html', categories=categories, any_open=bool(open_views),
                                waiting=[v for v in views if not v['open']],
                                done=[bet_view(b, current_user.id) for b in done], ranking=bets_ranking(),
-                               money=user_money(current_user.id), statuses=BET_STATUSES)
+                               money=user_money(current_user.id), statuses=BET_STATUSES,
+                               cl_missing_token=s['sport_cl_on'] and not os.getenv('FOOTBALL_DATA_TOKEN'))
 
     @app.route('/zaklady/nowy', methods=['GET', 'POST'])
     @login_required
@@ -5182,7 +5420,8 @@ def create_app():
     def bet_resolve(bet_id):
         bet = bet_for_manage(bet_id)
         if not bet_can_resolve(bet):
-            flash('Ten zakład rozstrzyga admin (autor postawił w nim kasę albo to mecz FIFA - ten liczy się sam).', 'warning')
+            flash('Tego nie rozstrzygniesz: autor z własną stawką oddaje to adminowi, a mecze FIFA, F1 i Liga Mistrzów liczą się same.',
+                  'warning')
         elif bet_settle(bet, request.form.get('option_id', type=int), current_user.id):
             flash('Rozstrzygnięte - wypłaty poszły na konta. 🏁', 'success')
         else:
@@ -6548,6 +6787,8 @@ def create_app():
     @login_required
     def activity_list():
         """Sam kawałek HTML z listą - strona główna odświeża nim kartę „Co się dzieje” co minutę."""
+        if site_settings()['bets_on']:
+            sport_sync_maybe()      # przy okazji (raz na sport_sync_minutes): wyniki F1 / LM rozliczają się bez wchodzenia na /zaklady
         return render_template('_activity.html',
                                activity=recent_activity(datetime.utcnow() - timedelta(days=3), limit=8))
 

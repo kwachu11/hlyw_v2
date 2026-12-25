@@ -15,16 +15,25 @@
     <p class="small text-muted">
         Stawiasz przeciwko ziomkom, nie przeciwko stronie: wygrani dzielą się kasą przegranych proporcjonalnie do stawek
         (prowizja {{ site.bets_fee }}% z kasy przegranych znika z gry). Kurs ×2,00 = za każdy postawiony 1 $ wraca 2 $ -
-        zmienia się, dopóki ludzie stawiają. Mecze FIFA z trwających turniejów pojawiają się tu same i rozliczają po wpisaniu wyniku.
+        zmienia się, dopóki ludzie stawiają. Mecze turnieju FIFA, wyścigi F1 i mecze Ligi Mistrzów pojawiają się tu same,
+        przyjmowanie stawek kończy się w chwili startu, a rozliczenie idzie samo po oficjalnym wyniku.
     </p>
 
+    {% if cl_missing_token and current_user.is_admin != "0" %}
+    <div class="alert alert-info small">⭐ Liga Mistrzów czeka na klucz: załóż darmowe konto na football-data.org i wpisz
+        <code>FOOTBALL_DATA_TOKEN=...</code> do <code>.env</code> na serwerze (po przeładowaniu mecze pojawią się same). Widzi to tylko admin.</div>
+    {% endif %}
+    {% for key, name, items in categories %}
+    {% if items %}
+    <h3 class="hl-section-title">{{ name }}</h3>
+    <div class="row">{% for v in items %}{% include '_zaklad_karta.html' %}{% endfor %}</div>
+    {% endif %}
+    {% endfor %}
+    {% if not any_open %}
     <h3 class="hl-section-title">🟢 Można stawiać</h3>
-    <div class="row">
-        {% for v in open_bets %}{% include '_zaklad_karta.html' %}{% else %}
-        <div class="col-12 mb-3 text-muted">Nic nie jest otwarte - <a href="{{ url_for('bet_new') }}">wystaw pierwszy zakład</a>
-            (np. „Czy Menio przyjdzie w sobotę?”).</div>
-        {% endfor %}
-    </div>
+    <p class="text-muted">Nic nie jest otwarte - <a href="{{ url_for('bet_new') }}">wystaw pierwszy zakład</a>
+        (np. „Czy Menio przyjdzie w sobotę?”). Wyścigi F1 i mecze Ligi Mistrzów pojawiają się tu same na kilka dni przed startem.</p>
+    {% endif %}
 
     {% if waiting %}
     <h3 class="hl-section-title">⏳ Czekają na wynik</h3>
