@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4" style="max-width: 720px">
+    <a href="{{ url_for('bets') }}" class="small">← wszystkie zakłady</a>
+    <h2 class="mt-1">🎲 Wystaw zakład</h2>
+    <p class="small text-muted">O cokolwiek: kto przyjdzie, kto wygra, ile czegoś będzie. Zakład rozstrzygasz Ty (jeśli sam w nim nie postawisz)
+        albo admin - więc pisz tak, żeby wynik dało się jednoznacznie sprawdzić.</p>
+    <form method="post" class="card">
+        <div class="card-body">
+            <div class="form-group">
+                <label for="title"><b>O co jest zakład?</b></label>
+                <input type="text" id="title" name="title" class="form-control" maxlength="150" required
+                       placeholder="np. Czy Menio przyjdzie w sobotę przed 20:00?" value="{{ form.title }}">
+            </div>
+            <div class="form-group">
+                <label for="description">Szczegóły (opcjonalnie)</label>
+                <textarea id="description" name="description" class="form-control" rows="2" maxlength="500"
+                          placeholder="np. liczy się wejście do mieszkania, nie wiadomość „już jadę”">{{ form.description }}</textarea>
+            </div>
+            <div class="form-group">
+                <label><b>Odpowiedzi</b> (2-{{ max_options }})</label>
+                <div id="hl-bet-options">
+                    {% for o in form.options %}
+                    <input type="text" name="option" class="form-control mb-2" maxlength="100" value="{{ o }}"
+                           placeholder="{{ ['np. tak', 'np. nie', 'np. spóźni się'][loop.index0] if loop.index0 < 3 else 'odpowiedź' }}">
+                    {% endfor %}
+                </div>
+                <button type="button" id="hl-bet-add" class="btn btn-sm btn-outline-secondary" style="width: auto">+ odpowiedź</button>
+            </div>
+            <div class="form-group">
+                <label for="closes_at"><b>Stawki przyjmowane do</b></label>
+                <input type="datetime-local" id="closes_at" name="closes_at" class="form-control" style="max-width: 260px" required value="{{ form.closes_at }}">
+                <small class="form-text text-muted">Najwcześniej za 5 minut, najpóźniej za {{ max_days }} dni. Wynik podajesz po tym czasie
+                    (albo wcześniej - wtedy stawki od razu się zamykają).</small>
+            </div>
+            <button class="btn btn-warning">Wystaw zakład</button>
+        </div>
+    </form>
+</div>
+<script>
+(function () {
+    var box = document.getElementById('hl-bet-options'), add = document.getElementById('hl-bet-add'), max = {{ max_options }};
+    function refresh() { add.style.display = box.children.length >= max ? 'none' : ''; }
+    add.addEventListener('click', function () {
+        var input = document.createElement('input');
+        input.type = 'text'; input.name = 'option'; input.maxLength = 100;
+        input.className = 'form-control mb-2'; input.placeholder = 'odpowiedź';
+        box.appendChild(input); input.focus(); refresh();
+    });
+    refresh();
+})();
+</script>
+{% endblock %}

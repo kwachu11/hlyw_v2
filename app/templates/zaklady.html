@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between hl-gap mb-3">
+        <h2 class="mb-0">🎲 Bukmacher HLYW</h2>
+        <div class="d-flex hl-gap align-items-center">
+            <span class="small">Twoja kasa: <span class="hl-cash-amount">${{ money|money }}</span></span>
+            <a href="{{ url_for('bet_new') }}" class="btn btn-warning">+ Wystaw zakład</a>
+        </div>
+    </div>
+    {% if not site.bets_on %}
+    <div class="alert alert-warning">Bukmacher jest zamknięty w /panel - widzisz go tylko jako admin.</div>
+    {% endif %}
+    <p class="small text-muted">
+        Stawiasz przeciwko ziomkom, nie przeciwko stronie: wygrani dzielą się kasą przegranych proporcjonalnie do stawek
+        (prowizja {{ site.bets_fee }}% z kasy przegranych znika z gry). Kurs ×2,00 = za każdy postawiony 1 $ wraca 2 $ -
+        zmienia się, dopóki ludzie stawiają. Mecze FIFA z trwających turniejów pojawiają się tu same i rozliczają po wpisaniu wyniku.
+    </p>
+
+    <h3 class="hl-section-title">🟢 Można stawiać</h3>
+    <div class="row">
+        {% for v in open_bets %}{% include '_zaklad_karta.html' %}{% else %}
+        <div class="col-12 mb-3 text-muted">Nic nie jest otwarte - <a href="{{ url_for('bet_new') }}">wystaw pierwszy zakład</a>
+            (np. „Czy Menio przyjdzie w sobotę?”).</div>
+        {% endfor %}
+    </div>
+
+    {% if waiting %}
+    <h3 class="hl-section-title">⏳ Czekają na wynik</h3>
+    <div class="row">{% for v in waiting %}{% include '_zaklad_karta.html' %}{% endfor %}</div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-lg-7 mb-3">
+            <h3 class="hl-section-title">🏁 Ostatnio rozstrzygnięte</h3>
+            <div class="row">
+                {% for v in done %}{% include '_zaklad_karta.html' %}{% else %}
+                <div class="col-12 text-muted">Jeszcze nic.</div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="col-lg-5 mb-3">
+            <h3 class="hl-section-title">🏆 Najlepsi typerzy</h3>
+            <ul class="list-group">
+                {% for r in ranking %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>{{ ['🥇', '🥈', '🥉'][loop.index0] if loop.index <= 3 else loop.index ~ '.' }}
+                        <a href="{{ url_for('profil', user_id=r.user.id) }}">{{ r.user.username }}</a>{{ crown(r.user.id) }}
+                        <span class="small text-muted">· {{ r.bets|plural('zakład', 'zakłady', 'zakładów') }}</span></span>
+                    <b style="color: {{ 'var(--gta-green)' if r.net > 0 else '#ff6b6b' if r.net < 0 else 'inherit' }}">{{ '+' if r.net > 0 }}{{ r.net|money }} $</b>
+                </li>
+                {% else %}
+                <li class="list-group-item text-muted">Ranking ruszy po pierwszym rozstrzygniętym zakładzie.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

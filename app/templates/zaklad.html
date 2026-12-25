@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% set b = v.bet %}
+<div class="container mt-4">
+    <a href="{{ url_for('bets') }}" class="small">← wszystkie zakłady</a>
+    <div class="d-flex flex-wrap align-items-center justify-content-between hl-gap mb-2 mt-1">
+        <h2 class="mb-0">{{ '⚽' if b.kind == 'fifa' else '🎲' }} {{ b.title }}</h2>
+        <span class="hl-cash-amount" style="font-size: 1.5rem" title="cała pula">${{ v.total|money }}</span>
+    </div>
+    <div class="small text-muted mb-3">
+        {% if b.kind == 'fifa' %}Mecz turnieju FIFA - rozliczy się sam po wpisaniu wyniku.
+        {% elif b.author %}Wystawił(a) <a href="{{ url_for('profil', user_id=b.author.id) }}">{{ b.author.username }}</a> {{ b.created_at|when }}.{% endif %}
+        {{ statuses[b.status] }}
+        {% if b.status == 'otwarty' %}
+            · {% if v.open %}{% if b.closes_at %}stawki przyjmowane do {{ b.closes_at|when }}{% else %}stawki do wpisania wyniku{% endif %}{% else %}stawki zamknięte, czeka na wynik{% endif %}
+        {% elif b.resolved_at %}· {{ b.resolved_at|when }}{% endif %}
+    </div>
+    {% if b.description %}<p style="white-space: pre-line">{{ b.description }}</p>{% endif %}
+
+    <div class="row">
+        <div class="col-lg-7 mb-3">
+            {% for o in v.options %}
+            <div class="card mb-2 {{ 'border-success' if o.won }}">
+                <div class="card-body py-2">
+                    <div class="d-flex justify-content-between align-items-center hl-gap">
+                        <b>{{ '✅ ' if o.won }}{{ o.label }}{% if v.mine and v.mine.option_id == o.id %} <span class="badge badge-warning">Twój typ</span>{% endif %}</b>
+                        <span class="text-nowrap">{{ o.pool|money }} $ · {% if o.odds %}<b>×{{ '%.2f'|format(o.odds) }}</b>{% else %}<span class="text-muted">nikt jeszcze</span>{% endif %}</span>
+                    </div>
+                    <div class="progress mt-1" style="height: 6px"><div class="progress-bar {{ 'bg-success' if o.won else 'bg-warning' }}" style="width: {{ o.share }}%"></div></div>
+                </div>
+            </div>
+            {% endfor %}
+
+            {% if v.open %}
+                {% if not can_bet %}
+                <p class="text-muted">Admin wyłączył Ci stawianie zakładów.</p>
+                {% else %}
+                <form method="post" action="{{ url_for('bet_stake', bet_id=b.id) }}" class="card mt-3">
+                    <div class="card-body">
+                        <div class="mb-2"><b>{{ 'Dokładasz do swojego typu' if v.mine else 'Twój typ' }}</b> · masz <span class="hl-cash-amount">${{ money|money }}</span></div>
+                        {% for o in v.options %}
+                        {% set locked = (v.mine and v.mine.option_id != o.id) or o.id not in allowed %}
+                        <label class="d-block {{ 'text-muted' if locked }}">
+                            <input type="radio" name="option_id" value="{{ o.id }}" {{ 'disabled' if locked }}
+                                   {{ 'checked' if (v.mine and v.mine.option_id == o.id) or (allowed|length == 1 and o.id in allowed) }} required>
+                            {{ o.label }}</label>
+                        {% endfor %}
+                        <div class="d-flex flex-wrap hl-gap align-items-center mt-2">
+                            <input type="number" name="amount" class="form-control" style="max-width: 160px" min="{{ min_stake }}"
+                                   max="{{ max_stake }}" step="1" placeholder="stawka $" required>
+                            {% for q in [100, 1000, 5000] %}
+                            <button type="button" class="btn btn-sm btn-outline-secondary hl-stake-quick" data-amount="{{ q }}" style="width: auto">{{ q|money }}</button>
+                            {% endfor %}
+                            <button class="btn btn-warning" style="width: auto">Stawiam</button>
+                        </div>
+                        <div class="small text-muted mt-2">Od {{ min_stake|money }} $ do łącznie {{ max_stake|money }} $ w jednym zakładzie.
+                            W jednym zakładzie stawiasz tylko na jedną odpowiedź (możesz dokładać).
+                            {% if allowed|length == 1 and b.kind == 'fifa' %}Grasz w tym meczu - możesz stawiać tylko na siebie.{% endif %}</div>
+                    </div>
+                </form>
+                {% endif %}
+            {% endif %}
+
+            {% if v.mine %}
+            <div class="alert alert-secondary mt-3 mb-0">Postawione: <b>{{ v.mine.amount|money }} $</b>
+                {% if v.mine.payout is not none %} · wypłata: <b>{{ v.mine.payout|money }} $</b>
+                ({{ '+' if v.mine.payout >= v.mine.amount }}{{ (v.mine.payout - v.mine.amount)|money }} $){% endif %}</div>
+            {% endif %}
+
+            {% if can_resolve or (current_user.is_admin != "0") or (b.created_by == current_user.id and b.status == 'otwarty') %}
+            <div class="card mt-3">
+                <div class="card-header">🔧 Zarządzanie</div>
+                <div class="card-body">
+                    {% if can_resolve %}
+                    <form method="post" action="{{ url_for('bet_resolve', bet_id=b.id) }}" class="mb-2">
+                        <div class="mb-1">Co się stało? Wybór od razu wypłaca kasę zwycięzcom.</div>
+                        <div class="d-flex flex-wrap hl-gap">
+                        {% for o in v.options %}
+                        <button name="option_id" value="{{ o.id }}" class="btn btn-sm btn-success" style="width: auto">🏁 {{ o.label }}</button>
+                        {% endfor %}
+                        </div>
+                    </form>
+                    {% elif b.status == 'otwarty' and b.kind == 'wlasny' %}
+                    <p class="small text-muted">Masz kasę w tym zakładzie, więc rozstrzyga go admin.</p>
+                    {% endif %}
+                    <div class="d-flex flex-wrap hl-gap">
+                        {% if v.open and (b.kind == 'wlasny' or current_user.is_admin != "0") %}
+                        <form method="post" action="{{ url_for('bet_close', bet_id=b.id) }}"><button class="btn btn-sm btn-outline-warning" style="width: auto">⏹ Zamknij stawki teraz</button></form>
+                        {% endif %}
+                        {% if b.status == 'rozliczony' and b.kind == 'wlasny' and current_user.is_admin != "0" %}
+                        <form method="post" action="{{ url_for('bet_undo', bet_id=b.id) }}"><button class="btn btn-sm btn-outline-secondary" style="width: auto">↩️ Cofnij rozliczenie</button></form>
+                        {% endif %}
+                        {% if b.status != 'anulowany' %}
+                        <form method="post" action="{{ url_for('bet_cancel_route', bet_id=b.id) }}"><button class="btn btn-sm btn-outline-danger" style="width: auto">❌ Anuluj (zwrot stawek)</button></form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-5 mb-3">
+            <h3 class="hl-section-title">💸 Kto ile postawił</h3>
+            <ul class="list-group">
+                {% for s in stakes %}
+                <li class="list-group-item d-flex justify-content-between align-items-center hl-gap">
+                    <span>{% if s.user %}<a href="{{ url_for('profil', user_id=s.user.id) }}">{{ s.user.username }}</a>{{ crown(s.user.id) }}{% endif %}
+                        <span class="small text-muted">→ {{ s.option.label if s.option }} · {{ s.created_at|when }}</span></span>
+                    <span class="text-nowrap"><b>{{ s.amount|money }} $</b>{% if s.payout is not none and b.status == 'rozliczony' %}
+                        <span class="small" style="color: {{ 'var(--gta-green)' if s.payout > s.amount else '#ff6b6b' if s.payout < s.amount else 'inherit' }}">→ {{ s.payout|money }} $</span>{% endif %}</span>
+                </li>
+                {% else %}
+                <li class="list-group-item text-muted">Nikt jeszcze nie postawił - bądź pierwszy.</li>
+                {% endfor %}
+            </ul>
+            <p class="small text-muted mt-2">Prowizja: {{ fee }}% z kasy przegranych. Jak nikt nie trafi, wszyscy dostają zwrot.
+                Anulowany zakład = zwrot stawek.</p>
+        </div>
+    </div>
+</div>
+<script>
+document.querySelectorAll('.hl-stake-quick').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var input = btn.closest('form').querySelector('input[name=amount]');
+        input.value = (parseInt(input.value, 10) || 0) + parseInt(btn.dataset.amount, 10);
+    });
+});
+</script>
+{% endblock %}

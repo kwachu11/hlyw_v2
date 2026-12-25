@@ -1,0 +1,29 @@
+{# karta zakładu na liście /zaklady - v = bet_view() #}
+{% set b = v.bet %}
+<div class="col-md-6 mb-3">
+    <a href="{{ url_for('bet_detail', bet_id=b.id) }}" class="card h-100 text-reset text-decoration-none hl-bet-card">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start hl-gap">
+                <h5 class="mb-1">{{ '⚽' if b.kind == 'fifa' else '🎲' }} {{ b.title }}</h5>
+                <span class="hl-cash-amount text-nowrap">${{ v.total|money }}</span>
+            </div>
+            <div class="small text-muted mb-2">
+                {% if b.kind == 'fifa' %}mecz turnieju FIFA{% elif b.author %}wystawił(a) {{ b.author.username }}{% endif %}
+                · {{ v.people|plural('osoba', 'osoby', 'osób') }}
+                {% if b.status == 'otwarty' %}
+                    · {% if v.open %}{% if b.closes_at %}stawki do {{ b.closes_at|when }}{% else %}stawki do wyniku meczu{% endif %}{% else %}<b>czeka na wynik</b>{% endif %}
+                {% else %}· {{ statuses[b.status] }}{% endif %}
+            </div>
+            {% for o in v.options %}
+            <div class="d-flex justify-content-between small {{ 'font-weight-bold' if o.won }}">
+                <span>{{ '✅ ' if o.won }}{{ o.label }}{% if v.mine and v.mine.option_id == o.id %} <span class="badge badge-warning">Twój typ</span>{% endif %}</span>
+                <span class="text-nowrap">{% if o.odds %}×{{ '%.2f'|format(o.odds) }}{% else %}–{% endif %}</span>
+            </div>
+            <div class="progress mb-1" style="height: 4px"><div class="progress-bar bg-warning" style="width: {{ o.share }}%"></div></div>
+            {% endfor %}
+            {% if v.mine %}
+            <div class="small mt-2">Postawione: <b>{{ v.mine.amount|money }} $</b>{% if v.mine.payout is not none %} · wypłata <b>{{ v.mine.payout|money }} $</b>{% endif %}</div>
+            {% endif %}
+        </div>
+    </a>
+</div>

@@ -177,6 +177,12 @@ SITE_SETTINGS = [
     ('reward_limit_szlug', 'int', 0, 'Szlugi: najwięcej na osobę w ciągu 30 dni (0 = bez limitu)', 'Nagrody za kasę'),
     ('reward_game_share', 'int', 50, 'Ile % wartości odebranych nagród trzeba zarobić w grach (reszta może być z kasyna; 0 = bez wymogu)',
      'Nagrody za kasę'),
+    ('bets_on', 'bool', True, 'Bukmacher otwarty (zamknięty widzi tylko admin)', 'Bukmacher'),
+    ('bets_fee', 'int', 10, 'Prowizja w % - zabierana tylko z kasy przegranych (znika z gry)', 'Bukmacher'),
+    ('bets_min_stake', 'int', 10, 'Najmniejsza stawka $', 'Bukmacher'),
+    ('bets_max_stake', 'int', 50000, 'Najwięcej $, ile jedna osoba może łącznie postawić w jednym zakładzie', 'Bukmacher'),
+    ('bets_max_open', 'int', 5, 'Ile otwartych własnych zakładów może mieć naraz jedna osoba (admin bez limitu)', 'Bukmacher'),
+    ('bets_feed_min', 'int', 1000, 'Postawienie od tylu $ trafia do „Co się dzieje” (nowe zakłady i wyniki zawsze)', 'Bukmacher'),
     ('print_status_mail', 'bool', True, 'Mail do autora propozycji przy każdej zmianie statusu', 'Druk 3D'),
     ('ai_on', 'bool', True, 'Czat Hlyw AI włączony (wyłączony widzi tylko admin)', 'Hlyw AI i Hlywionerzy'),
     ('ai_daily_limit', 'int', 60, 'Czat: najwięcej wiadomości na osobę dziennie (0 = bez limitu)', 'Hlyw AI i Hlywionerzy'),
@@ -306,6 +312,7 @@ MENU_ITEMS = {
     'activity': ('⚡ Ostatnia aktywność', 'activity', ('/aktywnosc',), None),
     'casino': ('🎰 Kasyno', 'casino', ('/kasyno',), None),
     'rewards': ('🍺 Nagrody', 'rewards', ('/nagrody',), None),
+    'bets': ('🎲 Bukmacher', 'bets', ('/zaklady',), None),
     'print': ('🖨️ Druk 3D', 'print_list', ('/druk3d',), 'print'),
     'reports': ('Zgłoszenia', 'view_report_list', ('/report',), None),
     'users': ('Użytkownicy', 'users', ('/users',), None),
@@ -326,6 +333,7 @@ USER_PERMISSIONS = [
       'poker_action_route', 'poker_state_route'}, set()),
     ('rewards', '🍺 Nagrody za kasę', 'odbieranie piwa i szlugów za kasę $ (sklep dalej widzi)',
      {'reward_claim', 'reward_cancel'}, set()),
+    ('bets', '🎲 Bukmacher', 'stawianie i wystawianie zakładów (oglądać może)', {'bet_stake'}, {'bet_new'}),
     ('camera', '📷 Oglądanie kamery', 'strona kamery z podglądem drukarki i czatem',
      {'camera', 'user_active', 'get_active_users', 'drukarka_okladka', 'drukarka_swiatlo', 'drukarka_wydruki'}, set()),
     ('chat', '💬 Pisanie na czacie', 'wiadomości i pliki na czacie (czytać może)',
@@ -353,7 +361,7 @@ for _key, _name, _desc, _always, _post in USER_PERMISSIONS:
 MENU_PERMISSION = {'camera': 'camera', 'casino': 'casino', 'ai': 'ai'}   # zakładki menu chowane bez uprawnienia
 
 MENU_DEFAULT_LAYOUT = [{'key': k} for k in ('home', 'albums', 'news', 'games', 'camera', 'calendar', 'hof', 'upgrades', 'quiz')] + \
-    [{'group': 'Dodatki', 'items': [{'key': k} for k in ('casino', 'rewards', 'activity', 'print', 'reports', 'users')]}]
+    [{'group': 'Dodatki', 'items': [{'key': k} for k in ('casino', 'bets', 'rewards', 'activity', 'print', 'reports', 'users')]}]
 
 # Nagrody za kasę $ (/nagrody): klucz -> (nazwa, ikona, opis). Ceny, stan i limity w /panel (reward_price_/stock_/limit_<klucz>).
 # Ceny proporcjonalne do sklepowych (1 zł = 1 000 $), 4-pak trochę taniej niż 4 pojedyncze - opłaca się odkładać.
@@ -364,6 +372,9 @@ REWARDS = {
 }
 REWARD_STATUSES = {'zamowione': '⏳ czeka na odbiór', 'wydane': '✅ odebrane', 'anulowane': '❌ anulowane'}
 REWARD_LIMIT_DAYS = 30
+BET_MAX_OPTIONS = 6       # własny zakład: 2-6 odpowiedzi
+BET_MAX_DAYS = 60         # zamknięcie najpóźniej za tyle dni
+BET_STATUSES = {'otwarty': '🟢 otwarty', 'rozliczony': '🏁 rozliczony', 'anulowany': '❌ anulowany'}
 MENU_MAX_GROUPS = 8
 
 # Zdjęcia propozycji druku 3D: 'wydruk' = gotowy wydruk (admin: kamera drukarki, chmura Bambu, plik),
@@ -532,7 +543,7 @@ LOADING_TIPS = [
 # Turniej Trackmania (wydarzenie z "trackmania" w tytule): punkty za miejsce na każdej trasie, jak w F1
 TM_POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
 # Rodzaje aktywności, o których przychodzą powiadomienia (gry pomijamy - byłoby ich za dużo)
-NOTIFY_KINDS = {'news', 'event', 'chat', 'photos', 'upgrade', 'tm', 'user', 'camera', 'album', 'match', 'print'}
+NOTIFY_KINDS = {'news', 'event', 'chat', 'photos', 'upgrade', 'tm', 'user', 'camera', 'album', 'match', 'print', 'bet'}
 CAMERA_VISIT_GAP = timedelta(minutes=2)   # dłuższa przerwa w oglądaniu kamery = nowe wejście
 CAMERA_STREAM_URL = 'https://rtsp.me/embed/62bBnQNN'   # zapasowy player kamery (rtsp.me), gdy brak CAMERA_STREAM_URL w .env
 # z CAMERA_STREAM_URL w .env (np. https://drukarka.hlyw.pl/api/ws?src=kamera) kamera idzie przez go2rtc na malince, jak drukarka
@@ -1379,6 +1390,47 @@ def create_app():
         handled_by = db.Column(db.Integer, nullable=True)
         user = db.relationship('User')
 
+    class Bet(db.Model):
+        """Zakład u Bukmachera (/zaklady): wspólna pula - zwycięzcy dzielą kasę przegranych (minus prowizja bets_fee).
+        kind 'wlasny' = wystawiony przez gracza (rozstrzyga admin albo autor bez własnej stawki), 'fifa' = mecz turnieju
+        (match_id, ref = 'id_gospodarza:id_gościa'), rozliczany sam po wpisaniu wyniku. Stawki i wypłaty idą przez
+        portfel kasyna (CasinoWallet.balance), więc liczą się w kasie jak wynik kasyna."""
+        id = db.Column(db.Integer, primary_key=True)
+        title = db.Column(db.String(150), nullable=False)
+        description = db.Column(db.String(500))
+        kind = db.Column(db.String(10), nullable=False, default='wlasny')
+        match_id = db.Column(db.Integer, nullable=True, unique=True)
+        ref = db.Column(db.String(50))
+        created_by = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+        created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+        closes_at = db.Column(db.DateTime, nullable=True)      # UTC; po nim nie da się już stawiać (None = do wyniku meczu)
+        status = db.Column(db.String(12), nullable=False, default='otwarty', index=True)   # otwarty / rozliczony / anulowany
+        winner_option_id = db.Column(db.Integer, nullable=True)
+        resolved_at = db.Column(db.DateTime, nullable=True)
+        resolved_by = db.Column(db.Integer, nullable=True)
+        author = db.relationship('User')
+        options = db.relationship('BetOption', backref='bet', order_by='BetOption.position', cascade='all, delete-orphan')
+        stakes = db.relationship('BetStake', backref='bet', cascade='all, delete-orphan')
+
+    class BetOption(db.Model):
+        id = db.Column(db.Integer, primary_key=True)
+        bet_id = db.Column(db.Integer, db.ForeignKey('bet.id'), nullable=False, index=True)
+        label = db.Column(db.String(100), nullable=False)
+        code = db.Column(db.String(10))          # mecze FIFA: home / draw / away
+        position = db.Column(db.Integer, nullable=False, default=0)
+
+    class BetStake(db.Model):
+        """Postawienie (jedna osoba może dokładać, ale tylko na jedną odpowiedź w zakładzie). payout = wypłata po rozliczeniu."""
+        id = db.Column(db.Integer, primary_key=True)
+        bet_id = db.Column(db.Integer, db.ForeignKey('bet.id'), nullable=False, index=True)
+        option_id = db.Column(db.Integer, db.ForeignKey('bet_option.id'), nullable=False)
+        user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+        amount = db.Column(db.Integer, nullable=False)
+        payout = db.Column(db.Integer, nullable=True)
+        created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+        user = db.relationship('User')
+        option = db.relationship('BetOption')
+
     class PokerTable(db.Model):
         """Wspólny stół pokera: cały stan w JSON (miejsca, rozdanie, talia). version = blokada optymistyczna -
         zapis tylko, gdy nikt w międzyczasie nie zmienił stołu (kilka workerów gunicorna)."""
@@ -1693,7 +1745,14 @@ def create_app():
         hidden = [k for k in (raw.get('hidden') if isinstance(raw, dict) and isinstance(raw.get('hidden'), list) else [])
                   if k in MENU_ITEMS and k not in used]
         used.update(hidden)
-        layout += [{'key': k} for k in MENU_ITEMS if k not in used]
+        # zakładki, których nie ma w zapisanym układzie (np. nowa w kodzie), idą do ostatniej grupy - na wierzchu
+        # rozpychałyby pasek (25.12.2026: Hlyw AI, Kasyno i Nagrody zawijały menu do drugiej linii)
+        missing = [{'key': k} for k in MENU_ITEMS if k not in used]
+        groups = [e for e in layout if 'group' in e]
+        if groups:
+            groups[-1]['items'] += missing
+        else:
+            layout += missing
         return layout, hidden
 
     def menu_layout():
@@ -1734,7 +1793,7 @@ def create_app():
                     'badge': badge}
 
         def allowed(e):     # zakładka bez uprawnienia (np. kamera wyłączona w /panel/uzytkownicy) znika z menu
-            for key, switch in (('ai', 'ai_on'), ('rewards', 'rewards_on')):
+            for key, switch in (('ai', 'ai_on'), ('rewards', 'rewards_on'), ('bets', 'bets_on')):
                 if e.get('key') == key and not site_settings()[switch] and \
                         not (current_user.is_authenticated and current_user.is_admin != "0"):
                     return False    # czat / sklep wyłączony w /panel - zakładkę widzi tylko admin
@@ -4780,6 +4839,357 @@ def create_app():
             flash(f'Wydane: {REWARDS.get(claim.reward, ("?",))[0]} dla {claim.user.username if claim.user else "?"}.', 'success')
         return redirect(url_for('rewards'))
 
+    # ===================== Bukmacher (/zaklady) =====================
+
+    def wallet_add(user_id, delta):
+        """Dopisanie / zdjęcie kasy bez warunku (wypłaty, zwroty, cofnięcie rozliczenia) - przez portfel kasyna."""
+        if delta:
+            casino_wallet(user_id)
+            casino_update(user_id, {CasinoWallet.balance: CasinoWallet.balance + delta})
+
+    def bet_match(bet):
+        return db.session.get(TournamentMatch, bet.match_id) if bet.kind == 'fifa' and bet.match_id else None
+
+    def bet_is_open(bet):
+        if bet.status != 'otwarty' or (bet.closes_at and bet.closes_at <= datetime.utcnow()):
+            return False
+        if bet.kind == 'fifa':
+            match = bet_match(bet)
+            return bool(match and match.home_score is None)
+        return True
+
+    def bet_pools(bet):
+        pools = dict.fromkeys((o.id for o in bet.options), 0)
+        for option_id, total in db.session.query(BetStake.option_id, func.sum(BetStake.amount)) \
+                .filter(BetStake.bet_id == bet.id).group_by(BetStake.option_id):
+            pools[option_id] = int(total or 0)
+        return pools
+
+    def bet_view(bet, user_id=None):
+        """Pule, kursy (ile $ wraca za 1 $ przy wygranej, gdyby nikt już nic nie dołożył) i moja stawka."""
+        pools = bet_pools(bet)
+        total = sum(pools.values())
+        fee = min(100, max(0, site_settings()['bets_fee']))
+        options = []
+        for o in bet.options:
+            pool = pools[o.id]
+            odds = 1 + (total - pool) * (100 - fee) / 100 / pool if pool else None
+            options.append({'id': o.id, 'label': o.label, 'code': o.code, 'pool': pool, 'odds': odds,
+                            'share': round(100 * pool / total) if total else 0, 'won': o.id == bet.winner_option_id})
+        mine = None
+        if user_id:
+            rows = BetStake.query.filter_by(bet_id=bet.id, user_id=user_id).all()
+            if rows:
+                mine = {'option_id': rows[0].option_id, 'amount': sum(r.amount for r in rows),
+                        'payout': None if any(r.payout is None for r in rows) else sum(r.payout for r in rows)}
+        people = db.session.query(func.count(func.distinct(BetStake.user_id))).filter(BetStake.bet_id == bet.id).scalar()
+        return {'bet': bet, 'options': options, 'total': total, 'mine': mine, 'people': people or 0,
+                'open': bet_is_open(bet), 'match': bet_match(bet)}
+
+    def bet_settle(bet, option_id, by=None):
+        """Rozliczenie: zwycięzcy dostają swoją stawkę + udział w kasie przegranych (minus prowizja) proporcjonalnie do stawki.
+        Nikt nie trafił = wszyscy dostają zwrot. Warunek na status - rozlicza tylko jeden worker."""
+        if not BetOption.query.filter_by(id=option_id, bet_id=bet.id).first():
+            return False
+        changed = Bet.query.filter_by(id=bet.id, status='otwarty').update(
+            {Bet.status: 'rozliczony', Bet.winner_option_id: option_id, Bet.resolved_at: datetime.utcnow(),
+             Bet.resolved_by: by}, synchronize_session=False)
+        db.session.commit()
+        if not changed:
+            return False
+        stakes = BetStake.query.filter_by(bet_id=bet.id).all()
+        win_total = sum(s.amount for s in stakes if s.option_id == option_id)
+        lose_total = sum(s.amount for s in stakes if s.option_id != option_id)
+        prize = lose_total - lose_total * min(100, max(0, site_settings()['bets_fee'])) // 100
+        for s in stakes:
+            if not win_total:
+                s.payout = s.amount
+            elif s.option_id == option_id:
+                s.payout = s.amount + prize * s.amount // win_total
+            else:
+                s.payout = 0
+            wallet_add(s.user_id, s.payout)
+        db.session.commit()
+        db.session.refresh(bet)
+        return True
+
+    def bet_unsettle(bet):
+        """Cofnięcie rozliczenia (poprawiony wynik meczu albo pomyłka admina): wypłaty wracają, zakład znów czeka."""
+        changed = Bet.query.filter_by(id=bet.id, status='rozliczony').update(
+            {Bet.status: 'otwarty', Bet.winner_option_id: None, Bet.resolved_at: None, Bet.resolved_by: None},
+            synchronize_session=False)
+        db.session.commit()
+        if not changed:
+            return False
+        for s in BetStake.query.filter_by(bet_id=bet.id).all():
+            wallet_add(s.user_id, -(s.payout or 0))
+            s.payout = None
+        db.session.commit()
+        db.session.refresh(bet)
+        return True
+
+    def bet_cancel(bet, by=None):
+        """Anulowanie: każdy dostaje z powrotem to, co postawił (po cofnięciu ewentualnego rozliczenia)."""
+        if bet.status == 'rozliczony':
+            bet_unsettle(bet)
+        changed = Bet.query.filter_by(id=bet.id, status='otwarty').update(
+            {Bet.status: 'anulowany', Bet.resolved_at: datetime.utcnow(), Bet.resolved_by: by}, synchronize_session=False)
+        db.session.commit()
+        if not changed:
+            return False
+        for s in BetStake.query.filter_by(bet_id=bet.id).all():
+            s.payout = s.amount
+            wallet_add(s.user_id, s.amount)
+        db.session.commit()
+        db.session.refresh(bet)
+        return True
+
+    def fifa_outcome(match):
+        if match.home_score is None or match.away_score is None:
+            return None
+        return 'home' if match.home_score > match.away_score else 'away' if match.away_score > match.home_score else 'draw'
+
+    def bets_sync_fifa():
+        """Mecze FIFA <-> zakłady: nowe mecze (obaj gracze znani, bez wyniku, turniej trwa) dostają zakład;
+        wpisany wynik rozlicza, poprawiony przelicza, skasowany cofa; zniknięty mecz albo inni gracze = zwrot stawek."""
+        try:
+            for match in TournamentMatch.query.join(Tournament, Tournament.id == TournamentMatch.tournament_id).filter(
+                    Tournament.started == True, Tournament.finished != True,     # noqa: E712
+                    TournamentMatch.home_score == None,                         # noqa: E711
+                    TournamentMatch.home_player_id != None, TournamentMatch.away_player_id != None).all():   # noqa: E711
+                if Bet.query.filter_by(match_id=match.id).first() or not match.home_player or not match.away_player:
+                    continue
+                round_name = ('liga' if match.tournament.is_league else 'grupa') if match.round == 'grupa' else match.round
+                bet = Bet(title=f'FIFA ({round_name}): {match.home_player.username} vs {match.away_player.username}',
+                          kind='fifa', match_id=match.id, ref=f'{match.home_player_id}:{match.away_player_id}')
+                bet.options = [BetOption(label=f'wygra {match.home_player.username}', code='home', position=0)]
+                if match.round == 'grupa':       # w pucharach nie ma remisów
+                    bet.options.append(BetOption(label='remis', code='draw', position=1))
+                bet.options.append(BetOption(label=f'wygra {match.away_player.username}', code='away', position=2))
+                db.session.add(bet)
+                try:
+                    db.session.commit()
+                except IntegrityError:          # inny worker właśnie go dodał
+                    db.session.rollback()
+            recent = datetime.utcnow() - timedelta(days=BET_MAX_DAYS)
+            for bet in Bet.query.filter(Bet.kind == 'fifa', Bet.status != 'anulowany', Bet.created_at >= recent).all():
+                match = bet_match(bet)
+                outcome = fifa_outcome(match) if match else None
+                if not match or f'{match.home_player_id}:{match.away_player_id}' != bet.ref or \
+                        (outcome is None and match.tournament and match.tournament.finished):
+                    bet_cancel(bet)         # mecz zniknął / inni gracze / turniej skończony bez tego meczu = zwrot
+                    bet.match_id = None     # mecz z nowymi graczami dostanie nowy zakład (match_id jest unikalne)
+                    db.session.commit()
+                    continue
+                option = next((o for o in bet.options if o.code == outcome), None)
+                if bet.status == 'rozliczony' and (option is None or option.id != bet.winner_option_id):
+                    bet_unsettle(bet)
+                if option and bet.status == 'otwarty':
+                    bet_settle(bet, option.id)
+        except OperationalError:
+            db.session.rollback()
+
+    def bet_can_resolve(bet):
+        if bet.kind == 'fifa' or bet.status != 'otwarty':
+            return False
+        if current_user.is_admin != "0":
+            return True
+        return bet.created_by == current_user.id and \
+            not BetStake.query.filter_by(bet_id=bet.id, user_id=current_user.id).first()
+
+    def bets_guard():
+        if not site_settings()['bets_on'] and current_user.is_admin == "0":
+            flash('Bukmacher jest teraz zamknięty.', 'warning')
+            return redirect(url_for('index'))
+        return None
+
+    def bets_ranking(limit=10):
+        """Najlepsi typerzy: zysk z rozliczonych zakładów (wypłaty - stawki)."""
+        rows = db.session.query(BetStake.user_id, func.sum(BetStake.payout - BetStake.amount), func.count(func.distinct(BetStake.bet_id))) \
+            .join(Bet, Bet.id == BetStake.bet_id).filter(Bet.status == 'rozliczony') \
+            .group_by(BetStake.user_id).order_by(func.sum(BetStake.payout - BetStake.amount).desc()).limit(limit).all()
+        users = {u.id: u for u in User.query.filter(User.id.in_([r[0] for r in rows]))} if rows else {}
+        return [{'user': users[uid], 'net': int(net or 0), 'bets': n} for uid, net, n in rows if uid in users]
+
+    @app.route('/zaklady')
+    @login_required
+    def bets():
+        blocked = bets_guard()
+        if blocked:
+            return blocked
+        bets_sync_fifa()
+        active = Bet.query.filter_by(status='otwarty').order_by(Bet.closes_at.is_(None), Bet.closes_at, Bet.id.desc()).all()
+        views = [bet_view(b, current_user.id) for b in active]
+        done = Bet.query.filter(Bet.status != 'otwarty').order_by(Bet.resolved_at.desc()).limit(10).all()
+        return render_template('zaklady.html', open_bets=[v for v in views if v['open']],
+                               waiting=[v for v in views if not v['open']],
+                               done=[bet_view(b, current_user.id) for b in done], ranking=bets_ranking(),
+                               money=user_money(current_user.id), statuses=BET_STATUSES)
+
+    @app.route('/zaklady/nowy', methods=['GET', 'POST'])
+    @login_required
+    def bet_new():
+        blocked = bets_guard()
+        if blocked:
+            return blocked
+        form = {'title': '', 'description': '', 'options': ['', ''], 'closes_at': ''}
+        if request.method == 'POST':
+            form['title'] = ' '.join((request.form.get('title') or '').split())[:150]
+            form['description'] = (request.form.get('description') or '').strip()[:500]
+            form['options'] = [o for o in (' '.join(x.split())[:100] for x in request.form.getlist('option')) if o]
+            form['closes_at'] = request.form.get('closes_at') or ''
+            error = None
+            try:
+                closes_local = datetime.fromisoformat(form['closes_at'])
+            except ValueError:
+                closes_local, error = None, 'Podaj, kiedy kończy się przyjmowanie zakładów.'
+            open_mine = Bet.query.filter_by(created_by=current_user.id, status='otwarty', kind='wlasny').count()
+            limit = max(1, site_settings()['bets_max_open'])
+            if not form['title']:
+                error = 'Wpisz, o co jest zakład.'
+            elif len(form['options']) < 2 or len(form['options']) > BET_MAX_OPTIONS:
+                error = f'Zakład musi mieć od 2 do {BET_MAX_OPTIONS} odpowiedzi.'
+            elif len({o.lower() for o in form['options']}) != len(form['options']):
+                error = 'Odpowiedzi nie mogą się powtarzać.'
+            elif closes_local and not (datetime.now() + timedelta(minutes=5) <= closes_local
+                                       <= datetime.now() + timedelta(days=BET_MAX_DAYS)):
+                error = f'Zamknięcie musi być najwcześniej za 5 minut i najpóźniej za {BET_MAX_DAYS} dni.'
+            elif current_user.is_admin == "0" and open_mine >= limit:
+                error = f'Masz już {open_mine} otwartych zakładów - poczekaj, aż któryś się rozstrzygnie.'
+            if error:
+                flash(error, 'warning')
+            else:
+                bet = Bet(title=form['title'], description=form['description'] or None, kind='wlasny',
+                          created_by=current_user.id, closes_at=closes_local - (datetime.now() - datetime.utcnow()))
+                bet.options = [BetOption(label=o, position=i) for i, o in enumerate(form['options'])]
+                db.session.add(bet)
+                db.session.commit()
+                flash('Zakład wystawiony - teraz niech ziomki stawiają! 🎲', 'success')
+                return redirect(url_for('bet_detail', bet_id=bet.id))
+            form['options'] += [''] * max(0, 2 - len(form['options']))
+        return render_template('zaklad_nowy.html', form=form, max_options=BET_MAX_OPTIONS, max_days=BET_MAX_DAYS)
+
+    @app.route('/zaklady/<int:bet_id>')
+    @login_required
+    def bet_detail(bet_id):
+        blocked = bets_guard()
+        if blocked:
+            return blocked
+        bet = Bet.query.get_or_404(bet_id)
+        if bet.kind == 'fifa':
+            bets_sync_fifa()
+            db.session.refresh(bet)
+        stakes = BetStake.query.filter_by(bet_id=bet.id).order_by(BetStake.id.desc()).all()
+        s = site_settings()
+        return render_template('zaklad.html', v=bet_view(bet, current_user.id), stakes=stakes, statuses=BET_STATUSES,
+                               can_resolve=bet_can_resolve(bet), money=user_money(current_user.id),
+                               fee=s['bets_fee'], min_stake=max(1, s['bets_min_stake']), max_stake=s['bets_max_stake'],
+                               can_bet=current_user.can('bets'), allowed=bet_allowed_options(bet))
+
+    def bet_allowed_options(bet):
+        """Gracze meczu FIFA mogą stawiać tylko na swoją wygraną (żadnego sprzedawania meczu)."""
+        match = bet_match(bet)
+        if match and current_user.id in (match.home_player_id, match.away_player_id):
+            code = 'home' if current_user.id == match.home_player_id else 'away'
+            return {o.id for o in bet.options if o.code == code}
+        return {o.id for o in bet.options}
+
+    @app.route('/zaklady/<int:bet_id>/postaw', methods=['POST'])
+    @login_required
+    def bet_stake(bet_id):
+        blocked = bets_guard()
+        if blocked:
+            return blocked
+        bet = Bet.query.get_or_404(bet_id)
+        back = redirect(url_for('bet_detail', bet_id=bet.id))
+        option_id = request.form.get('option_id', type=int)
+        amount = request.form.get('amount', type=int) or 0
+        s = site_settings()
+        low, high = max(1, s['bets_min_stake']), max(1, s['bets_max_stake'])
+        mine = BetStake.query.filter_by(bet_id=bet.id, user_id=current_user.id).all()
+        error = None
+        if not bet_is_open(bet):
+            error = 'Ten zakład już nie przyjmuje stawek.'
+        elif option_id not in bet_allowed_options(bet):
+            error = 'Jako gracz tego meczu możesz stawiać tylko na swoją wygraną.' if bet.kind == 'fifa' else 'Wybierz odpowiedź.'
+        elif mine and mine[0].option_id != option_id:
+            error = 'Już postawiłeś na inną odpowiedź - w jednym zakładzie można dokładać tylko do swojego typu.'
+        elif amount < low:
+            error = f'Najmniejsza stawka to {low:,} $.'
+        elif sum(m.amount for m in mine) + amount > high:
+            error = f'W jednym zakładzie możesz postawić łącznie najwyżej {high:,} $.'
+        if error:
+            flash(error, 'warning')
+            return back
+        casino_wallet(current_user.id)
+        if not casino_update(current_user.id, {CasinoWallet.balance: CasinoWallet.balance - amount},
+                             casino_can_pay(current_user.id, amount)):
+            db.session.rollback()
+            flash('Za mało kasy - zarób ją w grach.', 'warning')
+            return back
+        stake = BetStake(bet_id=bet.id, option_id=option_id, user_id=current_user.id, amount=amount)
+        db.session.add(stake)
+        db.session.commit()
+        # zakład mógł się w międzyczasie rozliczyć / zamknąć (inny worker) - wtedy zwrot
+        db.session.refresh(bet)
+        if bet.status != 'otwarty' and BetStake.query.filter_by(id=stake.id, payout=None).delete():
+            wallet_add(current_user.id, amount)
+            db.session.commit()
+            flash('Nie zdążyłeś - zakład właśnie się zamknął, kasa wróciła.', 'warning')
+            return back
+        label = next((o.label for o in bet.options if o.id == option_id), '?')
+        flash(f'Postawione {amount:,} $ na „{label}”. Powodzenia! 🍀', 'success')
+        return back
+
+    def bet_for_manage(bet_id):
+        bet = Bet.query.get_or_404(bet_id)
+        if current_user.is_admin == "0" and bet.created_by != current_user.id:
+            abort(403)
+        return bet
+
+    @app.route('/zaklady/<int:bet_id>/rozstrzygnij', methods=['POST'])
+    @login_required
+    def bet_resolve(bet_id):
+        bet = bet_for_manage(bet_id)
+        if not bet_can_resolve(bet):
+            flash('Ten zakład rozstrzyga admin (autor postawił w nim kasę albo to mecz FIFA - ten liczy się sam).', 'warning')
+        elif bet_settle(bet, request.form.get('option_id', type=int), current_user.id):
+            flash('Rozstrzygnięte - wypłaty poszły na konta. 🏁', 'success')
+        else:
+            flash('Nie udało się rozstrzygnąć (zły wybór albo zakład już załatwiony).', 'warning')
+        return redirect(url_for('bet_detail', bet_id=bet.id))
+
+    @app.route('/zaklady/<int:bet_id>/zamknij', methods=['POST'])
+    @login_required
+    def bet_close(bet_id):
+        bet = bet_for_manage(bet_id)        # autor albo admin (mecze FIFA nie mają autora - tylko admin)
+        if bet_is_open(bet):
+            bet.closes_at = datetime.utcnow()
+            db.session.commit()
+            flash('Przyjmowanie stawek zamknięte - teraz czekamy na wynik.', 'success')
+        return redirect(url_for('bet_detail', bet_id=bet.id))
+
+    @app.route('/zaklady/<int:bet_id>/anuluj', methods=['POST'])
+    @login_required
+    def bet_cancel_route(bet_id):
+        bet = Bet.query.get_or_404(bet_id)
+        others = BetStake.query.filter(BetStake.bet_id == bet.id, BetStake.user_id != current_user.id).first()
+        if current_user.is_admin == "0" and (bet.created_by != current_user.id or others or bet.status != 'otwarty'):
+            flash('Zakład, w którym inni już postawili, może anulować tylko admin.', 'warning')
+        elif bet_cancel(bet, current_user.id):
+            flash('Zakład anulowany - stawki wróciły na konta.', 'success')
+        return redirect(url_for('bet_detail', bet_id=bet.id))
+
+    @app.route('/zaklady/<int:bet_id>/cofnij', methods=['POST'])
+    @login_required
+    def bet_undo(bet_id):
+        if current_user.is_admin == "0":
+            abort(403)
+        bet = Bet.query.get_or_404(bet_id)
+        if bet.kind == 'wlasny' and bet_unsettle(bet):
+            flash('Rozliczenie cofnięte - wypłaty zabrane, wybierz właściwy wynik.', 'success')
+        return redirect(url_for('bet_detail', bet_id=bet.id))
+
     @app.template_global('crown')
     def crown(user_id):
         """Korona przy nicku dla TOP 1-3 rankingu ogólnego Hall of Fame (zgłoszenie #20)."""
@@ -6058,6 +6468,26 @@ def create_app():
                                             CasinoBet.payout - CasinoBet.bet >= big_win).all():
                 add('casino', '🎰', b.user_id, f'kasyno - {CASINO_GAMES[b.game][2:]}: wygrana {money(b.payout - b.bet)} $'
                     + (f' ({b.details})' if b.details else ''), url_for('casino_ranking_page'), b.created_at)
+        if want('bet'):      # Bukmacher: nowe własne zakłady, duże stawki (zebrane na osobę i zakład), rozstrzygnięcia
+            for b in Bet.query.filter(Bet.created_at > since, Bet.kind == 'wlasny').all():
+                add('bet', '🎲', b.created_by, f'nowy zakład: {b.title}', url_for('bet_detail', bet_id=b.id), b.created_at)
+            feed_min = max(1, site_settings()['bets_feed_min'])
+            for user_id, bet_id, option_id, total, at in db.session.query(
+                    BetStake.user_id, BetStake.bet_id, BetStake.option_id, func.sum(BetStake.amount), func.max(BetStake.created_at)) \
+                    .filter(BetStake.created_at > since).group_by(BetStake.user_id, BetStake.bet_id, BetStake.option_id) \
+                    .having(func.sum(BetStake.amount) >= feed_min).all():
+                b, o = db.session.get(Bet, bet_id), db.session.get(BetOption, option_id)
+                if b and o:
+                    add('bet', '💸', user_id, f'stawka {money(total)} $ na „{o.label}” ({b.title})',
+                        url_for('bet_detail', bet_id=b.id), at)
+            for b in Bet.query.filter(Bet.resolved_at > since, Bet.status == 'rozliczony').all():
+                o = db.session.get(BetOption, b.winner_option_id)
+                best = BetStake.query.filter(BetStake.bet_id == b.id, BetStake.payout > BetStake.amount) \
+                    .order_by((BetStake.payout - BetStake.amount).desc()).first()
+                text = f'zakład rozstrzygnięty: {b.title} - wygrało „{o.label if o else "?"}”'
+                if best and best.user:
+                    text += f', najwięcej zgarnął {best.user.username} (+{money(best.payout - best.amount)} $)'
+                add('bet', '🏁', None, text, url_for('bet_detail', bet_id=b.id), b.resolved_at, system=True)
         if want('upgrade'):
             # kilka ulepszeń dodanych jednego dnia = jeden wpis, żeby nie zasłoniły reszty
             by_day = {}
@@ -6847,6 +7277,7 @@ def create_app():
         match.score_at = datetime.utcnow() if home is not None else None
         message = sync_knockout(match.tournament)
         db.session.commit()
+        bets_sync_fifa()        # zakłady u Bukmachera: rozliczenie / przeliczenie / nowe mecze z drabinki
         flash("Wynik meczu zapisany ✅" if home is not None else "Wynik skasowany.", "success")
         if message:
             flash(message, "warning")
@@ -6882,6 +7313,7 @@ def create_app():
             flash(f"Z każdej grupy wychodzi teraz {advance}.", "success")
         message = sync_knockout(tournament)
         db.session.commit()
+        bets_sync_fifa()
         if message:
             flash(message, "warning")
         return redirect(request.referrer)
