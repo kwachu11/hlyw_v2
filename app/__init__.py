@@ -165,6 +165,18 @@ SITE_SETTINGS = [
     ('casino_max_bet', 'int', 1000000, 'Największa stawka (na jedno rozdanie / zakręcenie)', 'Kasyno'),
     ('poker_big_blind', 'int', 20, 'Poker: duża ciemna (mała = połowa; wpisowe 20-100 dużych ciemnych)', 'Kasyno'),
     ('casino_big_win', 'int', 1000, 'Wygrana od tylu $ trafia do „Co się dzieje” (0 = nigdy)', 'Kasyno'),
+    ('rewards_on', 'bool', True, 'Sklep z nagrodami otwarty (zamknięty widzi tylko admin)', 'Nagrody za kasę'),
+    ('reward_price_4pak', 'int', 13000, '4-pak Tyskie - cena $ (kurs 1 zł = 1 000 $)', 'Nagrody za kasę'),
+    ('reward_price_piwo', 'int', 3500, 'Tyskie 0,5 - cena $', 'Nagrody za kasę'),
+    ('reward_price_szlug', 'int', 1000, 'Szlug Malboro - cena $', 'Nagrody za kasę'),
+    ('reward_stock_4pak', 'int', 0, '4-pak: ile jest na stanie (przy wydaniu zmniejsza się samo)', 'Nagrody za kasę'),
+    ('reward_stock_piwo', 'int', 0, 'Piwo: ile jest na stanie', 'Nagrody za kasę'),
+    ('reward_stock_szlug', 'int', 0, 'Szlugi: ile jest na stanie', 'Nagrody za kasę'),
+    ('reward_limit_4pak', 'int', 1, '4-pak: najwięcej na osobę w ciągu 30 dni (0 = bez limitu)', 'Nagrody za kasę'),
+    ('reward_limit_piwo', 'int', 0, 'Piwo: najwięcej na osobę w ciągu 30 dni (0 = bez limitu)', 'Nagrody za kasę'),
+    ('reward_limit_szlug', 'int', 0, 'Szlugi: najwięcej na osobę w ciągu 30 dni (0 = bez limitu)', 'Nagrody za kasę'),
+    ('reward_game_share', 'int', 50, 'Ile % wartości odebranych nagród trzeba zarobić w grach (reszta może być z kasyna; 0 = bez wymogu)',
+     'Nagrody za kasę'),
     ('print_status_mail', 'bool', True, 'Mail do autora propozycji przy każdej zmianie statusu', 'Druk 3D'),
     ('ai_on', 'bool', True, 'Czat Hlyw AI włączony (wyłączony widzi tylko admin)', 'Hlyw AI i Hlywionerzy'),
     ('ai_daily_limit', 'int', 60, 'Czat: najwięcej wiadomości na osobę dziennie (0 = bez limitu)', 'Hlyw AI i Hlywionerzy'),
@@ -293,6 +305,7 @@ MENU_ITEMS = {
     'quiz': ('🧠 Quiz', 'quiz', ('/quiz',), 'quiz'),
     'activity': ('⚡ Ostatnia aktywność', 'activity', ('/aktywnosc',), None),
     'casino': ('🎰 Kasyno', 'casino', ('/kasyno',), None),
+    'rewards': ('🍺 Nagrody', 'rewards', ('/nagrody',), None),
     'print': ('🖨️ Druk 3D', 'print_list', ('/druk3d',), 'print'),
     'reports': ('Zgłoszenia', 'view_report_list', ('/report',), None),
     'users': ('Użytkownicy', 'users', ('/users',), None),
@@ -311,6 +324,8 @@ USER_PERMISSIONS = [
     ('casino', '🎰 Kasyno', 'blackjack, bakarat, ruletka, poker',
      {'casino', 'casino_baccarat', 'casino_blackjack', 'casino_live', 'casino_roulette', 'casino_roulette_state',
       'poker_action_route', 'poker_state_route'}, set()),
+    ('rewards', '🍺 Nagrody za kasę', 'odbieranie piwa i szlugów za kasę $ (sklep dalej widzi)',
+     {'reward_claim', 'reward_cancel'}, set()),
     ('camera', '📷 Oglądanie kamery', 'strona kamery z podglądem drukarki i czatem',
      {'camera', 'user_active', 'get_active_users', 'drukarka_okladka', 'drukarka_swiatlo', 'drukarka_wydruki'}, set()),
     ('chat', '💬 Pisanie na czacie', 'wiadomości i pliki na czacie (czytać może)',
@@ -338,7 +353,17 @@ for _key, _name, _desc, _always, _post in USER_PERMISSIONS:
 MENU_PERMISSION = {'camera': 'camera', 'casino': 'casino', 'ai': 'ai'}   # zakładki menu chowane bez uprawnienia
 
 MENU_DEFAULT_LAYOUT = [{'key': k} for k in ('home', 'albums', 'news', 'games', 'camera', 'calendar', 'hof', 'upgrades', 'quiz')] + \
-    [{'group': 'Dodatki', 'items': [{'key': k} for k in ('casino', 'activity', 'print', 'reports', 'users')]}]
+    [{'group': 'Dodatki', 'items': [{'key': k} for k in ('casino', 'rewards', 'activity', 'print', 'reports', 'users')]}]
+
+# Nagrody za kasę $ (/nagrody): klucz -> (nazwa, ikona, opis). Ceny, stan i limity w /panel (reward_price_/stock_/limit_<klucz>).
+# Ceny proporcjonalne do sklepowych (1 zł = 1 000 $), 4-pak trochę taniej niż 4 pojedyncze - opłaca się odkładać.
+REWARDS = {
+    '4pak': ('4-pak Tyskie', '🍺🍺🍺🍺', 'Cztery puszki Tyskiego 0,5 - nagroda główna.'),
+    'piwo': ('Tyskie 0,5', '🍺', 'Jedna puszka Tyskiego.'),
+    'szlug': ('Szlug Malboro', '🚬', 'Jeden papieros Marlboro.'),
+}
+REWARD_STATUSES = {'zamowione': '⏳ czeka na odbiór', 'wydane': '✅ odebrane', 'anulowane': '❌ anulowane'}
+REWARD_LIMIT_DAYS = 30
 MENU_MAX_GROUPS = 8
 
 # Zdjęcia propozycji druku 3D: 'wydruk' = gotowy wydruk (admin: kamera drukarki, chmura Bambu, plik),
@@ -1341,6 +1366,19 @@ def create_app():
         created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
         user = db.relationship('User')
 
+    class RewardClaim(db.Model):
+        """Odebrana nagroda za kasę $ (/nagrody). price = cena z chwili odbioru; zamówione i wydane odejmują się
+        od kasy (bieżąca edycja, jak kasa z gier), anulowane wracają. Admin wydaje na żywo i klika „wydane”."""
+        id = db.Column(db.Integer, primary_key=True)
+        user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+        reward = db.Column(db.String(20), nullable=False)
+        price = db.Column(db.Integer, nullable=False)
+        status = db.Column(db.String(12), nullable=False, default='zamowione', index=True)
+        created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+        handled_at = db.Column(db.DateTime, nullable=True)
+        handled_by = db.Column(db.Integer, nullable=True)
+        user = db.relationship('User')
+
     class PokerTable(db.Model):
         """Wspólny stół pokera: cały stan w JSON (miejsca, rozdanie, talia). version = blokada optymistyczna -
         zapis tylko, gdy nikt w międzyczasie nie zmienił stołu (kilka workerów gunicorna)."""
@@ -1696,9 +1734,10 @@ def create_app():
                     'badge': badge}
 
         def allowed(e):     # zakładka bez uprawnienia (np. kamera wyłączona w /panel/uzytkownicy) znika z menu
-            if e.get('key') == 'ai' and not site_settings()['ai_on'] and \
-                    not (current_user.is_authenticated and current_user.is_admin != "0"):
-                return False    # czat wyłączony w /panel - zakładkę widzi tylko admin
+            for key, switch in (('ai', 'ai_on'), ('rewards', 'rewards_on')):
+                if e.get('key') == key and not site_settings()[switch] and \
+                        not (current_user.is_authenticated and current_user.is_admin != "0"):
+                    return False    # czat / sklep wyłączony w /panel - zakładkę widzi tylko admin
             perm = MENU_PERMISSION.get(e.get('key'))
             return not perm or not current_user.is_authenticated or current_user.can(perm)
 
@@ -4506,13 +4545,14 @@ def create_app():
         # kasa = z gier + wynik w kasynie (tak samo jak w menu - user_money), inaczej kwoty się nie zgadzały
         all_standings = standings()
         casino = {w.user_id: w.balance for w in CasinoWallet.query.filter(CasinoWallet.balance != 0)}
+        spent = reward_spent_all()
         empty = {'points': 0, 'games': 0, 'bonus': 0, 'cash': 0}
-        money_rows = {uid: dict(all_standings.get(uid, empty), casino=casino.get(uid, 0),
-                                money=all_standings.get(uid, empty)['cash'] + casino.get(uid, 0))
-                      for uid in set(all_standings) | set(casino)}
+        money_rows = {uid: dict(all_standings.get(uid, empty), casino=casino.get(uid, 0), spent=spent.get(uid, 0),
+                                money=all_standings.get(uid, empty)['cash'] + casino.get(uid, 0) - spent.get(uid, 0))
+                      for uid in set(all_standings) | set(casino) | set(spent)}
         top_cash = sorted((item for item in money_rows.items() if item[1]['money'] > 0), key=lambda item: -item[1]['money'])[:5]
         cash_users = {u.id: u for u in User.query.filter(User.id.in_([uid for uid, _ in top_cash])).all()} if top_cash else {}
-        my_row = money_rows.get(current_user.id, dict(empty, casino=0, money=0))
+        my_row = money_rows.get(current_user.id, dict(empty, casino=0, spent=0, money=0))
         return render_template('hall_of_fame.html', champions=champions,
                                previous_champions=previous_champions, overall=overall_ranking(rankings),
                                edition_start=CURRENT_EDITION_START,
@@ -4578,9 +4618,167 @@ def create_app():
         return standings().get(user_id, {}).get('cash', 0)
 
     def user_money(user_id):
-        """Kasa na pasku w menu = zarobiona w grach + wynik w kasynie (wygrane i przegrane)."""
+        """Kasa na pasku w menu = zarobiona w grach + wynik w kasynie (wygrane i przegrane) - wydane na nagrody."""
         wallet = db.session.get(CasinoWallet, user_id)
-        return user_cash(user_id) + (wallet.balance if wallet else 0)
+        return user_cash(user_id) + (wallet.balance if wallet else 0) - reward_spent(user_id)
+
+    # ===================== Nagrody za kasę (/nagrody) =====================
+
+    def reward_spent_query():
+        return db.session.query(RewardClaim.user_id, func.sum(RewardClaim.price)).filter(
+            RewardClaim.status != 'anulowane', RewardClaim.created_at >= CURRENT_EDITION_START)
+
+    def reward_spent(user_id):
+        """Kasa wydana na nagrody w bieżącej edycji (zamówione + wydane) - z nową edycją kasa z gier zaczyna się od zera, wydatki też."""
+        row = reward_spent_query().filter(RewardClaim.user_id == user_id).group_by(RewardClaim.user_id).first()
+        return int(row[1] or 0) if row else 0
+
+    def reward_spent_all():
+        return {uid: int(total or 0) for uid, total in reward_spent_query().group_by(RewardClaim.user_id)}
+
+    def hlyw_cash_total(user_id):
+        """$ wygrane w Hlywionerach (dopisane do portfela kasyna, ale to gra, nie hazard)."""
+        return int(db.session.query(func.sum(HlywGame.cash)).filter(HlywGame.user_id == user_id).scalar() or 0)
+
+    def reward_budget(user_id):
+        """Na ile nagród stać gracza. Kasa z kasyna się liczy, ale najwyżej (100 - reward_game_share)% wartości
+        wszystkich odebranych nagród może pochodzić z kasyna - reszta musi być zarobiona w grach (+ Hlywionerzy).
+        Np. przy 50%: łącznie można wydać najwyżej 2 × kasa z gier, i oczywiście nie więcej, niż się ma."""
+        spent = reward_spent(user_id)
+        money = user_money(user_id)
+        games = max(0, user_cash(user_id) + hlyw_cash_total(user_id))
+        share = min(100, max(0, site_settings()['reward_game_share']))
+        games_cap = games * 100 // share - spent if share else None
+        available = max(0, money if games_cap is None else min(money, games_cap))
+        return {'money': money, 'games': games, 'casino': money + spent - games, 'spent': spent, 'share': share,
+                'games_cap': games_cap, 'available': available,
+                'casino_limited': games_cap is not None and games_cap < money}
+
+    def reward_info(key):
+        s = site_settings()
+        name, icon, text = REWARDS[key]
+        pending = RewardClaim.query.filter_by(reward=key, status='zamowione').count()
+        stock = max(0, s[f'reward_stock_{key}'])
+        return {'key': key, 'name': name, 'icon': icon, 'text': text, 'price': max(0, s[f'reward_price_{key}']),
+                'stock': stock, 'free': max(0, stock - pending), 'limit': max(0, s[f'reward_limit_{key}'])}
+
+    def reward_recent_count(user_id, key):
+        return RewardClaim.query.filter(RewardClaim.user_id == user_id, RewardClaim.reward == key,
+                                        RewardClaim.status != 'anulowane',
+                                        RewardClaim.created_at >= datetime.utcnow() - timedelta(days=REWARD_LIMIT_DAYS)).count()
+
+    def reward_problem(user_id, info, claim_id=None):
+        """Czemu nie da się odebrać nagrody (None = można). Z claim_id - sprawdzenie po zapisie (zamówienie już się liczy)."""
+        after = claim_id is not None
+        if not info['price']:
+            return 'Ta nagroda nie ma jeszcze ceny.'
+        if (info['free'] < 0) if after else (info['free'] < 1):
+            return 'Nie ma tego na stanie - poczekaj, aż admin uzupełni lodówkę.'
+        if info['limit'] and reward_recent_count(user_id, info['key']) > info['limit'] - (0 if after else 1):
+            return f'Limit: {info["limit"]} × {info["name"]} na {REWARD_LIMIT_DAYS} dni.'
+        budget = reward_budget(user_id)
+        need = 0 if after else info['price']
+        if budget['money'] < need:
+            return f'Za mało kasy - brakuje {need - budget["money"]:,} $.'
+        if budget['games_cap'] is not None and budget['games_cap'] < need:
+            return (f'Co najmniej {budget["share"]}% wartości nagród trzeba zarobić w grach, nie w kasynie - '
+                    f'zagraj jeszcze trochę (Snake, Tetris, Hlywionerzy...).')
+        return None
+
+    def set_site_setting(key, value):
+        row = db.session.get(SiteSetting, key)
+        if row is None:
+            row = SiteSetting(key=key)
+            db.session.add(row)
+        row.value, row.updated_by = str(value), current_user.id
+        settings_cache['data'] = None
+
+    @app.route('/nagrody')
+    @login_required
+    def rewards():
+        is_admin = current_user.is_admin != "0"
+        if not site_settings()['rewards_on'] and not is_admin:
+            flash('Sklep z nagrodami jest teraz zamknięty.', 'warning')
+            return redirect(url_for('index'))
+        items = [reward_info(key) for key in REWARDS]
+        for item in items:
+            item['problem'] = reward_problem(current_user.id, item)
+            item['mine'] = reward_recent_count(current_user.id, item['key'])
+        mine = RewardClaim.query.filter_by(user_id=current_user.id).order_by(RewardClaim.id.desc()).limit(20).all()
+        recent = RewardClaim.query.filter(RewardClaim.status != 'anulowane').order_by(RewardClaim.id.desc()).limit(10).all()
+        pending = RewardClaim.query.filter_by(status='zamowione').order_by(RewardClaim.id).all() if is_admin else []
+        return render_template('nagrody.html', items=items, budget=reward_budget(current_user.id), mine=mine,
+                               recent=recent, pending=pending, rewards=REWARDS, statuses=REWARD_STATUSES,
+                               limit_days=REWARD_LIMIT_DAYS, can_claim=current_user.can('rewards'))
+
+    @app.route('/nagrody/odbierz/<key>', methods=['POST'])
+    @login_required
+    def reward_claim(key):
+        if key not in REWARDS:
+            abort(404)
+        if not site_settings()['rewards_on'] and current_user.is_admin == "0":
+            flash('Sklep z nagrodami jest teraz zamknięty.', 'warning')
+            return redirect(url_for('index'))
+        if not request.form.get('adult'):
+            flash('Nagrody (piwo i szlugi) są tylko dla pełnoletnich - zaznacz, że masz 18 lat.', 'warning')
+            return redirect(url_for('rewards'))
+        info = reward_info(key)
+        problem = reward_problem(current_user.id, info)
+        if problem:
+            flash(problem, 'warning')
+            return redirect(url_for('rewards'))
+        claim = RewardClaim(user_id=current_user.id, reward=key, price=info['price'])
+        db.session.add(claim)
+        db.session.commit()
+        # kilka workerów naraz: po zapisie sprawdzamy jeszcze raz (stan, limit, kasa) i w razie czego wycofujemy
+        problem = reward_problem(current_user.id, reward_info(key), claim.id)
+        if problem:
+            db.session.delete(claim)
+            db.session.commit()
+            flash(problem, 'warning')
+            return redirect(url_for('rewards'))
+        flash(f'{info["icon"]} {info["name"]} zamówione za {info["price"]:,} $ - odbierz u admina na najbliższym spotkaniu.',
+              'success')
+        return redirect(url_for('rewards'))
+
+    def reward_claim_for_action(claim_id):
+        claim = db.session.get(RewardClaim, claim_id)
+        if claim is None:
+            abort(404)
+        if claim.status != 'zamowione':
+            flash('To zamówienie jest już załatwione.', 'info')
+            return None
+        return claim
+
+    @app.route('/nagrody/<int:claim_id>/anuluj', methods=['POST'])
+    @login_required
+    def reward_cancel(claim_id):
+        claim = reward_claim_for_action(claim_id)
+        if claim:
+            if claim.user_id != current_user.id and current_user.is_admin == "0":
+                abort(403)
+            claim.status, claim.handled_at, claim.handled_by = 'anulowane', datetime.utcnow(), current_user.id
+            db.session.commit()
+            flash(f'Anulowane - {claim.price:,} $ wraca na konto.', 'success')
+        return redirect(url_for('rewards'))
+
+    @app.route('/nagrody/<int:claim_id>/wydaj', methods=['POST'])
+    @login_required
+    def reward_give(claim_id):
+        if current_user.is_admin == "0":
+            abort(403)
+        claim = reward_claim_for_action(claim_id)
+        if claim:
+            changed = RewardClaim.query.filter_by(id=claim.id, status='zamowione').update(
+                {RewardClaim.status: 'wydane', RewardClaim.handled_at: datetime.utcnow(),
+                 RewardClaim.handled_by: current_user.id}, synchronize_session=False)
+            if changed:
+                key = f'reward_stock_{claim.reward}'
+                set_site_setting(key, max(0, site_settings()[key] - 1))
+            db.session.commit()
+            settings_cache['data'] = None
+            flash(f'Wydane: {REWARDS.get(claim.reward, ("?",))[0]} dla {claim.user.username if claim.user else "?"}.', 'success')
+        return redirect(url_for('rewards'))
 
     @app.template_global('crown')
     def crown(user_id):
@@ -4617,6 +4815,8 @@ def create_app():
         if not current_user.is_authenticated:
             return {}
         return {'my_cash': user_money(current_user.id),
+                'rewards_pending': RewardClaim.query.filter_by(status='zamowione').count()
+                if current_user.is_admin != "0" else 0,
                 'cash_per_point': site_settings()['cash_per_hof_point'], 'cash_per_game': site_settings()['cash_per_game'],
                 'cash_game_bonus': site_settings()['cash_game_bonus']}
 
@@ -4705,11 +4905,11 @@ def create_app():
     def casino_money(user_id, wallet=None):
         """Kasa do gry w kasynie = kasa z gier (Hall of Fame + rozegrane gry, jak w menu) + wynik w kasynie."""
         wallet = wallet or casino_wallet(user_id)
-        return user_cash(user_id) + wallet.balance
+        return user_cash(user_id) + wallet.balance - reward_spent(user_id)
 
     def casino_can_pay(user_id, amount):
-        """Warunek do UPDATE: po zdjęciu `amount` kasa do gry nie spadnie poniżej zera."""
-        return CasinoWallet.balance >= amount - user_cash(user_id)
+        """Warunek do UPDATE: po zdjęciu `amount` kasa do gry nie spadnie poniżej zera (wydane na nagrody się nie liczą)."""
+        return CasinoWallet.balance >= amount - user_cash(user_id) + reward_spent(user_id)
 
     def casino_state(user_id):
         wallet = casino_wallet(user_id)

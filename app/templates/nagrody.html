@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between hl-gap mb-3">
+        <h2 class="mb-0">🍺 Nagrody za kasę</h2>
+        <a href="{{ url_for('hall_of_fame') }}#kasa" class="btn btn-outline-secondary btn-sm">Jak zarobić kasę?</a>
+    </div>
+    {% if not site.rewards_on %}
+    <div class="alert alert-warning">Sklep jest zamknięty w /panel - widzisz go tylko jako admin.</div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-lg-4 mb-3 order-lg-2">
+            <div class="card h-100">
+                <div class="card-header">💵 Twoja kasa</div>
+                <div class="card-body">
+                    <div class="hl-cash-calc">
+                        <div>na koncie = <b>{{ budget.money|money }} $</b></div>
+                        <div>w tym z gier (Hall of Fame, gry, Hlywionerzy) = <b>{{ budget.games|money }} $</b></div>
+                        <div>wynik w kasynie = <b>{{ '+' if budget.casino > 0 }}{{ budget.casino|money }} $</b></div>
+                        {% if budget.spent %}<div>wydane na nagrody = <b>-{{ budget.spent|money }} $</b></div>{% endif %}
+                        <div class="hl-cash-calc-sum">Możesz wydać: <span class="hl-cash-amount">${{ budget.available|money }}</span></div>
+                    </div>
+                    {% if budget.casino_limited %}
+                    <p class="small mt-2 mb-0">🎰 Część Twojej kasy pochodzi z kasyna. Co najmniej {{ budget.share }}% wartości nagród
+                        trzeba zarobić w grach - zagraj jeszcze, a odblokujesz resztę.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8 mb-3 order-lg-1">
+            <div class="row">
+                {% for item in items %}
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100 text-center {{ 'border-warning' if loop.first }}">
+                        <div class="card-body d-flex flex-column">
+                            <div class="small text-muted">{{ ['🥇 nagroda główna', '🥈', '🥉'][loop.index0] }}</div>
+                            <div style="font-size: 2.6rem; line-height: 1.2" aria-hidden="true">{{ item.icon }}</div>
+                            <h5 class="mt-2 mb-1">{{ item.name }}</h5>
+                            <p class="small text-muted mb-2">{{ item.text }}</p>
+                            <div class="hl-cash-amount mb-2" style="font-size: 1.4rem">${{ item.price|money }}</div>
+                            <div class="small mb-2">
+                                {% if item.free %}na stanie: {{ item.free }}{% else %}<span class="text-danger">brak na stanie</span>{% endif %}
+                                {% if item.limit %}<br>limit: {{ item.mine }}/{{ item.limit }} na {{ limit_days }} dni{% endif %}
+                            </div>
+                            <div class="mt-auto">
+                                {% if not can_claim %}
+                                <div class="small text-muted">Admin wyłączył Ci odbieranie nagród.</div>
+                                {% elif item.problem %}
+                                <div class="small text-muted">{{ item.problem }}</div>
+                                {% else %}
+                                <form method="post" action="{{ url_for('reward_claim', key=item.key) }}">
+                                    <label class="small d-block mb-2"><input type="checkbox" name="adult" value="1" required> mam 18 lat</label>
+                                    <button class="btn btn-warning btn-block">Odbieram</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body small">
+            <b>Zasady:</b>
+            ceny są proporcjonalne do sklepowych (1 zł = 1 000 $; 4-pak wychodzi taniej niż cztery pojedyncze piwa, więc opłaca się odkładać).
+            Zamówienie od razu zdejmuje kasę z konta - nagrodę odbierasz u admina na żywo, na najbliższym spotkaniu.
+            Dopóki czeka na odbiór, możesz je anulować i kasa wróci.
+            Kasa z kasyna się liczy, ale {% if budget.share %}co najmniej {{ budget.share }}% wartości wszystkich Twoich nagród musi być zarobione w grach
+            (czyli łącznie wydasz najwyżej {{ '%g'|format(100 / budget.share) }} × to, co masz z gier){% else %}bez ograniczeń{% endif %}.
+            Wydatki liczą się w bieżącej edycji, tak jak kasa z gier. Tylko dla pełnoletnich.
+        </div>
+    </div>
+
+    {% if pending or current_user.is_admin != "0" %}
+    <h3 class="hl-section-title" id="do-wydania">🧾 Do wydania (admin)</h3>
+    <div class="table-responsive mb-3">
+        <table class="table table-bordered table-sm">
+            <thead class="thead-light"><tr><th>Kto</th><th>Co</th><th>Cena</th><th>Kiedy</th><th></th></tr></thead>
+            <tbody>
+                {% for c in pending %}
+                <tr>
+                    <td>{{ c.user.username if c.user else '?' }}</td>
+                    <td>{{ rewards[c.reward][1] if c.reward in rewards }} {{ rewards[c.reward][0] if c.reward in rewards else c.reward }}</td>
+                    <td>{{ c.price|money }} $</td>
+                    <td>{{ c.created_at|when }}</td>
+                    <td class="text-nowrap">
+                        <form method="post" action="{{ url_for('reward_give', claim_id=c.id) }}" class="d-inline"><button class="btn btn-sm btn-success">✅ Wydane</button></form>
+                        <form method="post" action="{{ url_for('reward_cancel', claim_id=c.id) }}" class="d-inline"><button class="btn btn-sm btn-outline-danger">Anuluj</button></form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted">Nic nie czeka. Stan i ceny ustawiasz w <a href="{{ url_for('control_panel') }}">/panel</a> (grupa „Nagrody za kasę”).</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <h3 class="hl-section-title">📦 Moje zamówienia</h3>
+            <ul class="list-group">
+                {% for c in mine %}
+                <li class="list-group-item d-flex align-items-center justify-content-between hl-gap">
+                    <span>{{ rewards[c.reward][1] if c.reward in rewards }} {{ rewards[c.reward][0] if c.reward in rewards else c.reward }}
+                        <span class="text-muted small">· {{ c.price|money }} $ · {{ c.created_at|when }}</span></span>
+                    <span class="text-nowrap small">{{ statuses.get(c.status, c.status) }}
+                        {% if c.status == 'zamowione' %}
+                        <form method="post" action="{{ url_for('reward_cancel', claim_id=c.id) }}" class="d-inline"><button class="btn btn-sm btn-outline-secondary ml-1">Anuluj</button></form>
+                        {% endif %}
+                    </span>
+                </li>
+                {% else %}
+                <li class="list-group-item text-muted">Jeszcze nic nie odebrałeś.</li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="col-md-6 mb-3">
+            <h3 class="hl-section-title">🍻 Ostatnio odebrane</h3>
+            <ul class="list-group">
+                {% for c in recent %}
+                <li class="list-group-item">
+                    {% if c.user %}<a href="{{ url_for('profil', user_id=c.user.id) }}">{{ c.user.username }}</a>{{ crown(c.user.id) }}{% else %}?{% endif %}
+                    - {{ rewards[c.reward][1] if c.reward in rewards }} {{ rewards[c.reward][0] if c.reward in rewards else c.reward }}
+                    <span class="text-muted small">· {{ c.created_at|when }}</span>
+                </li>
+                {% else %}
+                <li class="list-group-item text-muted">Nikt jeszcze nic nie odebrał - bądź pierwszy.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

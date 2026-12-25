@@ -54,13 +54,14 @@
                     <a class="dropdown-item" href="{{ url_for('mail_sender') }}">✉️ Maile do użytkowników</a>
                     <a class="dropdown-item" href="{{ url_for('print_filaments') }}">🧵 Filamenty do druku 3D</a>
                     <a class="dropdown-item" href="{{ url_for('quiz_admin') }}">🧠 Quiz — prowadzenie</a>
+                    <a class="dropdown-item" href="{{ url_for('rewards') }}#do-wydania">🍺 Nagrody do wydania{% if rewards_pending %} <span class="badge badge-warning">{{ rewards_pending }}</span>{% endif %}</a>
                 </div>
             </li>
             {% endif %}
             {% if current_user.is_authenticated %}
                 <li class="nav-item">
                     <a class="nav-link hl-cash" href="{{ url_for('hall_of_fame') }}#kasa"
-                       title="Twoja kasa: {{ '{:,}'.format(cash_per_point) }} $ za każdy punkt w rankingu ogólnym Hall of Fame + {{ cash_per_game }} $ za każdą grę i do {{ cash_game_bonus }} $ premii za wynik + wygrane i przegrane w kasynie. Kliknij, żeby zobaczyć wyliczenie.">
+                       title="Twoja kasa: {{ '{:,}'.format(cash_per_point) }} $ za każdy punkt w rankingu ogólnym Hall of Fame + {{ cash_per_game }} $ za każdą grę i do {{ cash_game_bonus }} $ premii za wynik + wygrane i przegrane w kasynie - wydane na nagrody. Kliknij, żeby zobaczyć wyliczenie.">
                         $<span id="hl-cash" data-cash="{{ my_cash }}">{{ my_cash|money }}</span>
                     </a>
                 </li>
