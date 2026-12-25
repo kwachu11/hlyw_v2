@@ -14,8 +14,11 @@
                 {{ profile_standing.points }} pkt w Hall of Fame × {{ '{:,}'.format(cash_per_point) }} $
                 + {{ profile_standing.games|plural('gra', 'gry', 'gier') }} × {{ cash_per_game }} $
                 + {{ profile_standing.bonus|money }} $ premii za wyniki
-                {% set casino_result = profile_cash - profile_standing.cash %}
-                {% if casino_result %}{{ '+' if casino_result > 0 else '−' }} {{ (casino_result|abs)|money }} $ w kasynie{% endif %}
+                {% set p = profile_parts %}
+                {% if p.hlyw %}+ {{ p.hlyw|money }} $ z Hlywionerów{% endif %}
+                {% if p.bets %}{{ '+' if p.bets > 0 else '−' }} {{ (p.bets|abs)|money }} $ u Bukmachera{% endif %}
+                {% if p.casino %}{{ '+' if p.casino > 0 else '−' }} {{ (p.casino|abs)|money }} $ w kasynie{% endif %}
+                {% if p.spent %}− {{ p.spent|money }} $ na nagrody{% endif %}
                 · <a href="{{ url_for('hall_of_fame') }}#kasa">jak to działa?</a>
             </div>
         </div>

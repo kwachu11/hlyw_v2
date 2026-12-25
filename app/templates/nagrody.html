@@ -18,7 +18,7 @@
                     <div class="hl-cash-calc">
                         <div>na koncie = <b>{{ budget.money|money }} $</b></div>
                         <div>w tym z gier (Hall of Fame, gry, Hlywionerzy) = <b>{{ budget.games|money }} $</b></div>
-                        <div>wynik w kasynie = <b>{{ '+' if budget.casino > 0 }}{{ budget.casino|money }} $</b></div>
+                        <div>wynik w kasynie i u Bukmachera = <b>{{ '+' if budget.casino > 0 }}{{ budget.casino|money }} $</b></div>
                         {% if budget.spent %}<div>wydane na nagrody = <b>-{{ budget.spent|money }} $</b></div>{% endif %}
                         <div class="hl-cash-calc-sum">Możesz wydać: <span class="hl-cash-amount">${{ budget.available|money }}</span></div>
                     </div>

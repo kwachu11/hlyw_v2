@@ -8,7 +8,7 @@
     </div>
     {% include '_kasyno_top.html' %}
     <div class="btn-group flex-wrap mb-3" role="group" aria-label="Sortowanie">
-        {% for key, label in [('saldo', 'Kasa'), ('netto', 'Wygrane na plusie'), ('wygrana', 'Największa wygrana'), ('gry', 'Rozegrane')] %}
+        {% for key, label in [('netto', 'Wynik w kasynie'), ('wygrana', 'Największa wygrana'), ('gry', 'Rozegrane'), ('saldo', 'Cała kasa')] %}
         <a href="{{ url_for('casino_ranking_page', sort=key) }}" class="btn btn-sm {{ 'btn-warning' if sort == key else 'btn-outline-secondary' }}">{{ label }}</a>
         {% endfor %}
     </div>
@@ -18,10 +18,10 @@
                 <tr>
                     <th>#</th>
                     <th>Użytkownik</th>
-                    <th>Kasa $</th>
-                    <th class="d-none d-sm-table-cell">Na plusie / minusie</th>
+                    <th>Wynik w kasynie</th>
                     <th class="d-none d-md-table-cell">Największa wygrana</th>
                     <th class="d-none d-sm-table-cell">Rozegrane</th>
+                    <th class="d-none d-sm-table-cell">Cała kasa $</th>
                 </tr>
             </thead>
             <tbody>
@@ -29,10 +29,10 @@
                 <tr class="{{ ['hl-podium-1', 'hl-podium-2', 'hl-podium-3'][loop.index0] if loop.index <= 3 }}{{ ' table-active' if row.user.id == current_user.id }}">
                     <td class="hl-place">{% if loop.index <= 3 %}<span class="hl-medal-emoji">{{ ['🥇', '🥈', '🥉'][loop.index0] }}</span>{% else %}{{ loop.index }}{% endif %}</td>
                     <td><a href="{{ url_for('profil', user_id=row.user.id) }}"><img src="{{ row.user.photo|avatar_url }}" class="rounded-circle" width="40" height="40" style="object-fit: cover;" alt=""> {{ row.user.username }}</a>{{ crown(row.user.id) }}</td>
-                    <td><strong>{{ row.balance|money }}</strong></td>
-                    <td class="d-none d-sm-table-cell" style="color: {{ 'var(--gta-green)' if row.net > 0 else '#ff6b6b' if row.net < 0 else 'inherit' }}">{{ '+' if row.net > 0 }}{{ row.net|money }}</td>
+                    <td style="color: {{ 'var(--gta-green)' if row.net > 0 else '#ff6b6b' if row.net < 0 else 'inherit' }}"><strong>{{ '+' if row.net > 0 }}{{ row.net|money }} $</strong></td>
                     <td class="d-none d-md-table-cell">{{ row.best|money if row.best else '–' }}</td>
                     <td class="d-none d-sm-table-cell">{{ row.rounds }}</td>
+                    <td class="d-none d-sm-table-cell">{{ row.balance|money }}</td>
                 </tr>
                 {% else %}
                 <tr><td colspan="6" class="text-center">Jeszcze nikt nie grał - <a href="{{ url_for('casino') }}">zagraj jako pierwszy</a>!</td></tr>
@@ -43,6 +43,8 @@
     <div class="d-flex justify-content-end mb-3">
         <strong>Rozegranych rund:&nbsp;</strong> {{ rounds }}
     </div>
-    <p class="text-muted small">Kasa = zarobiona w grach (Hall of Fame i rozegrane gry) + wynik w kasynie. „Na plusie / minusie” = ile ktoś wygrał w kasynie ponad postawione stawki.</p>
+    <p class="text-muted small">W rankingu są tylko ci, którzy zagrali w kasynie. „Wynik w kasynie” = wygrane minus postawione stawki
+        w samym kasynie (blackjack, ruletka, bakarat, poker) - bez gier, Hlywionerów i Bukmachera.
+        „Cała kasa” = wszystko razem, tak jak w menu.</p>
 </div>
 {% endblock %}

@@ -4574,6 +4574,7 @@ def create_app():
                           'current': player_place(game['model'], game['current'], user.id),
                           'previous': player_place(game['model'], game['previous'], user.id) if game['previous'] is not None else None})
         return render_template('profil.html', profile_user=user, stats=stats, profile_cash=user_money(user.id),
+                               profile_parts=money_parts(user.id),
                                profile_standing=standings().get(user.id, {'points': 0, 'games': 0, 'bonus': 0, 'cash': 0}))
 
     def overall_ranking(rankings):
@@ -4603,15 +4604,18 @@ def create_app():
         # sekcja "Jak liczy się kasa?": wyliczenie dla zalogowanego i 5 najbogatszych
         # kasa = z gier + wynik w kasynie (tak samo jak w menu - user_money), inaczej kwoty się nie zgadzały
         all_standings = standings()
-        casino = {w.user_id: w.balance for w in CasinoWallet.query.filter(CasinoWallet.balance != 0)}
-        spent = reward_spent_all()
+        parts = money_parts_all()
         empty = {'points': 0, 'games': 0, 'bonus': 0, 'cash': 0}
-        money_rows = {uid: dict(all_standings.get(uid, empty), casino=casino.get(uid, 0), spent=spent.get(uid, 0),
-                                money=all_standings.get(uid, empty)['cash'] + casino.get(uid, 0) - spent.get(uid, 0))
-                      for uid in set(all_standings) | set(casino) | set(spent)}
+        no_parts = {'hlyw': 0, 'bets': 0, 'casino': 0, 'spent': 0}
+        money_rows = {}
+        for uid in set(all_standings) | set(parts):
+            p = parts.get(uid, no_parts)
+            row = dict(all_standings.get(uid, empty), **p)
+            row['money'] = row['cash'] + p['hlyw'] + p['bets'] + p['casino'] - p['spent']
+            money_rows[uid] = row
         top_cash = sorted((item for item in money_rows.items() if item[1]['money'] > 0), key=lambda item: -item[1]['money'])[:5]
         cash_users = {u.id: u for u in User.query.filter(User.id.in_([uid for uid, _ in top_cash])).all()} if top_cash else {}
-        my_row = money_rows.get(current_user.id, dict(empty, casino=0, spent=0, money=0))
+        my_row = money_rows.get(current_user.id, dict(empty, **no_parts, money=0))
         return render_template('hall_of_fame.html', champions=champions,
                                previous_champions=previous_champions, overall=overall_ranking(rankings),
                                edition_start=CURRENT_EDITION_START,
@@ -4694,6 +4698,32 @@ def create_app():
 
     def reward_spent_all():
         return {uid: int(total or 0) for uid, total in reward_spent_query().group_by(RewardClaim.user_id)}
+
+    def money_parts_all():
+        """{user_id: {'hlyw', 'bets', 'casino', 'spent'}} - skąd jest kasa poza grami z Hall of Fame.
+        Portfel kasyna (CasinoWallet.balance) trzyma naraz wynik kasyna, wygrane z Hlywionerów i Bukmachera, więc
+        rozbijamy go: hlyw = $ z Hlywionerów, bets = wypłaty - stawki u Bukmachera (otwarte stawki już zdjęte),
+        casino = reszta portfela (zgłoszenie 25.12.2026: ranking kasyna pokazywał wygrane z Hlywionerów jako kasyno)."""
+        parts = {}
+
+        def part(uid):
+            return parts.setdefault(uid, {'hlyw': 0, 'bets': 0, 'casino': 0, 'spent': 0})
+
+        for uid, total in db.session.query(HlywGame.user_id, func.sum(HlywGame.cash)).group_by(HlywGame.user_id):
+            part(uid)['hlyw'] = int(total or 0)
+        for uid, total in db.session.query(BetStake.user_id, func.sum(func.coalesce(BetStake.payout, 0) - BetStake.amount)) \
+                .group_by(BetStake.user_id):
+            part(uid)['bets'] = int(total or 0)
+        for uid, spent in reward_spent_all().items():
+            part(uid)['spent'] = spent
+        for w in CasinoWallet.query.filter(CasinoWallet.balance != 0):
+            part(w.user_id)['casino'] = w.balance
+        for p in parts.values():
+            p['casino'] -= p['hlyw'] + p['bets']
+        return parts
+
+    def money_parts(user_id):
+        return money_parts_all().get(user_id, {'hlyw': 0, 'bets': 0, 'casino': 0, 'spent': 0})
 
     def hlyw_cash_total(user_id):
         """$ wygrane w Hlywionerach (dopisane do portfela kasyna, ale to gra, nie hazard)."""
@@ -6250,20 +6280,21 @@ def create_app():
         players.sort(key=lambda p: (not p['me'], p['user'].lower()))
         return jsonify({'ok': True, 'feed': feed, 'players': players, 'top': casino_top_wins(current_user.id)})
 
-    def casino_ranking(sort='saldo'):
-        """[{user, balance, rounds, net, best}] - saldo z portfela, reszta z rozegranych rund (bez dziennych)."""
+    def casino_ranking(sort='netto'):
+        """[{user, balance, rounds, net, best}] - tylko ci, którzy rozegrali rundę w kasynie; net = wygrane - stawki
+        w samym kasynie (z rozegranych rund), balance = cała kasa (gry + Hlywionerzy + Bukmacher + kasyno).
+        Zgłoszenie 25.12.2026: wcześniej był tu każdy z niezerowym portfelem, np. tylko z wygraną w Hlywionerach."""
         stats = {uid: (rounds, net or 0, best or 0) for uid, rounds, net, best in db.session.query(
             CasinoBet.user_id, func.count(), func.sum(CasinoBet.payout - CasinoBet.bet), func.max(CasinoBet.payout - CasinoBet.bet))
             .filter(CasinoBet.game.in_(list(CASINO_GAMES))).group_by(CasinoBet.user_id).all()}
+        users = {u.id: u for u in User.query.filter(User.id.in_(list(stats)))} if stats else {}
         rows = []
-        for wallet in CasinoWallet.query.all():
-            if not wallet.user or (wallet.balance == 0 and wallet.user_id not in stats):
-                continue
-            rounds, net, best = stats.get(wallet.user_id, (0, 0, 0))
-            rows.append({'user': wallet.user, 'balance': casino_money(wallet.user_id, wallet), 'rounds': rounds, 'net': net,
-                         'best': max(best, 0)})
-        key = {'netto': 'net', 'wygrana': 'best', 'gry': 'rounds'}.get(sort, 'balance')
-        rows.sort(key=lambda r: (-r[key], -r['balance'], r['user'].username.lower()))
+        for uid, (rounds, net, best) in stats.items():
+            if uid in users:
+                rows.append({'user': users[uid], 'balance': user_money(uid), 'rounds': rounds, 'net': int(net),
+                             'best': max(int(best), 0)})
+        key = {'saldo': 'balance', 'wygrana': 'best', 'gry': 'rounds'}.get(sort, 'net')
+        rows.sort(key=lambda r: (-r[key], -r['net'], r['user'].username.lower()))
         return rows
 
     @app.route('/kasyno/ranking')
@@ -6272,9 +6303,9 @@ def create_app():
         blocked = casino_guard()
         if blocked:
             return blocked
-        sort = request.args.get('sort', 'saldo')
+        sort = request.args.get('sort', 'netto')
         if sort not in ('saldo', 'netto', 'wygrana', 'gry'):
-            sort = 'saldo'
+            sort = 'netto'
         rounds = CasinoBet.query.filter(CasinoBet.game.in_(list(CASINO_GAMES))).count()
         return render_template('kasyno_ranking.html', ranking=casino_ranking(sort), sort=sort, rounds=rounds,
                                top=casino_top_wins(current_user.id))

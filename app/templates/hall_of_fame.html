@@ -92,7 +92,8 @@
                         <li><span class="hl-cash-amount">{{ cash_per_game }} $</span> za każdą rozegraną grę,</li>
                         <li>do <span class="hl-cash-amount">{{ cash_game_bonus }} $</span> premii za wynik w każdej grze - całą przy dobrym wyniku,
                             mniej proporcjonalnie (połowa dobrego wyniku = połowa premii),</li>
-                        <li>plus wygrane i minus przegrane w <a href="{{ url_for('casino') }}">kasynie</a>.</li>
+                        <li>plus wygrane w <a href="{{ url_for('hlywionerzy') }}">Hlywionerach</a>,</li>
+                        <li>plus wygrane i minus przegrane u <a href="{{ url_for('bets') }}">Bukmachera</a> i w <a href="{{ url_for('casino') }}">kasynie</a>.</li>
                     </ul>
                     <p class="small mb-2">🍺 Kasę wymienisz na prawdziwe <a href="{{ url_for('rewards') }}">nagrody</a> - piwo i szlugi.</p>
                     {% if cash_game_bonus %}
@@ -108,6 +109,12 @@
                         <div>{{ my_standing.points }} pkt × {{ '{:,}'.format(cash_per_point) }} $ = <b>{{ (my_standing.points * cash_per_point)|money }} $</b></div>
                         <div>{{ my_standing.games|plural('gra', 'gry', 'gier') }} × {{ cash_per_game }} $ = <b>{{ (my_standing.games * cash_per_game)|money }} $</b></div>
                         <div>premia za wyniki = <b>{{ my_standing.bonus|money }} $</b></div>
+                        {% if my_standing.hlyw %}
+                        <div>wygrane w <a href="{{ url_for('hlywionerzy') }}">Hlywionerach</a> = <b>+{{ my_standing.hlyw|money }} $</b></div>
+                        {% endif %}
+                        {% if my_standing.bets %}
+                        <div>wynik u <a href="{{ url_for('bets') }}">Bukmachera</a> = <b>{{ '+' if my_standing.bets > 0 else '-' }}{{ (my_standing.bets|abs)|money }} $</b></div>
+                        {% endif %}
                         {% if my_standing.casino %}
                         <div>wynik w kasynie = <b>{{ '+' if my_standing.casino > 0 else '-' }}{{ (my_standing.casino|abs)|money }} $</b></div>
                         {% endif %}
