@@ -633,6 +633,10 @@ def create_app():
     # Ścieżka do bazy z DATABASE_URI w .env (osobny .env na serwerze i lokalnie);
     # gdy jej brak - baza.db w głównym katalogu projektu
     base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+    # Flask 3.1 ucina pola tekstowe formularza powyżej 500 KB (błąd 413), a zdjęcie podglądu 3D (pole „snapshot” w druku 3D)
+    # bywa większe - save_print_snapshot() przyjmuje do 4 MB. Plików (limit w nginx) to nie dotyczy.
+    app.config['MAX_FORM_MEMORY_SIZE'] = 5 * 1024 * 1024
+
     app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URI') or 'sqlite:///' + os.path.join(base_dir, 'baza.db')
     # Wyścigi Turbo Skoku na żywo zapisują pozycje graczy kilka razy na sekundę - osobny plik bazy obok głównej
     # (np. instance/baza_wyscigi.db), żeby te zapisy nie blokowały reszty strony.
