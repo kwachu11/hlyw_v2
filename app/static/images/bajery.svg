@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1055"/><stop offset=".6" stop-color="#b0307f"/><stop offset="1" stop-color="#ff7a3d"/></linearGradient>
+    <linearGradient id="rb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff5f5f"/><stop offset=".25" stop-color="#ffb347"/><stop offset=".45" stop-color="#fff04d"/><stop offset=".65" stop-color="#6fe36f"/><stop offset=".85" stop-color="#5ab0f2"/><stop offset="1" stop-color="#c77dff"/></linearGradient>
+    <radialGradient id="glow"><stop offset=".6" stop-color="#ffb300"/><stop offset=".8" stop-color="#ff5a00" stop-opacity=".7"/><stop offset="1" stop-color="#e5322d" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)"/>
+  <g fill="#6fd26f" opacity=".55" font-family="Arial, sans-serif" font-weight="bold">
+    <text x="24" y="52" font-size="30">$</text><text x="120" y="38" font-size="20">$</text><text x="338" y="60" font-size="34">$</text>
+    <text x="268" y="34" font-size="22">$</text><text x="40" y="262" font-size="24">$</text><text x="350" y="256" font-size="28">$</text><text x="196" y="284" font-size="20">$</text>
+  </g>
+  <rect x="36" y="82" width="328" height="136" rx="12" fill="#0b0b0d" fill-opacity=".82" stroke="#ffcc00" stroke-width="3"/>
+  <circle cx="104" cy="150" r="58" fill="url(#glow)"/>
+  <circle cx="104" cy="150" r="40" fill="#202026" stroke="#ffd34d" stroke-width="4"/>
+  <circle cx="104" cy="139" r="13" fill="#9c9ca6"/><path d="M80 174a24 21 0 0 1 48 0z" fill="#9c9ca6"/>
+  <text x="172" y="142" font-family="Impact, Arial, sans-serif" font-size="44" fill="url(#rb)" stroke="#000" stroke-width="1">HLYW</text>
+  <path d="M290 112h30l12 14-27 28-27-28z" fill="#7fd8ff" stroke="#dff6ff" stroke-width="2"/><path d="M278 126h54M296 126l9 28 9-28-9-14z" fill="none" stroke="#dff6ff" stroke-width="2"/>
+  <text x="173" y="168" font-family="Arial, sans-serif" font-style="italic" font-size="17" fill="#ffcc00">Król Tetrisa</text>
+  <text x="172" y="201" font-family="Arial, sans-serif" font-size="25" fill="#ffcc00" letter-spacing="5">★★★★★</text>
+</svg>
