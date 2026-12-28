@@ -15,7 +15,7 @@
     <p class="small text-muted">
         Stawiasz przeciwko ziomkom, nie przeciwko stronie: wygrani dzielą się kasą przegranych proporcjonalnie do stawek
         (prowizja {{ site.bets_fee }}% z kasy przegranych znika z gry). Kurs ×2,00 = za każdy postawiony 1 $ wraca 2 $ -
-        zmienia się, dopóki ludzie stawiają. Mecze turnieju FIFA, wyścigi F1 i mecze Ligi Mistrzów pojawiają się tu same,
+        zmienia się, dopóki ludzie stawiają. Mecze turnieju FIFA, skoki narciarskie, wyścigi F1 i mecze Ligi Mistrzów pojawiają się tu same,
         przyjmowanie stawek kończy się w chwili startu, a rozliczenie idzie samo po oficjalnym wyniku.
     </p>
 
@@ -32,7 +32,7 @@
     {% if not any_open %}
     <h3 class="hl-section-title">🟢 Można stawiać</h3>
     <p class="text-muted">Nic nie jest otwarte - <a href="{{ url_for('bet_new') }}">wystaw pierwszy zakład</a>
-        (np. „Czy Menio przyjdzie w sobotę?”). Wyścigi F1 i mecze Ligi Mistrzów pojawiają się tu same na kilka dni przed startem.</p>
+        (np. „Czy Menio przyjdzie w sobotę?”). Skoki narciarskie, wyścigi F1 i mecze Ligi Mistrzów pojawiają się tu same na kilka dni przed startem.</p>
     {% endif %}
 
     {% if waiting %}

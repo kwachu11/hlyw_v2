@@ -186,7 +186,8 @@ SITE_SETTINGS = [
     ('bets_feed_min', 'int', 1000, 'Postawienie od tylu $ trafia do „Co się dzieje” (nowe zakłady i wyniki zawsze)', 'Bukmacher'),
     ('sport_f1_on', 'bool', True, 'F1: zakłady na każdy wyścig same (zwycięzca, zespół, pole position) i same się rozliczają', 'Bukmacher'),
     ('sport_cl_on', 'bool', True, 'Liga Mistrzów: zakłady na mecze same (potrzebny darmowy klucz FOOTBALL_DATA_TOKEN w .env)', 'Bukmacher'),
-    ('sport_days_ahead', 'int', 7, 'Sport: zakłady pojawiają się tyle dni przed startem (Liga Mistrzów najwyżej 7)', 'Bukmacher'),
+    ('sport_ski_on', 'bool', True, 'Skoki narciarskie: zakłady na konkursy indywidualne mężczyzn same (zwycięzca, najlepszy Polak) i same się rozliczają', 'Bukmacher'),
+    ('sport_days_ahead', 'int', 7,'Sport: zakłady pojawiają się tyle dni przed startem (Liga Mistrzów najwyżej 7)', 'Bukmacher'),
     ('sport_sync_minutes', 'int', 30, 'Sport: sprawdzanie terminarza i wyników co tyle minut', 'Bukmacher'),
     ('print_status_mail', 'bool', True, 'Mail do autora propozycji przy każdej zmianie statusu', 'Druk 3D'),
     ('ai_on', 'bool', True, 'Czat Hlyw AI włączony (wyłączony widzi tylko admin)', 'Hlyw AI i Hlywionerzy'),
@@ -387,16 +388,124 @@ F1_API = 'https://api.jolpi.ca/ergast/f1'
 CL_API = 'https://api.football-data.org/v4/competitions/CL/matches'
 CL_STAGES = {'LEAGUE_STAGE': 'faza ligowa', 'PLAYOFFS': 'baraże', 'LAST_16': '1/8 finału', 'QUARTER_FINALS': 'ćwierćfinał',
              'SEMI_FINALS': 'półfinał', 'FINAL': 'finał'}
-BET_CATEGORIES = [('wlasny', '🎲 Zakłady ziomków'), ('fifa', '⚽ Turniej FIFA'), ('cl', '⭐ Liga Mistrzów'), ('f1', '🏎️ Formuła 1')]
+BET_CATEGORIES = [('wlasny', '🎲 Zakłady ziomków'), ('fifa', '⚽ Turniej FIFA'), ('ski', '🎿 Skoki narciarskie'),
+                  ('cl', '⭐ Liga Mistrzów'), ('f1', '🏎️ Formuła 1')]
 
 
-def sport_http_get(url, headers=None):
-    """GET z JSON-em z API sportowego (osobna funkcja na poziomie modułu - w teście da się ją podmienić)."""
+def sport_http_text(url, headers=None):
+    """GET z API / strony sportowej (osobna funkcja na poziomie modułu - w teście da się ją podmienić)."""
     import urllib.request
     time.sleep(0.4)          # Jolpica: najwyżej 4 zapytania/s (inaczej 429), football-data: 10/min
     req = urllib.request.Request(url, headers={'User-Agent': 'hlyw-bukmacher/1.0', **(headers or {})})
     with urllib.request.urlopen(req, timeout=12) as resp:
-        return json.loads(resp.read().decode('utf-8'))
+        return resp.read().decode('utf-8')
+
+
+def sport_http_get(url, headers=None):
+    return json.loads(sport_http_text(url, headers))
+
+
+# Skoki narciarskie: FIS nie ma API, więc terminarz i wyniki czytamy z ich zwykłych stron (Puchar Świata i mistrzostwa
+# świata, konkursy indywidualne mężczyzn). Zmiana wyglądu strony = brak nowych zakładów i ostrzeżenie w logu.
+FIS_URL = 'https://www.fis-ski.com/DB/general'
+SKI_HILLS = {'Individual Normal Hill': 'skocznia normalna', 'Individual Large Hill': 'duża skocznia',
+             'Individual Flying Hill': 'mamucia skocznia'}
+SKI_MONTHS = {m: i for i, m in enumerate(('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'), 1)}
+SKI_CALENDAR_HOURS = 6    # terminarz zmienia się rzadko - każdy worker pobiera go najwyżej co tyle godzin
+SKI_LIST = 25             # tylu najlepszych ostatnio skoczków na liście, reszta to „inny skoczek”
+_ski_calendar = {}        # sezon -> (czas pobrania, zawody)
+
+
+def fis_text(fragment):
+    """HTML ze strony FIS -> tekst z polami rozdzielonymi ' | '."""
+    import html
+    text = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '|', fragment)))
+    return re.sub(r'(\s*\|\s*)+', ' | ', text).strip()
+
+
+def ski_season(day):
+    return day.year + (day.month >= 7)       # sezon 2026/27 = 2027
+
+
+def ski_events(season):
+    """[(id zawodów, pierwszy dzień, ostatni dzień)] z terminarza FIS."""
+    cached = _ski_calendar.get(season)
+    if cached and time.time() - cached[0] < SKI_CALENDAR_HOURS * 3600:
+        return cached[1]
+    events = []
+    for category in ('WC', 'WSC'):
+        page = sport_http_text(f'{FIS_URL}/calendar-results.html?sectorcode=JP&seasoncode={season}&categorycode={category}')
+        for row in re.split(r'<div class="table-row reset-padding"', page)[1:]:
+            event_id = re.search(r'id="(\d+)"', row)
+            text = fis_text(row[row.find('>') + 1:])
+            # '28-29 Dec 2026', '31 Dec- | 01 Jan 2027' albo '28 Dec 2026'
+            days = re.search(r'(?:(\d{1,2})(?: ([A-Z][a-z]{2}))?\s*-[\s|]*)?(\d{1,2}) ([A-Z][a-z]{2}) (\d{4})', text)
+            # 'FIS' zamiast kraju = klasyfikacja całego turnieju (np. Turniej Czterech Skoczni), a nie konkurs
+            if not event_id or not days or days.group(4) not in SKI_MONTHS or '| FIS |' in text:
+                continue
+            last = date(int(days.group(5)), SKI_MONTHS[days.group(4)], int(days.group(3)))
+            first = last
+            if days.group(1):
+                month = SKI_MONTHS.get(days.group(2), last.month)
+                first = date(last.year - (month > last.month), month, int(days.group(1)))
+            events.append((event_id.group(1), first, last))
+    if events:
+        _ski_calendar[season] = (time.time(), events)
+    return events
+
+
+def ski_races(event_id, season):
+    """Konkursy indywidualne mężczyzn z zawodów: id, miejsce, skocznia, start (UTC), czy znana godzina, odwołany, koniec."""
+    from datetime import timezone
+    from zoneinfo import ZoneInfo
+    page = sport_http_text(f'{FIS_URL}/event-details.html?sectorcode=JP&eventid={event_id}&seasoncode={season}')
+    title = re.search(r'<title>\s*FIS \|\s*(.*?) - Event Details', page, re.S)
+    place = fis_text(title.group(1)) if title else 'Puchar Świata'
+    races = []
+    for row in re.split(r'<div class="table-row', page)[1:]:
+        race_id = re.search(r'raceid=(\d+)', row)
+        day = re.search(r'data-date="(\d{4}-\d{2}-\d{2})"', row)
+        text = fis_text(row[row.find('>') + 1:])
+        hill = next((h for h in SKI_HILLS if f'| {h} |' in text), None)     # kwalifikacje i drużynówki mają inne nazwy
+        if not race_id or not day or not hill or not re.search(r'\| (WC|WSC) \| M \|', text):
+            continue
+        iso = re.search(r'data-iso-date="([^"]+)"', row)
+        if iso:
+            start = datetime.fromisoformat(iso.group(1))
+        else:                            # godziny jeszcze nie podali - ostrożnie: stawki do 8:00 rano na miejscu
+            zone = re.search(r'data-timezone="([^"]+)"', row)
+            try:
+                start = datetime.fromisoformat(day.group(1) + 'T08:00:00').replace(tzinfo=ZoneInfo(zone.group(1)))
+            except Exception:            # nieznana strefa / brak bazy stref (Windows)
+                start = datetime.fromisoformat(day.group(1) + 'T00:00:00+00:00')
+        start = start.astimezone(timezone.utc).replace(tzinfo=None)
+        # „Official results” jest już po 1. serii, a końcowego PDF-a czasem brak. Koniec = PDF albo oficjalna 2. seria,
+        # albo dobę po starcie oficjalna 1. (konkurs skrócony do jednej serii)
+        done = 'Official Results (' in text or bool(re.search(r'\| 2nd \| [\d:]+ \| Official results', text)) or \
+            ('| Official results' in text and datetime.utcnow() - start > timedelta(days=1))
+        races.append({
+            'id': race_id.group(1), 'place': place, 'hill': SKI_HILLS[hill], 'day': date.fromisoformat(day.group(1)),
+            'start': start, 'timed': bool(iso), 'cancelled': 'title="Cancelled"' in row, 'done': done})
+    return races
+
+
+def ski_results(race_id):
+    """[(miejsce, id zawodnika, imię i nazwisko, kraj)] z oficjalnych wyników konkursu."""
+    page = sport_http_text(f'{FIS_URL}/results.html?sectorcode=JP&raceid={race_id}')
+    rows = []
+    for row in re.findall(r'<a class="table-row".*?</a>', page, re.S):
+        rank = re.search(r'justify-right pr-1 bold">\s*(\d+)\s*<', row)
+        jumper = re.search(r'competitorid=(\d+)', row)
+        name = re.search(r'justify-left bold">(.*?)</div>', row, re.S)
+        nation = re.search(r'country__name-short">\s*([A-Z]{3})', row)
+        if rank and jumper and name and nation:
+            words = fis_text(name.group(1)).split()              # 'SUNDAL Kristoffer Eriksen'
+            family = [w.title() for w in words if w.isupper()]
+            rows.append((int(rank.group(1)), jumper.group(1),
+                         ' '.join([w for w in words if not w.isupper()] + family), nation.group(1)))
+    return rows
+
+
 MENU_MAX_GROUPS = 8
 
 # Zdjęcia propozycji druku 3D: 'wydruk' = gotowy wydruk (admin: kamera drukarki, chmura Bambu, plik),
@@ -1443,11 +1552,11 @@ def create_app():
         @property
         def category(self):
             key = self.ext_key or ''
-            return 'f1' if key.startswith('f1:') else 'cl' if key.startswith('cl:') else self.kind
+            return next((c for c in ('f1', 'cl', 'ski') if key.startswith(c + ':')), self.kind)
 
         @property
         def icon(self):
-            return {'f1': '🏎️', 'cl': '⭐', 'fifa': '⚽'}.get(self.category, '🎲')
+            return {'f1': '🏎️', 'cl': '⭐', 'ski': '🎿', 'fifa': '⚽'}.get(self.category, '🎲')
         stakes = db.relationship('BetStake', backref='bet', cascade='all, delete-orphan')
 
     class BetOption(db.Model):
@@ -5092,6 +5201,7 @@ def create_app():
         if bet:
             if bet.status == 'otwarty' and bet.closes_at != closes_at:
                 bet.closes_at = closes_at
+                bet.description = description[:500]      # jest w nim godzina startu
                 db.session.commit()
             return bet
         bet = Bet(title=title[:150], description=description[:500], kind='sport', ext_key=key, closes_at=closes_at)
@@ -5223,9 +5333,89 @@ def create_app():
             elif status == 'CANCELLED':
                 bet_cancel(bet)
 
+    def ski_entrants(season, today):
+        """(najlepsi skoczkowie, Polacy) do zakładów: punkty Pucharu Świata z trzech ostatnich konkursów."""
+        points = dict(enumerate((100, 80, 60, 50, 45, 40, 36, 32, 29, 26, 24, 22, 20, 18, 16, 15, 14, 13, 12, 11,
+                                 10, 9, 8, 7, 6, 5, 4, 3, 2, 1), 1))
+        for year in (season, season - 1):        # przed pierwszym konkursem sezonu - z końcówki poprzedniego
+            score, people, races = {}, {}, 0
+            for event_id, first, _ in sorted(ski_events(year), key=lambda e: e[1], reverse=True):
+                if first > today:
+                    continue
+                for race in sorted(ski_races(event_id, year), key=lambda r: r['start'], reverse=True):
+                    if races == 3 or race['cancelled'] or not race['done']:
+                        continue
+                    rows = ski_results(race['id'])
+                    races += bool(rows)
+                    for rank, jumper, name, nation in rows:
+                        people[jumper] = (name, nation)
+                        score[jumper] = score.get(jumper, 0) + points.get(rank, 0) + 1 / (100 + rank)
+                if races == 3:
+                    break
+            if people:
+                order = sorted(people, key=score.get, reverse=True)
+                return [(j, f'{people[j][0]} ({people[j][1]})') for j in order[:SKI_LIST]], \
+                    [(j, people[j][0]) for j in order if people[j][1] == 'POL']
+        return [], []
+
+    def ski_sync(now):
+        ahead = now + timedelta(days=max(1, site_settings()['sport_days_ahead']))
+        recent = now - timedelta(days=3)
+        # zawody do sprawdzenia: najbliższe + te z zakładami po starcie (nierozliczone albo świeżo rozliczone)
+        season = ski_season(now)
+        wanted = {event_id: season for event_id, first, last in ski_events(season)
+                  if first <= ahead.date() and last >= now.date() - timedelta(days=1)}
+        for bet in Bet.query.filter(Bet.ext_key.like('ski:%'), Bet.closes_at <= now, Bet.status != 'anulowany',
+                                    db.or_(Bet.status == 'otwarty', Bet.resolved_at >= recent)).all():
+            _, year, event_id, _, _ = bet.ext_key.split(':')
+            wanted[event_id] = int(year)
+        entrants = None
+        for event_id, year in wanted.items():
+            for race in ski_races(event_id, year):
+                base = f'ski:{year}:{event_id}:{race["id"]}'
+                found = {b.ext_key.rsplit(':', 1)[1]: b for b in Bet.query.filter(Bet.ext_key.like(base + ':%')).all()}
+                if race['cancelled']:
+                    for bet in found.values():
+                        if bet.status == 'otwarty':
+                            bet_cancel(bet)
+                    continue
+                if race['done']:
+                    live = {m: b for m, b in found.items() if b.status == 'otwarty' or
+                            (b.status == 'rozliczony' and b.resolved_at and b.resolved_at >= recent)}
+                    rows = ski_results(race['id']) if live else []
+                    for market, bet in live.items() if rows else ():
+                        field = [r for r in rows if r[3] == 'POL'] if market == 'polak' else rows
+                        best = [r for r in field if r[0] == field[0][0]]
+                        if len(best) == 1:
+                            sport_resolve(bet, best[0][1])
+                        else:                    # ex aequo albo żadnego Polaka w konkursie = zwrot stawek
+                            bet_cancel(bet)
+                    continue
+                if not found and not now < race['start'] <= ahead:
+                    continue
+                if entrants is None and len(found) < 2:
+                    entrants = ski_entrants(season, now.date())
+                start = when_label(race['start']) if race['timed'] else \
+                    f'{race["day"]:%d.%m} (godziny jeszcze nie podano - na razie stawki do rana w dniu konkursu)'
+                jumpers, poles = entrants or ([], [])
+                for market, options, other, question, rule in (
+                        ('win', jumpers, 'inny skoczek', 'kto wygra konkurs?', 'Zwycięzca konkursu'),
+                        ('polak', poles, 'inny Polak', 'najlepszy Polak', 'Najwyżej sklasyfikowany Polak (żaden nie startuje = zwrot)')):
+                    if market in found or (options and now < race['start'] <= ahead):
+                        sport_bet_upsert(f'{base}:{market}', f'Skoki {race["place"]} {race["day"]:%d.%m}: {question}',
+                                         f'{rule} · {race["hill"]} · start {start} · ex aequo albo odwołany konkurs = zwrot '
+                                         f'stawek · rozliczy się samo po oficjalnym wyniku',
+                                         race['start'], options + [('_other', other)])
+
     def sport_sync(now=None):
         now = now or datetime.utcnow()
         s = site_settings()
+        if s['sport_ski_on']:
+            try:
+                ski_sync(now)
+            except Exception as e:
+                db.session.rollback()
+                app.logger.warning('Bukmacher skoki: %s', e)
         if s['sport_f1_on']:
             try:
                 f1_sync(now)
@@ -5244,7 +5434,7 @@ def create_app():
         """Co sport_sync_minutes jeden worker (dzierżawa w site_setting) sprawdza terminarz i wyniki - w tle,
         żeby strona nie czekała na zewnętrzne API."""
         s = site_settings()
-        if not (s['sport_f1_on'] or (s['sport_cl_on'] and os.getenv('FOOTBALL_DATA_TOKEN'))):
+        if not (s['sport_f1_on'] or s['sport_ski_on'] or (s['sport_cl_on'] and os.getenv('FOOTBALL_DATA_TOKEN'))):
             return
         now = datetime.utcnow()
         row = db.session.get(SiteSetting, 'sport_synced_at')
@@ -5446,7 +5636,7 @@ def create_app():
     def bet_resolve(bet_id):
         bet = bet_for_manage(bet_id)
         if not bet_can_resolve(bet):
-            flash('Tego nie rozstrzygniesz: autor z własną stawką oddaje to adminowi, a mecze FIFA, F1 i Liga Mistrzów liczą się same.',
+            flash('Tego nie rozstrzygniesz: autor z własną stawką oddaje to adminowi, a mecze FIFA, skoki, F1 i Liga Mistrzów liczą się same.',
                   'warning')
         elif bet_settle(bet, request.form.get('option_id', type=int), current_user.id):
             flash('Rozstrzygnięte - wypłaty poszły na konta. 🏁', 'success')
