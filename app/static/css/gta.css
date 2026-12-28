@@ -836,3 +836,48 @@ a.hl-profile-cash:hover { text-decoration: none; color: #9cf09c; }
 }
 .hl-mail-prefs .custom-control-label b { font-family: var(--gta-font-ui); font-weight: normal; letter-spacing: .04em; font-size: 1.08rem; }
 .hl-mail-prefs .custom-control-label .small { font-size: .85rem; }
+
+/* =====================================================================
+   Bajery do profilu (/bajery) - klasy .hl-perk-<klucz z PERKS>
+   ===================================================================== */
+.hl-nick { display: inline-block; line-height: 1.25; }
+.hl-perk-krwisty { color: #ff4b45; }
+.hl-perk-neon { color: #ff7ad1; text-shadow: 0 0 6px #ff2e9a, 0 0 14px #ff2e9a; }
+.hl-perk-zloty, .hl-perk-tecza { -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; text-shadow: none; }
+.hl-perk-zloty { background-image: linear-gradient(180deg, #fff3b0 0%, #ffcc00 45%, #c98a00 60%, #ffe27a 100%); }
+.hl-perk-tecza { background-image: linear-gradient(90deg, #ff5f5f, #ffb347, #fff04d, #6fe36f, #5ab0f2, #c77dff, #ff5f5f); background-size: 200% 100%; animation: hl-perk-tecza 4s linear infinite; }
+.hl-perk-migajacy { color: #ffe14d; animation: hl-perk-miga 1.6s ease-in-out infinite; }
+@keyframes hl-perk-tecza { to { background-position: -200% 0; } }
+@keyframes hl-perk-miga { 0%, 100% { color: #ffe14d; text-shadow: 0 0 8px #ffb300; } 50% { color: #ff4fa3; text-shadow: none; opacity: .55; } }
+.hl-perk-komiks { font-family: 'Bangers', var(--gta-font-text); letter-spacing: .05em; font-weight: 400; }
+.hl-perk-pisana { font-family: 'Pacifico', var(--gta-font-text); font-weight: 400; padding: 0 .1em; }
+.hl-perk-piksele { font-family: 'Press Start 2P', monospace; font-size: .72em; font-weight: 400; }
+.hl-perk-gta { font-family: var(--gta-font-title); font-weight: 400; letter-spacing: .03em; }
+.hl-perk-icon { margin-left: 4px; text-shadow: none; font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; }
+
+.hl-perk-r_zlota { box-shadow: 0 0 0 2px #7a5600, 0 0 0 5px #ffcc00; }
+.hl-perk-r_neon { animation: hl-perk-rneon 2.4s ease-in-out infinite; }
+.hl-perk-r_ogien { animation: hl-perk-rogien 1.4s ease-in-out infinite alternate; }
+@keyframes hl-perk-rneon { 0%, 100% { box-shadow: 0 0 0 3px #ff2e9a, 0 0 12px 3px #ff2e9a; } 50% { box-shadow: 0 0 0 3px #3fd8ff, 0 0 12px 3px #3fd8ff; } }
+@keyframes hl-perk-rogien { from { box-shadow: 0 0 0 2px #ffd34d, 0 -2px 8px 3px #ff8a00, 0 -5px 14px 4px #e5322d; } to { box-shadow: 0 0 0 2px #ffb300, 0 -4px 11px 4px #ff5a00, 0 -9px 20px 6px #b3140f; } }
+
+.hl-profile-bg { position: relative; padding: 18px; border-radius: 6px; overflow: hidden; border: 1px solid var(--gta-border); }
+.hl-profile-bg > * { position: relative; z-index: 1; }
+.hl-profile-bg .text-muted { color: #d6d6de !important; }
+.hl-perk-t_vice { background: linear-gradient(180deg, rgba(20, 8, 40, .55), rgba(20, 8, 40, .55)), linear-gradient(180deg, #2b1055 0%, #b0307f 50%, #ff7a3d 78%, #14304f 79%, #0c1b30 100%); }
+.hl-perk-t_gwiazdy { background: linear-gradient(180deg, #060817, #131a3a); }
+.hl-perk-t_gwiazdy::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 20%, #cfe, transparent), radial-gradient(2px 2px at 45% 75%, #fff, transparent), radial-gradient(1px 1px at 85% 65%, #ffd, transparent), radial-gradient(1px 1px at 8% 80%, #fff, transparent); background-size: 130px 90px; animation: hl-perk-gwiazdy 3s ease-in-out infinite alternate; }
+@keyframes hl-perk-gwiazdy { from { opacity: .35; } to { opacity: 1; } }
+.hl-perk-t_dolary { background: linear-gradient(180deg, #06140a, #0f2a16); }
+.hl-perk-t_dolary::before { content: ''; position: absolute; left: 0; right: 0; top: -120px; bottom: 0; opacity: .22; animation: hl-perk-dolary 6s linear infinite;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120' font-family='Arial' font-weight='bold' fill='%236fd26f'%3E%3Ctext x='12' y='30' font-size='22'%3E$%3C/text%3E%3Ctext x='70' y='70' font-size='30'%3E$%3C/text%3E%3Ctext x='125' y='38' font-size='17'%3E$%3C/text%3E%3Ctext x='30' y='104' font-size='18'%3E$%3C/text%3E%3Ctext x='118' y='108' font-size='24'%3E$%3C/text%3E%3C/svg%3E"); }
+@keyframes hl-perk-dolary { to { transform: translateY(120px); } }
+
+.hl-perk-title { font-family: var(--gta-font-text); font-style: italic; color: var(--gta-yellow); overflow-wrap: anywhere; }
+.hl-perk-preview { display: flex; align-items: center; justify-content: center; min-height: 84px; font-size: 1.3rem; overflow-wrap: anywhere; min-width: 0; }
+.hl-perk-preview .hl-profile-bg { width: 100%; height: 76px; }
+@media (prefers-reduced-motion: reduce) {
+    .hl-perk-tecza, .hl-perk-migajacy, .hl-perk-r_neon, .hl-perk-r_ogien, .hl-perk-t_gwiazdy::before, .hl-perk-t_dolary::before { animation: none; }
+    .hl-perk-r_neon { box-shadow: 0 0 0 3px #ff2e9a; }
+    .hl-perk-r_ogien { box-shadow: 0 0 0 3px #ff8a00; }
+}

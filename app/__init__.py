@@ -53,6 +53,7 @@ from flask_mail import Mail, Message as Message_
 import base64
 from ftplib import FTP
 from flask import session
+from flask import g as request_cache      # „g” jest tu zajęte przez zmienne w pętlach
 import time
 import threading
 import hashlib
@@ -179,12 +180,14 @@ SITE_SETTINGS = [
     ('reward_limit_szlug', 'int', 0, 'Szlugi: najwięcej na osobę w ciągu 30 dni (0 = bez limitu)', 'Nagrody za kasę'),
     ('reward_game_share', 'int', 50, 'Ile % wartości odebranych nagród trzeba zarobić w grach (reszta może być z kasyna; 0 = bez wymogu)',
      'Nagrody za kasę'),
+    ('perks_on', 'bool', True, 'Bajery do profilu włączone (wyłączone = nikt ich nie widzi, sklep tylko dla admina)', 'Bajery do profilu'),
+    ('perks_price_percent', 'int', 100, 'Ceny bajerów w % (100 = normalne, 200 = dwa razy drożej)', 'Bajery do profilu'),
     ('bets_on', 'bool', True, 'Bukmacher otwarty (zamknięty widzi tylko admin)', 'Bukmacher'),
     ('bets_fee', 'int', 10, 'Prowizja w % - zabierana tylko z kasy przegranych (znika z gry)', 'Bukmacher'),
     ('bets_min_stake', 'int', 10, 'Najmniejsza stawka $', 'Bukmacher'),
     ('bets_max_stake', 'int', 50000, 'Najwięcej $, ile jedna osoba może łącznie postawić w jednym zakładzie', 'Bukmacher'),
     ('bets_max_open', 'int', 5, 'Ile otwartych własnych zakładów może mieć naraz jedna osoba (admin bez limitu)', 'Bukmacher'),
-    ('bets_feed_min', 'int', 1000, 'Postawienie od tylu $ trafia do „Co się dzieje” (nowe zakłady i wyniki zawsze)', 'Bukmacher'),
+    ('bets_feed_min', 'int', 1, 'Postawienie od tylu $ trafia do „Co się dzieje” i powiadomień (1 = każde; nowe zakłady i wyniki zawsze)', 'Bukmacher'),
     ('sport_f1_on', 'bool', True, 'F1: zakłady na każdy wyścig same (zwycięzca, zespół, pole position) i same się rozliczają', 'Bukmacher'),
     ('sport_cl_on', 'bool', True, 'Liga Mistrzów: zakłady na mecze same (potrzebny darmowy klucz FOOTBALL_DATA_TOKEN w .env)', 'Bukmacher'),
     ('sport_ski_on', 'bool', True, 'Skoki narciarskie: zakłady na konkursy indywidualne mężczyzn same (zwycięzca, najlepszy Polak) i same się rozliczają', 'Bukmacher'),
@@ -330,6 +333,7 @@ MENU_ITEMS = {
     'casino': ('🎰 Kasyno', 'casino', ('/kasyno',), None),
     'rewards': ('🍺 Nagrody', 'rewards', ('/nagrody',), None),
     'bets': ('🎲 Bukmacher', 'bets', ('/zaklady',), None),
+    'perks': ('✨ Bajery', 'perks', ('/bajery',), None),
     'print': ('🖨️ Druk 3D', 'print_list', ('/druk3d',), 'print'),
     'reports': ('Zgłoszenia', 'view_report_list', ('/report',), None),
     'users': ('Użytkownicy', 'users', ('/users',), None),
@@ -367,7 +371,7 @@ USER_PERMISSIONS = [
     ('reports', '📝 Zgłoszenia i komentarze', 'nowe zgłoszenia i komentarze pod nimi',
      {'add_comment'}, {'report', 'view_report'}),
     ('quiz', '🧠 Udział w quizie', 'odpowiadanie w quizie', {'quiz_answer'}, set()),
-    ('profile', '👤 Zmiana profilu', 'avatar i ustawienia konta', set(), {'user_settings'}),
+    ('profile', '👤 Zmiana profilu', 'avatar, ustawienia konta i bajery', {'perk_buy', 'perk_toggle', 'perk_title'}, {'user_settings'}),
 ]
 USER_PERMISSION_KEYS = [p[0] for p in USER_PERMISSIONS]
 USER_PERMISSION_NAMES = {p[0]: p[1] for p in USER_PERMISSIONS}
@@ -378,7 +382,7 @@ for _key, _name, _desc, _always, _post in USER_PERMISSIONS:
 MENU_PERMISSION = {'camera': 'camera', 'casino': 'casino', 'ai': 'ai'}   # zakładki menu chowane bez uprawnienia
 
 MENU_DEFAULT_LAYOUT = [{'key': k} for k in ('home', 'albums', 'news', 'games', 'camera', 'calendar', 'hof', 'upgrades', 'quiz')] + \
-    [{'group': 'Dodatki', 'items': [{'key': k} for k in ('casino', 'bets', 'rewards', 'activity', 'print', 'reports', 'users')]}]
+    [{'group': 'Dodatki', 'items': [{'key': k} for k in ('casino', 'bets', 'rewards', 'perks', 'activity', 'print', 'reports', 'users')]}]
 
 # Nagrody za kasę $ (/nagrody): klucz -> (nazwa, ikona, opis). Ceny, stan i limity w /panel (reward_price_/stock_/limit_<klucz>).
 # Ceny proporcjonalne do sklepowych (1 zł = 1 000 $), 4-pak trochę taniej niż 4 pojedyncze - opłaca się odkładać.
@@ -387,6 +391,36 @@ REWARDS = {
     'piwo': ('Tyskie 0,5', '🍺', 'Jedna puszka Tyskiego.'),
     'szlug': ('Szlug Malboro', '🚬', 'Jeden papieros Marlboro.'),
 }
+# Bajery do profilu za kasę $ (/bajery), kupowane na stałe; z każdego rodzaju działa naraz jeden.
+# Klucz -> (rodzaj, nazwa, cena $, opis albo sama ikonka). Wygląd: klasy .hl-perk-<klucz> w gta.css.
+# Ceny można podnieść / obniżyć wszystkie naraz w /panel (perks_price_percent).
+PERK_SLOTS = {'kolor': '🎨 Kolor nicku', 'czcionka': '🔤 Czcionka nicku', 'ikona': '😎 Ikonka przy nicku',
+              'ramka': '🖼️ Ramka zdjęcia', 'tlo': '🌆 Tło profilu', 'tytul': '🏷️ Własny tytuł'}
+PERKS = {
+    'krwisty': ('kolor', 'Krwisty', 1000, 'Czerwony jak ekran „wasted”.'),
+    'neon': ('kolor', 'Neon', 3000, 'Różowa poświata prosto z Vice City.'),
+    'zloty': ('kolor', 'Złoty', 5000, 'Dla tych, co mają i chcą to pokazać.'),
+    'migajacy': ('kolor', 'Migający', 6000, 'Miga jak szyld w Las Venturas.'),
+    'tecza': ('kolor', 'Tęcza', 8000, 'Kolory płyną przez cały nick.'),
+    'komiks': ('czcionka', 'Komiks', 2000, 'BUM! Jak z okładki komiksu.'),
+    'pisana': ('czcionka', 'Pisana', 2000, 'Elegancko, jak neon nad barem.'),
+    'piksele': ('czcionka', 'Piksele', 3000, 'Prosto z automatu z grami.'),
+    'gta': ('czcionka', 'GTA', 4000, 'Czcionka z logo serii.'),
+    'i_ogien': ('ikona', 'Ogień', 1000, '🔥'),
+    'i_piwo': ('ikona', 'Piwo', 1000, '🍺'),
+    'i_swinia': ('ikona', 'Świnia', 1500, '🐷'),
+    'i_czacha': ('ikona', 'Czacha', 1500, '💀'),
+    'i_rakieta': ('ikona', 'Rakieta', 2000, '🚀'),
+    'i_diament': ('ikona', 'Diament', 5000, '💎'),
+    'r_zlota': ('ramka', 'Złota', 3000, 'Gruba złota obwódka.'),
+    'r_neon': ('ramka', 'Neonowa', 5000, 'Pulsuje na różowo i niebiesko.'),
+    'r_ogien': ('ramka', 'Płonąca', 8000, 'Zdjęcie w ogniu.'),
+    't_vice': ('tlo', 'Vice City', 4000, 'Zachód słońca nad oceanem.'),
+    't_gwiazdy': ('tlo', 'Gwiazdy', 5000, 'Nocne niebo z migoczącymi gwiazdami.'),
+    't_dolary': ('tlo', 'Deszcz dolarów', 10000, 'Kasa leci z nieba.'),
+    'tytul': ('tytul', 'Tytuł pod nickiem', 5000, 'Własny tekst do 30 znaków, zmieniasz kiedy chcesz.'),
+}
+PERK_TITLE_MAX = 30
 REWARD_STATUSES = {'zamowione': '⏳ czeka na odbiór', 'wydane': '✅ odebrane', 'anulowane': '❌ anulowane'}
 REWARD_LIMIT_DAYS = 30
 BET_MAX_OPTIONS = 6       # własny zakład: 2-6 odpowiedzi
@@ -1592,6 +1626,18 @@ def create_app():
         handled_by = db.Column(db.Integer, nullable=True)
         user = db.relationship('User')
 
+    class ProfilePerk(db.Model):
+        """Kupiony bajer do profilu (/bajery) - na stałe, każdy najwyżej raz. active = włączony (jeden na rodzaj).
+        price odejmuje się od kasy przez reward_spent(), tak jak nagrody (bieżąca edycja)."""
+        __table_args__ = (db.UniqueConstraint('user_id', 'perk'),)
+        id = db.Column(db.Integer, primary_key=True)
+        user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+        perk = db.Column(db.String(20), nullable=False)
+        price = db.Column(db.Integer, nullable=False)
+        active = db.Column(db.Boolean, nullable=False, default=True)
+        text = db.Column(db.String(60))          # własny tytuł
+        created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+
     class Bet(db.Model):
         """Zakład u Bukmachera (/zaklady): wspólna pula - zwycięzcy dzielą kasę przegranych (minus prowizja bets_fee).
         kind 'wlasny' = wystawiony przez gracza (rozstrzyga admin albo autor bez własnej stawki), 'fifa' = mecz turnieju
@@ -2015,7 +2061,7 @@ def create_app():
                     'badge': badge}
 
         def allowed(e):     # zakładka bez uprawnienia (np. kamera wyłączona w /panel/uzytkownicy) znika z menu
-            for key, switch in (('ai', 'ai_on'), ('rewards', 'rewards_on'), ('bets', 'bets_on')):
+            for key, switch in (('ai', 'ai_on'), ('rewards', 'rewards_on'), ('bets', 'bets_on'), ('perks', 'perks_on')):
                 if e.get('key') == key and not site_settings()[switch] and \
                         not (current_user.is_authenticated and current_user.is_admin != "0"):
                     return False    # czat / sklep wyłączony w /panel - zakładkę widzi tylko admin
@@ -2256,6 +2302,7 @@ def create_app():
     USER_REF_COLUMNS = {'user_id', 'created_by', 'status_by', 'updated_by', 'home_player_id', 'away_player_id'}
     USER_LIGHT_TABLES = {'presence', 'camera_visit', 'game_run', 'mail_log', 'casino_wallet', 'skok_profile'}
     USER_TABLE_LABELS = {
+        'profile_perk': 'bajery',
         'message': 'czat', 'chat_reaction': 'reakcje czatu', 'news': 'newsy', 'news_reaction': 'reakcje newsów',
         'albums': 'albumy', 'images': 'zdjęcia', 'image_like': 'lajki zdjęć', 'calendar': 'wydarzenia',
         'participant': 'zapisy', 'fifa_participant': 'FIFA', 'report': 'zgłoszenia', 'comment': 'komentarze',
@@ -4974,13 +5021,28 @@ def create_app():
         return db.session.query(RewardClaim.user_id, func.sum(RewardClaim.price)).filter(
             RewardClaim.status != 'anulowane', RewardClaim.created_at >= CURRENT_EDITION_START)
 
-    def reward_spent(user_id):
-        """Kasa wydana na nagrody w bieżącej edycji (zamówione + wydane) - z nową edycją kasa z gier zaczyna się od zera, wydatki też."""
+    def reward_claims_spent(user_id):
+        """Kasa wydana na same nagrody w bieżącej edycji (zamówione + wydane)."""
         row = reward_spent_query().filter(RewardClaim.user_id == user_id).group_by(RewardClaim.user_id).first()
         return int(row[1] or 0) if row else 0
 
+    def perks_spent_query():
+        return db.session.query(ProfilePerk.user_id, func.sum(ProfilePerk.price)).filter(
+            ProfilePerk.created_at >= CURRENT_EDITION_START)
+
+    def perks_spent(user_id):
+        row = perks_spent_query().filter(ProfilePerk.user_id == user_id).group_by(ProfilePerk.user_id).first()
+        return int(row[1] or 0) if row else 0
+
+    def reward_spent(user_id):
+        """Kasa wydana na nagrody i bajery w bieżącej edycji - z nową edycją kasa z gier zaczyna się od zera, wydatki też."""
+        return reward_claims_spent(user_id) + perks_spent(user_id)
+
     def reward_spent_all():
-        return {uid: int(total or 0) for uid, total in reward_spent_query().group_by(RewardClaim.user_id)}
+        spent = {uid: int(total or 0) for uid, total in reward_spent_query().group_by(RewardClaim.user_id)}
+        for uid, total in perks_spent_query().group_by(ProfilePerk.user_id):
+            spent[uid] = spent.get(uid, 0) + int(total or 0)
+        return spent
 
     def money_parts_all():
         """{user_id: {'hlyw', 'bets', 'casino', 'spent'}} - skąd jest kasa poza grami z Hall of Fame.
@@ -5016,13 +5078,13 @@ def create_app():
         """Na ile nagród stać gracza. Kasa z kasyna się liczy, ale najwyżej (100 - reward_game_share)% wartości
         wszystkich odebranych nagród może pochodzić z kasyna - reszta musi być zarobiona w grach (+ Hlywionerzy).
         Np. przy 50%: łącznie można wydać najwyżej 2 × kasa z gier, i oczywiście nie więcej, niż się ma."""
-        spent = reward_spent(user_id)
+        spent, perks = reward_claims_spent(user_id), perks_spent(user_id)    # bajery nie zużywają limitu nagród
         money = user_money(user_id)
         games = max(0, user_cash(user_id) + hlyw_cash_total(user_id))
         share = min(100, max(0, site_settings()['reward_game_share']))
         games_cap = games * 100 // share - spent if share else None
         available = max(0, money if games_cap is None else min(money, games_cap))
-        return {'money': money, 'games': games, 'casino': money + spent - games, 'spent': spent, 'share': share,
+        return {'money': money, 'games': games, 'casino': money + spent + perks - games, 'spent': spent, 'perks': perks, 'share': share,
                 'games_cap': games_cap, 'available': available,
                 'casino_limited': games_cap is not None and games_cap < money}
 
@@ -5151,6 +5213,144 @@ def create_app():
             settings_cache['data'] = None
             flash(f'Wydane: {REWARDS.get(claim.reward, ("?",))[0]} dla {claim.user.username if claim.user else "?"}.', 'success')
         return redirect(url_for('rewards'))
+
+    # ===================== Bajery do profilu (/bajery) =====================
+
+    def perk_price(key):
+        return max(0, PERKS[key][2] * site_settings()['perks_price_percent'] // 100)
+
+    def active_perks(user_id):
+        """{rodzaj: ProfilePerk} włączonych bajerów; wszystkie naraz jednym zapytaniem na żądanie."""
+        if not site_settings()['perks_on']:
+            return {}
+        if 'active_perks' not in request_cache:
+            request_cache.active_perks = {}
+            for p in ProfilePerk.query.filter_by(active=True):
+                if p.perk in PERKS:
+                    request_cache.active_perks.setdefault(p.user_id, {})[PERKS[p.perk][0]] = p
+        try:
+            return request_cache.active_perks.get(int(user_id), {})
+        except (TypeError, ValueError):
+            return {}
+
+    @app.template_global('nick')
+    def nick(user_id, username):
+        """Nick z kupionym kolorem i czcionką (ikonkę dokleja crown())."""
+        perks = active_perks(user_id)
+        classes = [f'hl-perk-{perks[slot].perk}' for slot in ('kolor', 'czcionka') if slot in perks]
+        if not classes:
+            return username
+        return Markup('<span class="hl-nick {}">{}</span>').format(' '.join(classes), username)
+
+    @app.template_global('perk_class')
+    def perk_class(user_id, slot):
+        """Klasa CSS bajeru: 'ramka' na zdjęcie, 'tlo' na nagłówek profilu; '' gdy nie ma."""
+        perk = active_perks(user_id).get(slot)
+        return f'hl-perk-{perk.perk}' if perk else ''
+
+    @app.template_global('perk_title_text')
+    def perk_title_text(user_id):
+        perk = active_perks(user_id).get('tytul')
+        return perk.text or '' if perk else ''
+
+    def perks_guard():
+        if not site_settings()['perks_on'] and current_user.is_admin == "0":
+            flash('Sklep z bajerami jest teraz zamknięty.', 'warning')
+            return redirect(url_for('index'))
+        return None
+
+    def perk_activate(perk):
+        """Włącza bajer i wyłącza inne z tego samego rodzaju (bez commita)."""
+        same = [k for k, v in PERKS.items() if v[0] == PERKS[perk.perk][0] and k != perk.perk]
+        ProfilePerk.query.filter(ProfilePerk.user_id == perk.user_id, ProfilePerk.perk.in_(same)) \
+            .update({ProfilePerk.active: False}, synchronize_session=False)
+        perk.active = True
+
+    def perk_clean_title(text):
+        return ' '.join((text or '').split())[:PERK_TITLE_MAX]
+
+    @app.route('/bajery')
+    @login_required
+    def perks():
+        blocked = perks_guard()
+        if blocked:
+            return blocked
+        mine = {p.perk: p for p in ProfilePerk.query.filter_by(user_id=current_user.id)}
+        cash = user_money(current_user.id)
+        slots = [{'key': slot, 'name': name, 'items': [
+            {'key': k, 'name': v[1], 'price': perk_price(k), 'text': v[3], 'mine': mine.get(k)}
+            for k, v in PERKS.items() if v[0] == slot]} for slot, name in PERK_SLOTS.items()]
+        return render_template('bajery.html', slots=slots, cash=cash, title_max=PERK_TITLE_MAX,
+                               can_buy=current_user.can('profile'))
+
+    @app.route('/bajery/kup/<key>', methods=['POST'])
+    @login_required
+    def perk_buy(key):
+        blocked = perks_guard()
+        if blocked:
+            return blocked
+        if key not in PERKS:
+            abort(404)
+        back = redirect(url_for('perks') + f'#{PERKS[key][0]}')
+        price, text = perk_price(key), None
+        if key == 'tytul':
+            text = perk_clean_title(request.form.get('text'))
+            if not text:
+                flash('Wpisz swój tytuł.', 'warning')
+                return back
+        if ProfilePerk.query.filter_by(user_id=current_user.id, perk=key).first():
+            flash('Już to masz.', 'info')
+            return back
+        missing = price - user_money(current_user.id)
+        if missing > 0:
+            flash(f'Za mało kasy - brakuje {missing:,} $.', 'warning')
+            return back
+        perk = ProfilePerk(user_id=current_user.id, perk=key, price=price, text=text)
+        db.session.add(perk)
+        try:
+            db.session.commit()
+        except IntegrityError:      # podwójne kliknięcie - kupione raz
+            db.session.rollback()
+            flash('Już to masz.', 'info')
+            return back
+        # kilka workerów naraz: po zapisie sprawdzamy kasę jeszcze raz (cena jest już odjęta)
+        if price and user_money(current_user.id) < 0:
+            db.session.delete(perk)
+            db.session.commit()
+            flash('Za mało kasy - zarób ją w grach.', 'warning')
+            return back
+        perk_activate(perk)
+        db.session.commit()
+        flash(f'Kupione: {PERKS[key][1]} za {price:,} $. Już działa!', 'success')
+        return back
+
+    @app.route('/bajery/przelacz/<key>', methods=['POST'])
+    @login_required
+    def perk_toggle(key):
+        perk = ProfilePerk.query.filter_by(user_id=current_user.id, perk=key).first()
+        if perk is None or key not in PERKS:
+            abort(404)
+        if perk.active:
+            perk.active = False
+        else:
+            perk_activate(perk)
+        db.session.commit()
+        return redirect(url_for('perks') + f'#{PERKS[key][0]}')
+
+    @app.route('/bajery/tytul', methods=['POST'])
+    @login_required
+    def perk_title():
+        perk = ProfilePerk.query.filter_by(user_id=current_user.id, perk='tytul').first()
+        if perk is None:
+            abort(404)
+        text = perk_clean_title(request.form.get('text'))
+        if text:
+            perk.text = text
+            db.session.commit()
+            flash('Tytuł zmieniony.', 'success')
+        else:
+            flash('Wpisz swój tytuł.', 'warning')
+        return redirect(url_for('perks') + '#tytul')
 
     # ===================== Bukmacher (/zaklady) =====================
 
@@ -5805,14 +6005,16 @@ def create_app():
 
     @app.template_global('crown')
     def crown(user_id):
-        """Korona przy nicku dla TOP 1-3 rankingu ogólnego Hall of Fame (zgłoszenie #20)."""
+        """Korona przy nicku dla TOP 1-3 rankingu ogólnego Hall of Fame (zgłoszenie #20) i kupiona ikonka (/bajery)."""
+        icon = active_perks(user_id).get('ikona')
+        icon = Markup('<span class="hl-perk-icon" title="{}">{}</span>').format(PERKS[icon.perk][1], PERKS[icon.perk][3]) if icon else Markup('')
         try:
             place = standings().get(int(user_id), {}).get('place')
         except (TypeError, ValueError):
-            return ''
+            return icon
         if not place or place > 3:
-            return ''
-        return Markup(f'<span class="hl-crown hl-crown-{place}" title="{place}. miejsce w Hall of Fame">👑</span>')
+            return icon
+        return icon + Markup(f'<span class="hl-crown hl-crown-{place}" title="{place}. miejsce w Hall of Fame">👑</span>')
 
     @app.template_filter('money')
     def money(value):
@@ -5879,6 +6081,13 @@ def create_app():
         level, points = wanted_levels().get(int(user_id), (0, 0))
         return Markup(f'<span class="hl-wanted" title="Poziom poszukiwania {level}/5 - aktywność z {WANTED_DAYS} dni: {points} pkt">'
                       f'{"★" * level}<span class="off">{"★" * (5 - level)}</span></span>')
+
+    @app.template_global('wanted_info')
+    def wanted_info():
+        """Zasady gwiazdek i mój stan do ramki „Jak liczą się gwiazdki?” (hall_of_fame.html) - prosto z WANTED_*."""
+        level, points = wanted_levels().get(current_user.id, (0, 0)) if current_user.is_authenticated else (0, 0)
+        return {'days': WANTED_DAYS, 'weights': WANTED_WEIGHTS, 'thresholds': WANTED_THRESHOLDS, 'level': level, 'points': points,
+                'missing': WANTED_THRESHOLDS[level] - points if level < len(WANTED_THRESHOLDS) else 0}
 
     # ===================== Kasyno (blackjack, ruletka, bakarat) =====================
     # Żetony są wirtualne. Karty i liczby losuje serwer (SystemRandom), przeglądarka tylko pokazuje wynik.
@@ -7081,7 +7290,7 @@ def create_app():
                                             CasinoBet.payout - CasinoBet.bet >= big_win).all():
                 add('casino', '🎰', b.user_id, f'kasyno - {CASINO_GAMES[b.game][2:]}: wygrana {money(b.payout - b.bet)} $'
                     + (f' ({b.details})' if b.details else ''), url_for('casino_ranking_page'), b.created_at)
-        if want('bet'):      # Bukmacher: nowe własne zakłady, duże stawki (zebrane na osobę i zakład), rozstrzygnięcia
+        if want('bet'):      # Bukmacher: nowe własne zakłady, stawki od bets_feed_min (zebrane na osobę i zakład), rozstrzygnięcia
             for b in Bet.query.filter(Bet.created_at > since, Bet.kind == 'wlasny').all():
                 add('bet', '🎲', b.created_by, f'nowy zakład: {b.title}', url_for('bet_detail', bet_id=b.id), b.created_at)
             feed_min = max(1, site_settings()['bets_feed_min'])
@@ -7091,7 +7300,7 @@ def create_app():
                     .having(func.sum(BetStake.amount) >= feed_min).all():
                 b, o = db.session.get(Bet, bet_id), db.session.get(BetOption, option_id)
                 if b and o:
-                    add('bet', '💸', user_id, f'stawka {money(total)} $ na „{o.label}” ({b.title})',
+                    add('bet', '💸', user_id, f'obstawia {money(total)} $ na „{o.label}” ({b.title})',
                         url_for('bet_detail', bet_id=b.id), at)
             for b in Bet.query.filter(Bet.resolved_at > since, Bet.status == 'rozliczony').all():
                 o = db.session.get(BetOption, b.winner_option_id)
@@ -7101,6 +7310,14 @@ def create_app():
                 if best and best.user:
                     text += f', najwięcej zgarnął {best.user.username} (+{money(best.payout - best.amount)} $)'
                 add('bet', '🏁', None, text, url_for('bet_detail', bet_id=b.id), b.resolved_at, system=True)
+        if want('perk') and site_settings()['perks_on']:      # zakupy jednej osoby = jeden wpis
+            bought = {}
+            for p in ProfilePerk.query.filter(ProfilePerk.created_at > since).order_by(ProfilePerk.id):
+                if p.perk in PERKS:
+                    bought.setdefault(p.user_id, []).append(p)
+            for user_id, ps in bought.items():
+                add('perk', '✨', user_id, 'nowe bajery w profilu: ' + ', '.join(PERKS[p.perk][1] for p in ps),
+                    url_for('profil', user_id=user_id), ps[-1].created_at)
         if want('upgrade'):
             # kilka ulepszeń dodanych jednego dnia = jeden wpis, żeby nie zasłoniły reszty
             by_day = {}

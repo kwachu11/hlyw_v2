@@ -2,13 +2,16 @@
 
 {% block content %}
 <div class="container mt-4">
-    <div class="d-flex align-items-center mb-4">
-        <img src="{{ profile_user.photo|avatar_url }}" class="rounded-circle mr-3" alt="{{ profile_user.username }}" width="80" height="80" style="object-fit: cover;">
+    <div class="d-flex align-items-center mb-4 {{ 'hl-profile-bg ' ~ perk_class(profile_user.id, 'tlo') if perk_class(profile_user.id, 'tlo') }}">
+        <img src="{{ profile_user.photo|avatar_url }}" class="rounded-circle mr-3 {{ perk_class(profile_user.id, 'ramka') }}" alt="{{ profile_user.username }}" width="80" height="80" style="object-fit: cover;">
         <div>
-            <h2 class="mb-1">{{ profile_user.username }}{{ crown(profile_user.id) }}</h2>
+            <h2 class="mb-1">{{ nick(profile_user.id, profile_user.username) }}{{ crown(profile_user.id) }}</h2>
+            {% if perk_title_text(profile_user.id) %}<div class="hl-perk-title">{{ perk_title_text(profile_user.id) }}</div>{% endif %}
             <div class="hl-profile-hud">
                 <a href="{{ url_for('hall_of_fame') }}#kasa" class="hl-profile-cash" title="Jak liczy się kasa?">${{ profile_cash|money }}</a>
-                {{ wanted_stars(profile_user.id) }}
+                <a href="{{ url_for('hall_of_fame') }}#gwiazdki" class="text-decoration-none">{{ wanted_stars(profile_user.id) }}</a>
+                <a href="{{ url_for('hall_of_fame') }}#gwiazdki" class="small">jak liczą się gwiazdki?</a>
+                {% if profile_user.id == current_user.id and site.perks_on %}<a href="{{ url_for('perks') }}" class="small">✨ podrasuj profil</a>{% endif %}
             </div>
             <div class="text-muted small">
                 {{ profile_standing.points }} pkt w Hall of Fame × {{ '{:,}'.format(cash_per_point) }} $
@@ -18,7 +21,7 @@
                 {% if p.hlyw %}+ {{ p.hlyw|money }} $ z Hlywionerów{% endif %}
                 {% if p.bets %}{{ '+' if p.bets > 0 else '−' }} {{ (p.bets|abs)|money }} $ u Bukmachera{% endif %}
                 {% if p.casino %}{{ '+' if p.casino > 0 else '−' }} {{ (p.casino|abs)|money }} $ w kasynie{% endif %}
-                {% if p.spent %}− {{ p.spent|money }} $ na nagrody{% endif %}
+                {% if p.spent %}− {{ p.spent|money }} $ na nagrody i bajery{% endif %}
                 · <a href="{{ url_for('hall_of_fame') }}#kasa">jak to działa?</a>
             </div>
         </div>

@@ -6,7 +6,7 @@
     <h2 class="mb-0">{{ entry.title }}</h2>
     <span class="badge {{ badge }} badge-pill">{{ name }}</span>
 </div>
-<p class="text-muted small">{{ entry.user.username }}{{ crown(entry.user.id) }} · {{ entry.created_at|when }}</p>
+<p class="text-muted small">{{ nick(entry.user.id, entry.user.username) }}{{ crown(entry.user.id) }} · {{ entry.created_at|when }}</p>
 
 {% if entry.admin_note %}
 <div class="alert alert-info" style="white-space: pre-line;"><b>Odpowiedź:</b> {{ entry.admin_note }}</div>

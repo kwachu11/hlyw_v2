@@ -71,7 +71,7 @@
                 <li class="nav-item user-profile">
                     <a href="{{ url_for('user_settings') }}" class="d-flex align-items-center" title="Ustawienia konta">
                         <img src="{{ current_user.photo|avatar_url }}" class="rounded-circle" alt="" width="40" height="40" style="object-fit: cover;">
-                        <span class="d-xl-none ml-2 text-light">{{ current_user.username }}{{ crown(current_user.id) }} · ustawienia</span>
+                        <span class="d-xl-none ml-2 text-light">{{ nick(current_user.id, current_user.username) }}{{ crown(current_user.id) }} · ustawienia</span>
                     </a>
                 </li>
             {% else %}

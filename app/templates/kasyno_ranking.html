@@ -28,7 +28,7 @@
                 {% for row in ranking %}
                 <tr class="{{ ['hl-podium-1', 'hl-podium-2', 'hl-podium-3'][loop.index0] if loop.index <= 3 }}{{ ' table-active' if row.user.id == current_user.id }}">
                     <td class="hl-place">{% if loop.index <= 3 %}<span class="hl-medal-emoji">{{ ['🥇', '🥈', '🥉'][loop.index0] }}</span>{% else %}{{ loop.index }}{% endif %}</td>
-                    <td><a href="{{ url_for('profil', user_id=row.user.id) }}"><img src="{{ row.user.photo|avatar_url }}" class="rounded-circle" width="40" height="40" style="object-fit: cover;" alt=""> {{ row.user.username }}</a>{{ crown(row.user.id) }}</td>
+                    <td><a href="{{ url_for('profil', user_id=row.user.id) }}"><img src="{{ row.user.photo|avatar_url }}" class="rounded-circle" width="40" height="40" style="object-fit: cover;" alt=""> {{ nick(row.user.id, row.user.username) }}</a>{{ crown(row.user.id) }}</td>
                     <td style="color: {{ 'var(--gta-green)' if row.net > 0 else '#ff6b6b' if row.net < 0 else 'inherit' }}"><strong>{{ '+' if row.net > 0 }}{{ row.net|money }} $</strong></td>
                     <td class="d-none d-md-table-cell">{{ row.best|money if row.best else '–' }}</td>
                     <td class="d-none d-sm-table-cell">{{ row.rounds }}</td>

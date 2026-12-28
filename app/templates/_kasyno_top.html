@@ -6,7 +6,7 @@
         <div class="t">{{ label }}</div>
         {% if w %}
         <div class="amt">+{{ w.net|money }}</div>
-        <div class="who"><img src="{{ w.photo }}" alt=""> <b>{{ w.user }}</b>{{ crown(w.user_id) }} <span>{{ w.game }}</span></div>
+        <div class="who"><img src="{{ w.photo }}" alt=""> <b>{{ nick(w.user_id, w.user) }}</b>{{ crown(w.user_id) }} <span>{{ w.game }}</span></div>
         <div class="det">stawka {{ w.bet|money }} · {{ w.text }} · {{ w.when }}</div>
         {% else %}
         <div class="det mt-2">{{ 'Dziś jeszcze nikt nie wygrał - może Ty?' if key == 'day' else 'Jeszcze nikt nie wygrał.' }}</div>

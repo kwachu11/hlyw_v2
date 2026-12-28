@@ -7,7 +7,7 @@
             {% if a.user %}<img src="{{ a.user.photo|avatar_url }}" class="hl-avatar" width="28" height="28" alt="">{% endif %}
             <span class="hl-activity-body">
                 <span class="hl-activity-text">
-                    {% if a.user %}<strong>{{ a.user.username }}</strong>{{ crown(a.user.id) }} {% endif %}{{ a.text if activity_full else a.text|truncate(90) }}
+                    {% if a.user %}<strong>{{ nick(a.user.id, a.user.username) }}</strong>{{ crown(a.user.id) }} {% endif %}{{ a.text if activity_full else a.text|truncate(90) }}
                 </span>
                 <span class="hl-activity-time">{{ a.at|when }}</span>
             </span>

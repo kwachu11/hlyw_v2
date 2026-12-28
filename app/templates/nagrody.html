@@ -4,6 +4,7 @@
 <div class="container mt-4">
     <div class="d-flex flex-wrap align-items-center justify-content-between hl-gap mb-3">
         <h2 class="mb-0">🍺 Nagrody za kasę</h2>
+        {% if site.perks_on %}<a href="{{ url_for('perks') }}" class="btn btn-outline-secondary btn-sm ml-auto">✨ Bajery do profilu</a>{% endif %}
         <a href="{{ url_for('hall_of_fame') }}#kasa" class="btn btn-outline-secondary btn-sm">Jak zarobić kasę?</a>
     </div>
     {% if not site.rewards_on %}
@@ -20,6 +21,7 @@
                         <div>w tym z gier (Hall of Fame, gry, Hlywionerzy) = <b>{{ budget.games|money }} $</b></div>
                         <div>wynik w kasynie i u Bukmachera = <b>{{ '+' if budget.casino > 0 }}{{ budget.casino|money }} $</b></div>
                         {% if budget.spent %}<div>wydane na nagrody = <b>-{{ budget.spent|money }} $</b></div>{% endif %}
+                        {% if budget.perks %}<div>wydane na bajery = <b>-{{ budget.perks|money }} $</b></div>{% endif %}
                         <div class="hl-cash-calc-sum">Możesz wydać: <span class="hl-cash-amount">${{ budget.available|money }}</span></div>
                     </div>
                     {% if budget.casino_limited %}
@@ -126,7 +128,7 @@
             <ul class="list-group">
                 {% for c in recent %}
                 <li class="list-group-item">
-                    {% if c.user %}<a href="{{ url_for('profil', user_id=c.user.id) }}">{{ c.user.username }}</a>{{ crown(c.user.id) }}{% else %}?{% endif %}
+                    {% if c.user %}<a href="{{ url_for('profil', user_id=c.user.id) }}">{{ nick(c.user.id, c.user.username) }}</a>{{ crown(c.user.id) }}{% else %}?{% endif %}
                     - {{ rewards[c.reward][1] if c.reward in rewards }} {{ rewards[c.reward][0] if c.reward in rewards else c.reward }}
                     <span class="text-muted small">· {{ c.created_at|when }}</span>
                 </li>

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between hl-gap mb-2">
+        <h2 class="mb-0">✨ Bajery do profilu</h2>
+        <div>Masz <span class="hl-cash-amount">${{ cash|money }}</span>
+            <a href="{{ url_for('hall_of_fame') }}#kasa" class="btn btn-outline-secondary btn-sm ml-2">Jak zarobić kasę?</a></div>
+    </div>
+    {% if not site.perks_on %}
+    <div class="alert alert-warning">Bajery są wyłączone w /panel - widzisz sklep tylko jako admin.</div>
+    {% endif %}
+    <p class="text-muted">Kupujesz raz i masz na stałe. Z każdego rodzaju działa naraz jeden bajer, możesz je dowolnie przełączać.
+        Wydana kasa nie wraca. <a href="{{ url_for('profil', user_id=current_user.id) }}">Zobacz swój profil</a></p>
+
+    {% for slot in slots %}
+    <h3 class="hl-section-title" id="{{ slot.key }}">{{ slot.name }}</h3>
+    <div class="row">
+        {% for item in slot['items'] %}
+        <div class="col-6 col-md-4 col-lg-3 mb-3">
+            <div class="card h-100 text-center {{ 'border-warning' if item.mine and item.mine.active }}">
+                <div class="card-body d-flex flex-column p-3">
+                    <div class="hl-perk-preview">
+                        {% if slot.key in ('kolor', 'czcionka') %}<span class="hl-nick hl-perk-{{ item.key }}">{{ current_user.username }}</span>
+                        {% elif slot.key == 'ikona' %}<span>{{ current_user.username }}<span class="hl-perk-icon">{{ item.text }}</span></span>
+                        {% elif slot.key == 'ramka' %}<img src="{{ current_user.photo|avatar_url }}" class="rounded-circle hl-perk-{{ item.key }}" width="56" height="56" style="object-fit: cover;" alt="">
+                        {% elif slot.key == 'tlo' %}<div class="hl-profile-bg hl-perk-{{ item.key }}"></div>
+                        {% else %}<span class="hl-perk-title">{{ item.mine.text if item.mine else 'Król Tetrisa' }}</span>{% endif %}
+                    </div>
+                    <h5 class="mt-2 mb-1">{{ item.name }}</h5>
+                    {% if slot.key != 'ikona' %}<p class="small text-muted mb-2">{{ item.text }}</p>{% endif %}
+                    <div class="mt-auto">
+                        {% if not item.mine %}<div class="hl-cash-amount mb-2">${{ item.price|money }}</div>{% endif %}
+                        {% if not can_buy %}
+                        <div class="small text-muted">Admin wyłączył Ci zmiany w profilu.</div>
+                        {% elif item.mine %}
+                        {% if item.key == 'tytul' %}
+                        <form method="post" action="{{ url_for('perk_title') }}" class="mb-2">
+                            <input name="text" class="form-control form-control-sm mb-1" maxlength="{{ title_max }}" value="{{ item.mine.text }}" aria-label="Twój tytuł" required>
+                            <button class="btn btn-sm btn-outline-secondary btn-block">Zmień tekst</button>
+                        </form>
+                        {% endif %}
+                        <form method="post" action="{{ url_for('perk_toggle', key=item.key) }}">
+                            <button class="btn btn-sm btn-block {{ 'btn-warning' if item.mine.active else 'btn-outline-secondary' }}">{{ '✓ Wyłącz' if item.mine.active else 'Włącz' }}</button>
+                        </form>
+                        {% elif cash >= item.price %}
+                        <form method="post" action="{{ url_for('perk_buy', key=item.key) }}">
+                            {% if item.key == 'tytul' %}<input name="text" class="form-control form-control-sm mb-1" maxlength="{{ title_max }}" placeholder="Twój tytuł" aria-label="Twój tytuł" required>{% endif %}
+                            <button class="btn btn-sm btn-primary btn-block">Kupuję</button>
+                        </form>
+                        {% else %}
+                        <div class="small text-muted">brakuje {{ (item.price - cash)|money }} $</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -14,7 +14,7 @@
         <div class="hl-podium-place hl-podium-{{ loop.index }}">
             <span class="hl-medal-emoji">{{ ['🥇', '🥈', '🥉'][loop.index0] }}</span>
             <img src="{{ row.user.photo|avatar_url }}" class="rounded-circle" width="56" height="56" style="object-fit: cover;" alt="">
-            <div><strong>{{ row.user.username }}</strong>{{ crown(row.user.id) }}</div>
+            <div><strong>{{ nick(row.user.id, row.user.username) }}</strong>{{ crown(row.user.id) }}</div>
             <div class="hl-tm-pts">{{ row.points }} pkt</div>
         </div>
         {% endfor %}
@@ -29,7 +29,7 @@
                 {% for row in tm.general %}
                 <tr class="{{ 'hl-podium-%d' % loop.index if loop.index <= 3 }}">
                     <td class="hl-place">{{ loop.index }}</td>
-                    <td><a href="{{ url_for('profil', user_id=row.user.id) }}">{{ row.user.username }}</a>{{ crown(row.user.id) }}</td>
+                    <td><a href="{{ url_for('profil', user_id=row.user.id) }}">{{ nick(row.user.id, row.user.username) }}</a>{{ crown(row.user.id) }}</td>
                     <td><strong>{{ row.points }}</strong></td>
                     <td>{{ row.wins }}</td>
                     <td class="d-none d-sm-table-cell">{{ row.tracks }} / {{ tm.tracks|length }}</td>

@@ -106,7 +106,7 @@
             <ul class="list-group">
                 {% for s in stakes %}
                 <li class="list-group-item d-flex justify-content-between align-items-center hl-gap">
-                    <span>{% if s.user %}<a href="{{ url_for('profil', user_id=s.user.id) }}">{{ s.user.username }}</a>{{ crown(s.user.id) }}{% endif %}
+                    <span>{% if s.user %}<a href="{{ url_for('profil', user_id=s.user.id) }}">{{ nick(s.user.id, s.user.username) }}</a>{{ crown(s.user.id) }}{% endif %}
                         <span class="small text-muted">→ {{ s.option.label if s.option }} · {{ s.created_at|when }}</span></span>
                     <span class="text-nowrap"><b>{{ s.amount|money }} $</b>{% if s.payout is not none and b.status == 'rozliczony' %}
                         <span class="small" style="color: {{ 'var(--gta-green)' if s.payout > s.amount else '#ff6b6b' if s.payout < s.amount else 'inherit' }}">→ {{ s.payout|money }} $</span>{% endif %}</span>

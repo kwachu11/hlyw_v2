@@ -55,7 +55,7 @@
                 {% for r in ranking %}
                 <li class="list-group-item d-flex justify-content-between align-items-center">
                     <span>{{ ['🥇', '🥈', '🥉'][loop.index0] if loop.index <= 3 else loop.index ~ '.' }}
-                        <a href="{{ url_for('profil', user_id=r.user.id) }}">{{ r.user.username }}</a>{{ crown(r.user.id) }}
+                        <a href="{{ url_for('profil', user_id=r.user.id) }}">{{ nick(r.user.id, r.user.username) }}</a>{{ crown(r.user.id) }}
                         <span class="small text-muted">· {{ r.bets|plural('zakład', 'zakłady', 'zakładów') }}</span></span>
                     <b style="color: {{ 'var(--gta-green)' if r.net > 0 else '#ff6b6b' if r.net < 0 else 'inherit' }}">{{ '+' if r.net > 0 }}{{ r.net|money }} $</b>
                 </li>
