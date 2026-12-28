@@ -411,9 +411,53 @@ FIS_URL = 'https://www.fis-ski.com/DB/general'
 SKI_HILLS = {'Individual Normal Hill': 'skocznia normalna', 'Individual Large Hill': 'duża skocznia',
              'Individual Flying Hill': 'mamucia skocznia'}
 SKI_MONTHS = {m: i for i, m in enumerate(('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'), 1)}
-SKI_CALENDAR_HOURS = 6    # terminarz zmienia się rzadko - każdy worker pobiera go najwyżej co tyle godzin
 SKI_LIST = 25             # tylu najlepszych ostatnio skoczków na liście, reszta to „inny skoczek”
-_ski_calendar = {}        # sezon -> (czas pobrania, zawody)
+# FIS ogranicza liczbę zapytań (429), więc: odstęp między nimi, strony zapamiętane na dysku (wspólne dla workerów)
+# i dłuższa przerwa po odmowie. Przerwana synchronizacja następnym razem korzysta z tego, co już pobrała.
+FIS_CACHE_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'instance', 'fis')
+FIS_GAP = 10              # sekund między zapytaniami
+FIS_STOP = 2 * 3600       # tyle sekund przerwy po 429 / 403
+FIS_KEEP = 10 * 86400     # po tylu sekundach zapamiętana strona jest kasowana
+FIS_FRESH, FIS_SLOW = 25 * 60, 6 * 3600       # odświeżanie: w okolicy konkursu / poza tym
+
+
+def fis_page(path, max_age):
+    """Strona FIS z dysku, jeśli ma najwyżej max_age sekund, inaczej pobrana. W czasie przerwy po odmowie - starsza kopia."""
+    import urllib.error
+    os.makedirs(FIS_CACHE_DIR, exist_ok=True)
+    cached = os.path.join(FIS_CACHE_DIR, hashlib.md5(path.encode()).hexdigest() + '.html')
+    stop = os.path.join(FIS_CACHE_DIR, 'przerwa')
+
+    def age(name):
+        return time.time() - os.path.getmtime(name) if os.path.exists(name) else None
+
+    def read():
+        with open(cached, encoding='utf-8') as f:
+            return f.read()
+
+    have = age(cached)
+    if have is not None and have <= max_age:
+        return read()
+    stopped = age(stop)
+    if stopped is not None and stopped < FIS_STOP:
+        if have is not None:
+            return read()
+        raise RuntimeError('FIS: przerwa po odmowie (za dużo zapytań)')
+    time.sleep(FIS_GAP)
+    try:
+        text = sport_http_text(f'{FIS_URL}/{path}')
+    except urllib.error.HTTPError as e:
+        if e.code in (403, 429):
+            open(stop, 'w').close()
+            os.utime(stop)
+        raise
+    with open(cached + '.tmp', 'w', encoding='utf-8') as f:
+        f.write(text)
+    os.replace(cached + '.tmp', cached)
+    for name in glob.glob(os.path.join(FIS_CACHE_DIR, '*.html')):
+        if (age(name) or 0) > FIS_KEEP:
+            os.remove(name)
+    return text
 
 
 def fis_text(fragment):
@@ -429,12 +473,9 @@ def ski_season(day):
 
 def ski_events(season):
     """[(id zawodów, pierwszy dzień, ostatni dzień)] z terminarza FIS."""
-    cached = _ski_calendar.get(season)
-    if cached and time.time() - cached[0] < SKI_CALENDAR_HOURS * 3600:
-        return cached[1]
     events = []
     for category in ('WC', 'WSC'):
-        page = sport_http_text(f'{FIS_URL}/calendar-results.html?sectorcode=JP&seasoncode={season}&categorycode={category}')
+        page = fis_page(f'calendar-results.html?sectorcode=JP&seasoncode={season}&categorycode={category}', 86400)
         for row in re.split(r'<div class="table-row reset-padding"', page)[1:]:
             event_id = re.search(r'id="(\d+)"', row)
             text = fis_text(row[row.find('>') + 1:])
@@ -449,16 +490,29 @@ def ski_events(season):
                 month = SKI_MONTHS.get(days.group(2), last.month)
                 first = date(last.year - (month > last.month), month, int(days.group(1)))
             events.append((event_id.group(1), first, last))
-    if events:
-        _ski_calendar[season] = (time.time(), events)
     return events
 
 
 def ski_races(event_id, season):
-    """Konkursy indywidualne mężczyzn z zawodów: id, miejsce, skocznia, start (UTC), czy znana godzina, odwołany, koniec."""
+    """Konkursy z zawodów (ski_parse_races). Stronę odświeża często tylko w okolicy konkursu: od 3 h przed startem
+    do wyniku; zakończone zawody zostają z dysku."""
+    path = f'event-details.html?sectorcode=JP&eventid={event_id}&seasoncode={season}'
+    races = ski_parse_races(fis_page(path, FIS_KEEP))
+    now = datetime.utcnow()
+    waiting = [r for r in races if not r['done'] and not r['cancelled']]
+    if any(r['start'] - timedelta(hours=3) <= now <= r['start'] + timedelta(days=3) for r in waiting):
+        max_age = FIS_FRESH
+    elif waiting or not races or max(r['start'] for r in races) > now - timedelta(days=3):
+        max_age = FIS_SLOW
+    else:
+        return races
+    return ski_parse_races(fis_page(path, max_age))
+
+
+def ski_parse_races(page):
+    """Konkursy indywidualne mężczyzn: id, miejsce, skocznia, start (UTC), czy znana godzina, odwołany, koniec."""
     from datetime import timezone
     from zoneinfo import ZoneInfo
-    page = sport_http_text(f'{FIS_URL}/event-details.html?sectorcode=JP&eventid={event_id}&seasoncode={season}')
     title = re.search(r'<title>\s*FIS \|\s*(.*?) - Event Details', page, re.S)
     place = fis_text(title.group(1)) if title else 'Puchar Świata'
     races = []
@@ -489,9 +543,9 @@ def ski_races(event_id, season):
     return races
 
 
-def ski_results(race_id):
-    """[(miejsce, id zawodnika, imię i nazwisko, kraj)] z oficjalnych wyników konkursu."""
-    page = sport_http_text(f'{FIS_URL}/results.html?sectorcode=JP&raceid={race_id}')
+def ski_results(race_id, max_age=FIS_SLOW):
+    """[(miejsce, id zawodnika, imię i nazwisko, kraj)] z oficjalnych wyników zakończonego konkursu."""
+    page = fis_page(f'results.html?sectorcode=JP&raceid={race_id}', max_age)
     rows = []
     for row in re.findall(r'<a class="table-row".*?</a>', page, re.S):
         rank = re.search(r'justify-right pr-1 bold">\s*(\d+)\s*<', row)
@@ -5345,7 +5399,7 @@ def create_app():
                 for race in sorted(ski_races(event_id, year), key=lambda r: r['start'], reverse=True):
                     if races == 3 or race['cancelled'] or not race['done']:
                         continue
-                    rows = ski_results(race['id'])
+                    rows = ski_results(race['id'], FIS_KEEP)
                     races += bool(rows)
                     for rank, jumper, name, nation in rows:
                         people[jumper] = (name, nation)
@@ -5410,12 +5464,6 @@ def create_app():
     def sport_sync(now=None):
         now = now or datetime.utcnow()
         s = site_settings()
-        if s['sport_ski_on']:
-            try:
-                ski_sync(now)
-            except Exception as e:
-                db.session.rollback()
-                app.logger.warning('Bukmacher skoki: %s', e)
         if s['sport_f1_on']:
             try:
                 f1_sync(now)
@@ -5429,6 +5477,12 @@ def create_app():
             except Exception as e:
                 db.session.rollback()
                 app.logger.warning('Bukmacher LM: %s', e)
+        if s['sport_ski_on']:           # na końcu - przerwy między zapytaniami do FIS trwają najdłużej
+            try:
+                ski_sync(now)
+            except Exception as e:
+                db.session.rollback()
+                app.logger.warning('Bukmacher skoki: %s', e)
 
     def sport_sync_maybe():
         """Co sport_sync_minutes jeden worker (dzierżawa w site_setting) sprawdza terminarz i wyniki - w tle,
