@@ -191,6 +191,10 @@ SITE_SETTINGS = [
     ('sport_f1_on', 'bool', True, 'F1: zakłady na każdy wyścig same (zwycięzca, zespół, pole position) i same się rozliczają', 'Bukmacher'),
     ('sport_cl_on', 'bool', True, 'Liga Mistrzów: zakłady na mecze same (potrzebny darmowy klucz FOOTBALL_DATA_TOKEN w .env)', 'Bukmacher'),
     ('sport_ski_on', 'bool', True, 'Skoki narciarskie: zakłady na konkursy indywidualne mężczyzn same (zwycięzca, najlepszy Polak) i same się rozliczają', 'Bukmacher'),
+    ('sport_cs_on', 'bool', True, 'CS2: zakłady na mecze same (potrzebny darmowy klucz CITO_API_KEY w .env)', 'Bukmacher'),
+    ('sport_cs_tiers', 'text', 'S, A', 'CS2: ranga turniejów po przecinku (S = Major i największe, A = duże, B i C = mniejsze; puste = wszystkie)',
+     'Bukmacher'),
+    ('sport_cs_max', 'int', 10, 'CS2: najwięcej meczów otwartych naraz (najbliższe)', 'Bukmacher'),
     ('sport_days_ahead', 'int', 7,'Sport: zakłady pojawiają się tyle dni przed startem (Liga Mistrzów najwyżej 7)', 'Bukmacher'),
     ('sport_sync_minutes', 'int', 30, 'Sport: sprawdzanie terminarza i wyników co tyle minut', 'Bukmacher'),
     ('print_status_mail', 'bool', True, 'Mail do autora propozycji przy każdej zmianie statusu', 'Druk 3D'),
@@ -434,7 +438,13 @@ CL_API = 'https://api.football-data.org/v4/competitions/CL/matches'
 CL_STAGES = {'LEAGUE_STAGE': 'faza ligowa', 'PLAYOFFS': 'baraże', 'LAST_16': '1/8 finału', 'QUARTER_FINALS': 'ćwierćfinał',
              'SEMI_FINALS': 'półfinał', 'FINAL': 'finał'}
 BET_CATEGORIES = [('wlasny', '🎲 Zakłady ziomków'), ('fifa', '⚽ Turniej FIFA'), ('ski', '🎿 Skoki narciarskie'),
-                  ('cl', '⭐ Liga Mistrzów'), ('f1', '🏎️ Formuła 1')]
+                  ('cs', '🔫 Counter-Strike 2'), ('cl', '⭐ Liga Mistrzów'), ('f1', '🏎️ Formuła 1')]
+# CS2 z citoapi.com (darmowy klucz CITO_API_KEY w .env, 500 zapytań na miesiąc). HLTV nie ma API i blokuje automaty,
+# a PandaScore i Liquipedia nie pozwalają na zakłady. Podpis „Dane meczów: Cito API” w zaklady.html zostaje (darmowy plan).
+CS_API = 'https://api.citoapi.com/api/v1/cs2/matches'
+CS_DAILY_REQUESTS = 16    # 16 × 31 dni = 496 < 500
+CS_GAP_SCHEDULE, CS_GAP_RESULTS = timedelta(hours=6), timedelta(hours=1)    # jak często terminarz / wyniki
+CS_REFUND_DAYS = 3        # tyle dni po starcie bez wyniku = zwrot stawek
 
 
 def sport_http_text(url, headers=None):
@@ -1663,11 +1673,11 @@ def create_app():
         @property
         def category(self):
             key = self.ext_key or ''
-            return next((c for c in ('f1', 'cl', 'ski') if key.startswith(c + ':')), self.kind)
+            return next((c for c in ('f1', 'cl', 'ski', 'cs') if key.startswith(c + ':')), self.kind)
 
         @property
         def icon(self):
-            return {'f1': '🏎️', 'cl': '⭐', 'ski': '🎿', 'fifa': '⚽'}.get(self.category, '🎲')
+            return {'f1': '🏎️', 'cl': '⭐', 'ski': '🎿', 'cs': '🔫', 'fifa': '⚽'}.get(self.category, '🎲')
         stakes = db.relationship('BetStake', backref='bet', cascade='all, delete-orphan')
 
     class BetOption(db.Model):
@@ -5717,6 +5727,88 @@ def create_app():
                                          f'stawek · rozliczy się samo po oficjalnym wyniku',
                                          race['start'], options + [('_other', other)])
 
+    def cs_state():
+        """Licznik zapytań do Cito (site_setting 'cs_state'): {'day', 'used', 'schedule', 'results'} - wspólny dla workerów."""
+        row = db.session.get(SiteSetting, 'cs_state')
+        try:
+            return row, json.loads(row.value) if row and row.value else {}
+        except ValueError:
+            return row, {}
+
+    def cs_get(what, query, key, now):
+        """Mecze z API, jeśli minęła przerwa dla `what` (schedule / results) i jest jeszcze dzienny limit; inaczej []."""
+        row, state = cs_state()
+        gap = CS_GAP_SCHEDULE if what == 'schedule' else CS_GAP_RESULTS
+        if state.get(what) and now - datetime.fromisoformat(state[what]) < gap:
+            return []
+        today = now.date().isoformat()
+        used = state.get('used', 0) if state.get('day') == today else 0
+        if used >= CS_DAILY_REQUESTS:
+            return []
+        # liczymy przed wysłaniem - nieudane zapytania też mogą schodzić z limitu
+        state = {**state, 'day': today, 'used': used + 1, what: now.isoformat()}
+        if row is None:
+            db.session.add(SiteSetting(key='cs_state', value=json.dumps(state)))
+        else:
+            row.value = json.dumps(state)
+        db.session.commit()
+        return sport_http_get(CS_API + query, {'x-api-key': key}).get('data') or []
+
+    def cs_code(team_id):
+        """'cs2-team-11699' -> '11699' (BetOption.code ma 10 znaków) - po drużynie, więc zamiana kolejności nie szkodzi."""
+        return (team_id or '').rsplit('-', 1)[-1][-10:]
+
+    def cs_sync(now, key):
+        s = site_settings()
+        started = Bet.query.filter(Bet.ext_key.like('cs:%'), Bet.status == 'otwarty',
+                                   Bet.closes_at <= now - timedelta(minutes=5)).order_by(Bet.closes_at).all()
+        waiting = {}
+        for bet in started:
+            if not bet.stakes:           # nikt nie postawił - szkoda zapytania o wynik
+                db.session.delete(bet)
+            elif bet.closes_at < now - timedelta(days=CS_REFUND_DAYS):
+                app.logger.warning('Bukmacher CS2: brak wyniku od %s dni, zwrot stawek (zakład %s)', CS_REFUND_DAYS, bet.id)
+                bet_cancel(bet)
+            else:
+                waiting[bet.ext_key] = bet
+        db.session.commit()
+        # wyniki: do 10 meczów w jednym zapytaniu, od 45 min po starcie (bo1 trwa ok. godziny, bo3 2-3 h)
+        ask = [k.split(':', 1)[1] for k, b in waiting.items() if b.closes_at <= now - timedelta(minutes=45)][-10:]
+        for m in cs_get('results', '?ids=' + ','.join(ask), key, now) if ask else []:
+            bet, status = waiting.get(f'cs:{m.get("id")}'), m.get('status')
+            if bet is None:
+                continue
+            if status in ('cancelled', 'canceled'):
+                bet_cancel(bet)
+            elif status == 'completed' and m.get('winnerTeamId'):       # walkower też ma zwycięzcę
+                sport_resolve(bet, cs_code(m['winnerTeamId']))
+            elif status == 'completed' and m.get('team1Score') is not None and m.get('team1Score') == m.get('team2Score'):
+                bet_cancel(bet)                                          # remis w bo2
+            elif status in ('upcoming', 'postponed') and m.get('startsAt'):
+                start = datetime.fromisoformat(m['startsAt'][:19])
+                if start > now:                                          # przełożony - znów można stawiać
+                    bet.closes_at = start
+                    db.session.commit()
+        tiers = {t.strip().upper() for t in s['sport_cs_tiers'].split(',') if t.strip()}
+        until = now + timedelta(days=max(1, s['sport_days_ahead']))
+        room = s['sport_cs_max'] - Bet.query.filter(Bet.ext_key.like('cs:%'), Bet.status == 'otwarty', Bet.closes_at > now).count()
+        for m in sorted(cs_get('schedule', '/upcoming?limit=100', key, now), key=lambda m: m.get('startsAt') or ''):
+            if not m.get('id') or not m.get('startsAt'):
+                continue
+            ext, start = f'cs:{m["id"]}', datetime.fromisoformat(m['startsAt'][:19])
+            teams = [(cs_code(m.get(f'team{i}Id')), (m.get(f'team{i}Name') or '').strip()) for i in (1, 2)]
+            if start <= now or any(not code or not name or name.upper().startswith('TBD') for code, name in teams):
+                continue                 # już trwa albo drużyna jeszcze nieznana
+            if Bet.query.filter_by(ext_key=ext).first() is None:
+                if room <= 0 or start > until or (tiers and str((m.get('event') or {}).get('tier') or '').upper() not in tiers):
+                    continue
+                room -= 1
+            best_of = f' · bo{m["bestOf"]}' if m.get('bestOf') else ''
+            sport_bet_upsert(ext, f'CS2: {teams[0][1]} vs {teams[1][1]}',
+                             f'{m.get("eventName") or "CS2"}{best_of} · start {when_label(start)} · kto wygra mecz · remis albo '
+                             f'odwołany mecz = zwrot stawek · rozliczy się samo, zwykle do godziny po meczu',
+                             start, [(code, f'wygra {name}') for code, name in teams])
+
     def sport_sync(now=None):
         now = now or datetime.utcnow()
         s = site_settings()
@@ -5733,6 +5825,13 @@ def create_app():
             except Exception as e:
                 db.session.rollback()
                 app.logger.warning('Bukmacher LM: %s', e)
+        cs_key = os.getenv('CITO_API_KEY')
+        if s['sport_cs_on'] and cs_key:
+            try:
+                cs_sync(now, cs_key)
+            except Exception as e:
+                db.session.rollback()
+                app.logger.warning('Bukmacher CS2: %s', e)
         if s['sport_ski_on']:           # na końcu - przerwy między zapytaniami do FIS trwają najdłużej
             try:
                 ski_sync(now)
@@ -5744,7 +5843,8 @@ def create_app():
         """Co sport_sync_minutes jeden worker (dzierżawa w site_setting) sprawdza terminarz i wyniki - w tle,
         żeby strona nie czekała na zewnętrzne API."""
         s = site_settings()
-        if not (s['sport_f1_on'] or s['sport_ski_on'] or (s['sport_cl_on'] and os.getenv('FOOTBALL_DATA_TOKEN'))):
+        if not (s['sport_f1_on'] or s['sport_ski_on'] or (s['sport_cl_on'] and os.getenv('FOOTBALL_DATA_TOKEN'))
+                or (s['sport_cs_on'] and os.getenv('CITO_API_KEY'))):
             return
         now = datetime.utcnow()
         row = db.session.get(SiteSetting, 'sport_synced_at')
@@ -5818,7 +5918,8 @@ def create_app():
                                waiting=[v for v in views if not v['open']],
                                done=[bet_view(b, current_user.id) for b in done], ranking=bets_ranking(),
                                money=user_money(current_user.id), statuses=BET_STATUSES,
-                               cl_missing_token=s['sport_cl_on'] and not os.getenv('FOOTBALL_DATA_TOKEN'))
+                               cl_missing_token=s['sport_cl_on'] and not os.getenv('FOOTBALL_DATA_TOKEN'),
+                               cs_missing_key=s['sport_cs_on'] and not os.getenv('CITO_API_KEY'))
 
     @app.route('/zaklady/nowy', methods=['GET', 'POST'])
     @login_required
