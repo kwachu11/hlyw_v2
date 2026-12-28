@@ -182,6 +182,9 @@ SITE_SETTINGS = [
      'Nagrody za kasę'),
     ('perks_on', 'bool', True, 'Bajery do profilu włączone (wyłączone = nikt ich nie widzi, sklep tylko dla admina)', 'Bajery do profilu'),
     ('perks_price_percent', 'int', 100, 'Ceny bajerów w % (100 = normalne, 200 = dwa razy drożej)', 'Bajery do profilu'),
+    ('banner_on', 'bool', True, 'Baner gracza na stronie głównej: można go kupić w Bajerach (wyłączony = znika też kupiony)', 'Bajery do profilu'),
+    ('banner_price', 'int', 20000, 'Baner gracza: cena $', 'Bajery do profilu'),
+    ('banner_hours', 'int', 24, 'Baner gracza: ile godzin wisi (dotyczy nowych zakupów)', 'Bajery do profilu'),
     ('bets_on', 'bool', True, 'Bukmacher otwarty (zamknięty widzi tylko admin)', 'Bukmacher'),
     ('bets_fee', 'int', 10, 'Prowizja w % - zabierana tylko z kasy przegranych (znika z gry)', 'Bukmacher'),
     ('bets_min_stake', 'int', 10, 'Najmniejsza stawka $', 'Bukmacher'),
@@ -375,7 +378,7 @@ USER_PERMISSIONS = [
     ('reports', '📝 Zgłoszenia i komentarze', 'nowe zgłoszenia i komentarze pod nimi',
      {'add_comment'}, {'report', 'view_report'}),
     ('quiz', '🧠 Udział w quizie', 'odpowiadanie w quizie', {'quiz_answer'}, set()),
-    ('profile', '👤 Zmiana profilu', 'avatar, ustawienia konta i bajery', {'perk_buy', 'perk_toggle', 'perk_title'}, {'user_settings'}),
+    ('profile', '👤 Zmiana profilu', 'avatar, ustawienia konta i bajery', {'perk_buy', 'perk_toggle', 'perk_title', 'banner_buy'}, {'user_settings'}),
 ]
 USER_PERMISSION_KEYS = [p[0] for p in USER_PERMISSIONS]
 USER_PERMISSION_NAMES = {p[0]: p[1] for p in USER_PERMISSIONS}
@@ -448,6 +451,7 @@ PERKS = {
 # Wejście na profil (_wejscie.html): co leci po ekranie
 PERK_ENTRANCES = {'w_konfetti': '🎉🎊✨🎈', 'w_dolary': '💵💸💰', 'w_smiglo': '🚁'}
 PERK_TITLE_MAX = 30
+BANNER_TEXT_MAX = 100     # baner gracza na stronie głównej
 REWARD_STATUSES = {'zamowione': '⏳ czeka na odbiór', 'wydane': '✅ odebrane', 'anulowane': '❌ anulowane'}
 REWARD_LIMIT_DAYS = 30
 BET_MAX_OPTIONS = 6       # własny zakład: 2-6 odpowiedzi
@@ -1671,6 +1675,18 @@ def create_app():
         text = db.Column(db.String(60))          # własny tytuł
         created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
 
+    class HomeBanner(db.Model):
+        """Baner gracza na stronie głównej, kupiony w /bajery na banner_hours. Wisi jeden naraz, następni czekają w kolejce.
+        price odejmuje się od kasy przez perks_spent(); usunięcie wiersza przez admina = zwrot kasy."""
+        id = db.Column(db.Integer, primary_key=True)
+        user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+        text = db.Column(db.String(BANNER_TEXT_MAX), nullable=False)
+        price = db.Column(db.Integer, nullable=False)
+        starts_at = db.Column(db.DateTime, nullable=False)
+        ends_at = db.Column(db.DateTime, nullable=False, index=True)
+        created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+        user = db.relationship('User')
+
     class Bet(db.Model):
         """Zakład u Bukmachera (/zaklady): wspólna pula - zwycięzcy dzielą kasę przegranych (minus prowizja bets_fee).
         kind 'wlasny' = wystawiony przez gracza (rozstrzyga admin albo autor bez własnej stawki), 'fifa' = mecz turnieju
@@ -2335,7 +2351,7 @@ def create_app():
     USER_REF_COLUMNS = {'user_id', 'created_by', 'status_by', 'updated_by', 'home_player_id', 'away_player_id'}
     USER_LIGHT_TABLES = {'presence', 'camera_visit', 'game_run', 'mail_log', 'casino_wallet', 'skok_profile'}
     USER_TABLE_LABELS = {
-        'profile_perk': 'bajery',
+        'profile_perk': 'bajery', 'home_banner': 'banery',
         'message': 'czat', 'chat_reaction': 'reakcje czatu', 'news': 'newsy', 'news_reaction': 'reakcje newsów',
         'albums': 'albumy', 'images': 'zdjęcia', 'image_like': 'lajki zdjęć', 'calendar': 'wydarzenia',
         'participant': 'zapisy', 'fifa_participant': 'FIFA', 'report': 'zgłoszenia', 'comment': 'komentarze',
@@ -5059,13 +5075,11 @@ def create_app():
         row = reward_spent_query().filter(RewardClaim.user_id == user_id).group_by(RewardClaim.user_id).first()
         return int(row[1] or 0) if row else 0
 
-    def perks_spent_query():
-        return db.session.query(ProfilePerk.user_id, func.sum(ProfilePerk.price)).filter(
-            ProfilePerk.created_at >= CURRENT_EDITION_START)
-
     def perks_spent(user_id):
-        row = perks_spent_query().filter(ProfilePerk.user_id == user_id).group_by(ProfilePerk.user_id).first()
-        return int(row[1] or 0) if row else 0
+        """Bajery i banery na stronie głównej."""
+        return sum(int(q.scalar() or 0) for q in (
+            db.session.query(func.sum(m.price)).filter(m.user_id == user_id, m.created_at >= CURRENT_EDITION_START)
+            for m in (ProfilePerk, HomeBanner)))
 
     def reward_spent(user_id):
         """Kasa wydana na nagrody i bajery w bieżącej edycji - z nową edycją kasa z gier zaczyna się od zera, wydatki też."""
@@ -5073,8 +5087,10 @@ def create_app():
 
     def reward_spent_all():
         spent = {uid: int(total or 0) for uid, total in reward_spent_query().group_by(RewardClaim.user_id)}
-        for uid, total in perks_spent_query().group_by(ProfilePerk.user_id):
-            spent[uid] = spent.get(uid, 0) + int(total or 0)
+        for m in (ProfilePerk, HomeBanner):
+            for uid, total in db.session.query(m.user_id, func.sum(m.price)).filter(
+                    m.created_at >= CURRENT_EDITION_START).group_by(m.user_id):
+                spent[uid] = spent.get(uid, 0) + int(total or 0)
         return spent
 
     def money_parts_all():
@@ -5320,6 +5336,7 @@ def create_app():
             {'key': k, 'name': v[1], 'price': perk_price(k), 'text': v[3], 'mine': mine.get(k)}
             for k, v in PERKS.items() if v[0] == slot]} for slot, name in PERK_SLOTS.items()]
         return render_template('bajery.html', slots=slots, cash=cash, title_max=PERK_TITLE_MAX, entrances=PERK_ENTRANCES,
+                               banner_max=BANNER_TEXT_MAX, banners=banner_queue(),
                                can_buy=current_user.can('profile'))
 
     @app.route('/bajery/kup/<key>', methods=['POST'])
@@ -5390,6 +5407,77 @@ def create_app():
         else:
             flash('Wpisz swój tytuł.', 'warning')
         return redirect(url_for('perks') + '#tytul')
+
+    # --- baner gracza na stronie głównej ---
+
+    def banner_queue():
+        """Banery, które wiszą albo czekają - pierwszy jest ten aktualny."""
+        return HomeBanner.query.filter(HomeBanner.ends_at > datetime.utcnow()).order_by(HomeBanner.starts_at, HomeBanner.id).all()
+
+    @app.template_global('home_banner')
+    def home_banner():
+        s, now = site_settings(), datetime.utcnow()
+        if not s['perks_on'] or not s['banner_on']:
+            return None
+        return HomeBanner.query.filter(HomeBanner.starts_at <= now, HomeBanner.ends_at > now) \
+            .order_by(HomeBanner.starts_at, HomeBanner.id).first()
+
+    @app.route('/bajery/baner', methods=['POST'])
+    @login_required
+    def banner_buy():
+        blocked = perks_guard()
+        if blocked:
+            return blocked
+        back = redirect(url_for('perks') + '#baner')
+        s, now = site_settings(), datetime.utcnow()
+        if not s['banner_on']:
+            flash('Banery są teraz wyłączone.', 'warning')
+            return back
+        text = ' '.join((request.form.get('text') or '').split())[:BANNER_TEXT_MAX]
+        if not text:
+            flash('Wpisz tekst banera.', 'warning')
+            return back
+        price = max(0, s['banner_price'])
+        if request.form.get('price', type=int) != price:
+            flash(f'Cena się zmieniła, teraz to {price:,} $. Kliknij jeszcze raz, jeśli pasuje.', 'warning')
+            return back
+        # najpierw zapis (blokuje bazę do commita), potem sprawdzanie - dwa zakupy naraz nie wejdą na ten sam termin
+        banner = HomeBanner(user_id=current_user.id, text=text, price=price, starts_at=now, ends_at=now)
+        db.session.add(banner)
+        db.session.flush()
+        others = HomeBanner.query.filter(HomeBanner.id != banner.id, HomeBanner.ends_at > now)
+        if others.filter(HomeBanner.user_id == current_user.id).first():
+            db.session.rollback()
+            flash('Masz już baner - następny kupisz, gdy ten się skończy.', 'info')
+            return back
+        money_left = user_money(current_user.id)
+        if price and money_left < 0:
+            db.session.rollback()
+            flash(f'Za mało kasy - brakuje {-money_left:,} $.', 'warning')
+            return back
+        banner.starts_at = max([now] + [b.ends_at for b in others])
+        banner.ends_at = banner.starts_at + timedelta(hours=max(1, s['banner_hours']))
+        waits, start = banner.starts_at > now, banner.starts_at
+        db.session.commit()
+        flash(f'Baner kupiony za {price:,} $. ' + (f'Jesteś w kolejce - start {when_label(start)}.' if waits else 'Już wisi na stronie głównej!'),
+              'success')
+        return back
+
+    @app.route('/bajery/baner/<int:banner_id>/usun', methods=['POST'])
+    @login_required
+    def banner_delete(banner_id):
+        """Admin zdejmuje baner: kasa wraca do gracza, a kolejka przesuwa się do przodu."""
+        if current_user.is_admin == "0":
+            abort(403)
+        banner, now = db.get_or_404(HomeBanner, banner_id), datetime.utcnow()
+        if banner.ends_at > now:
+            gap = banner.ends_at - max(now, banner.starts_at)
+            for b in HomeBanner.query.filter(HomeBanner.starts_at >= banner.ends_at):
+                b.starts_at, b.ends_at = b.starts_at - gap, b.ends_at - gap
+            db.session.delete(banner)
+            db.session.commit()
+            flash('Baner zdjęty, kasa wróciła do gracza.', 'success')
+        return redirect(url_for('perks') + '#baner')
 
     # ===================== Bukmacher (/zaklady) =====================
 
@@ -7448,6 +7536,9 @@ def create_app():
             for user_id, ps in bought.items():
                 add('perk', '✨', user_id, 'nowe bajery w profilu: ' + ', '.join(PERKS[p.perk][1] for p in ps),
                     url_for('profil', user_id=user_id), ps[-1].created_at)
+            if site_settings()['banner_on']:
+                for b in HomeBanner.query.filter(HomeBanner.created_at > since):
+                    add('perk', '📣', b.user_id, f'nowy baner na stronie głównej: „{b.text}”', url_for('index'), b.created_at)
         if want('upgrade'):
             # kilka ulepszeń dodanych jednego dnia = jeden wpis, żeby nie zasłoniły reszty
             by_day = {}

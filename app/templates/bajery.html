@@ -11,7 +11,7 @@
     <div class="alert alert-warning">Bajery są wyłączone w /panel - widzisz sklep tylko jako admin.</div>
     {% endif %}
     <p class="text-muted">Kupujesz raz i masz na stałe. Z każdego rodzaju działa naraz jeden bajer, możesz je dowolnie przełączać.
-        Wydana kasa nie wraca. <a href="{{ url_for('profil', user_id=current_user.id) }}">Zobacz swój profil</a></p>
+        Wydana kasa nie wraca. {% if site.banner_on %}Jest też <a href="#baner">baner na stronie głównej</a>. {% endif %}<a href="{{ url_for('profil', user_id=current_user.id) }}">Zobacz swój profil</a></p>
 
     {% for slot in slots %}
     <h3 class="hl-section-title" id="{{ slot.key }}">{{ slot.name }}</h3>
@@ -60,5 +60,41 @@
         {% endfor %}
     </div>
     {% endfor %}
+
+    {% if site.banner_on %}
+    {% set mine = banners|selectattr('user_id', 'equalto', current_user.id)|first %}
+    <h3 class="hl-section-title" id="baner">📣 Baner na stronie głównej</h3>
+    <div class="card mb-4"><div class="card-body">
+        <p>Twój tekst na górze strony głównej przez <b>{{ [site.banner_hours, 1]|max }} h</b>, każdy zalogowany go zobaczy.
+            Wisi jeden naraz - gdy miejsce jest zajęte, wchodzisz do kolejki. Tekstu nie da się potem zmienić.</p>
+        {% if mine %}
+        <p class="mb-0 text-success">Twój baner {{ 'już wisi' if mine.id == banners[0].id else 'czeka w kolejce' }}. Następny kupisz, gdy ten się skończy.</p>
+        {% elif not can_buy %}
+        <p class="mb-0 text-muted">Admin wyłączył Ci zmiany w profilu.</p>
+        {% elif cash < site.banner_price %}
+        <p class="mb-0"><span class="hl-cash-amount">${{ site.banner_price|money }}</span> <span class="text-muted">- brakuje {{ (site.banner_price - cash)|money }} $</span></p>
+        {% else %}
+        <form method="post" action="{{ url_for('banner_buy') }}">
+            <input type="hidden" name="price" value="{{ [site.banner_price, 0]|max }}">
+            <input name="text" class="form-control mb-2" maxlength="{{ banner_max }}" placeholder="Np. Kto mnie pobije w Tetrisie, stawia piwo!" aria-label="Tekst banera" required>
+            <button class="btn btn-primary w-auto">Kupuję za {{ site.banner_price|money }} $</button>
+            {% if banners %}<span class="small text-muted ml-2">start: {{ banners[-1].ends_at|when }}</span>{% endif %}
+        </form>
+        {% endif %}
+        {% if banners %}
+        <ul class="list-unstyled mt-3 mb-0">
+            {% for b in banners %}
+            <li class="d-flex flex-wrap align-items-center hl-gap mb-1">
+                <span style="overflow-wrap: anywhere; min-width: 0;">{{ nick(b.user_id, b.user.username) }}: „{{ b.text }}”
+                    <span class="small text-muted">od {{ b.starts_at|when }} do {{ b.ends_at|when }}</span></span>
+                {% if current_user.is_admin != "0" %}
+                <form method="post" action="{{ url_for('banner_delete', banner_id=b.id) }}"><button class="btn btn-sm btn-outline-danger w-auto">Zdejmij i oddaj kasę</button></form>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div></div>
+    {% endif %}
 </div>
 {% endblock %}

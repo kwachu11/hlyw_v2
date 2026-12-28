@@ -28,6 +28,16 @@
         {% endif %}
     </div>
 
+    {# baner kupiony przez gracza w /bajery #}
+    {% set banner = home_banner() if current_user.is_authenticated else None %}
+    {% if banner %}
+    <div class="hl-banner mb-3">
+        <div class="hl-banner-text">📣 {{ banner.text }}</div>
+        <div class="small text-muted"><a href="{{ url_for('profil', user_id=banner.user_id) }}">{{ nick(banner.user_id, banner.user.username) }}</a>{{ crown(banner.user_id) }}
+            · wisi do: {{ banner.ends_at|when }} · <a href="{{ url_for('perks') }}#baner">chcę swój baner</a></div>
+    </div>
+    {% endif %}
+
     {% with where = 'home' %}{% include '_gta6.html' %}{% endwith %}
 
     {% if promo_version and current_user.is_authenticated %}
