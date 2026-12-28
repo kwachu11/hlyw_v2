@@ -646,6 +646,16 @@ a.hl-profile-cash:hover { text-decoration: none; color: #9cf09c; }
     font-size: 2rem; color: #fff; background: rgba(0, 0, 0, .45); opacity: 0; transition: opacity .15s; }
 .hl-ca-pick:hover .hl-ca-plus, .hl-ca-pick:focus .hl-ca-plus { opacity: 1; }
 .hl-ca-pick:disabled { opacity: .4; }
+/* zdjęcia na ekranie ładowania: włączone = zielona ramka i ✓, wyłączone = przygaszone i ✕ */
+.hl-la-item { cursor: pointer; border: 2px solid var(--gta-green); }
+.hl-la-item .hl-la-mark { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; line-height: 24px; text-align: center;
+    border-radius: 2px; background: var(--gta-green-dark); color: #fff; font-weight: bold; }
+.hl-la-item .hl-la-mark::before { content: '✓'; }
+.hl-la-item[aria-pressed="false"] { border-color: var(--gta-border); }
+.hl-la-item[aria-pressed="false"] img { opacity: .3; filter: grayscale(1); }
+.hl-la-item[aria-pressed="false"] .hl-la-mark { background: #7a1f1f; }
+.hl-la-item[aria-pressed="false"] .hl-la-mark::before { content: '✕'; }
+.hl-la-item:disabled { cursor: wait; }
 /* w panelu etykiety bywają długie - Barlow zamiast Pricedown */
 .hl-panel label { font-family: var(--gta-font-text); font-size: .98rem; letter-spacing: 0; text-transform: none; color: #e6e6ea; }
 

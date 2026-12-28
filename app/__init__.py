@@ -959,6 +959,8 @@ def create_app():
 
         # Kolumna klucza obcego do tabeli Album
         album_id = db.Column(db.Integer, db.ForeignKey('albums.id'), nullable=False)
+        # czy zdjęcie może się wylosować na ekranie ładowania (przełącza admin w /panel)
+        in_loading = db.Column(db.Boolean, nullable=False, default=True, server_default='1')
 
     # Model Newsu
     class News(db.Model):
@@ -1610,6 +1612,7 @@ def create_app():
             ('user', 'denied', "TEXT"),
             ('skocznia', 'hill', "VARCHAR(20) NOT NULL DEFAULT 'duza'"),
             ('bet', 'ext_key', "VARCHAR(60)"),
+            ('images', 'in_loading', "BOOLEAN NOT NULL DEFAULT 1"),
         ] if db.engine.dialect.name == 'sqlite' else []):
             existing = [row[1] for row in db.session.execute(db.text(f'PRAGMA table_info({table})'))]
             if column not in existing:
@@ -1956,6 +1959,7 @@ def create_app():
         return render_template('panel.html', groups=groups, settings=site_settings(),
                                carousel=CarouselImage.query.order_by(CarouselImage.position, CarouselImage.id).all(),
                                gallery=gallery,
+                               loading_images=loading_images_query().order_by(Images.created_at.desc(), Images.id.desc()).all(),
                                promo_live=setting_active('promo_on', 'promo_until'),
                                badge_live=setting_active('print_badge_on', 'print_badge_until'))
 
@@ -1964,6 +1968,25 @@ def create_app():
         if current_user.is_admin == "0":
             return jsonify({'status': 'error', 'message': 'Tylko dla admina.'}), 403
         return None
+
+    def loading_images_query():
+        """Zdjęcia z galerii, które nadają się na ekran ładowania (bez filmów i formatów nieznanych przeglądarkom)."""
+        return Images.query.filter(db.or_(*[Images.file_path.ilike('%.' + ext) for ext in ('jpg', 'jpeg', 'png', 'webp')]))
+
+    @app.route('/panel/ladowanie', methods=['POST'])
+    @login_required
+    def loading_images_save():
+        """Włącza / wyłącza losowanie zdjęć na ekranie ładowania: {ids: [...], on: true/false}."""
+        denied = panel_admin_json()
+        if denied:
+            return denied
+        data = request.get_json(silent=True)
+        ids = data.get('ids') if isinstance(data, dict) else None
+        if not isinstance(ids, list) or not all(type(i) is int for i in ids) or not isinstance(data.get('on'), bool):
+            return jsonify({'status': 'error', 'message': 'Złe dane.'}), 400
+        Images.query.filter(Images.id.in_(ids)).update({Images.in_loading: data['on']}, synchronize_session=False)
+        db.session.commit()
+        return jsonify({'status': 'success', 'active': loading_images_query().filter(Images.in_loading.is_(True)).count()})
 
     def carousel_add(file_path):
         last = db.session.query(func.max(CarouselImage.position)).scalar()
@@ -5486,8 +5509,7 @@ def create_app():
         if session.get('intro_seen') or request.method != 'GET' or request.blueprint or                 (request.endpoint or 'static') == 'static' or request.path.startswith('/api'):
             return {}
         session['intro_seen'] = True
-        photo = Images.query.filter(db.or_(*[Images.file_path.ilike('%.' + ext) for ext in
-                                             ('jpg', 'jpeg', 'png', 'webp')])).order_by(func.random()).first()
+        photo = loading_images_query().filter(Images.in_loading.is_(True)).order_by(func.random()).first()
         return {'loading_screen': {'photo': photo.file_path if photo else 'static/images/hlyw_2.jpg',
                                    'tips': random.sample(LOADING_TIPS, 3),
                                    'duration_ms': max(1, site_settings()['loading_seconds']) * 1000}}

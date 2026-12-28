@@ -131,6 +131,67 @@
     </div>
 </div>
 
+<div class="card mb-4" id="hl-loading-admin">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center hl-gap">
+        <strong>⏳ Zdjęcia na ekranie ładowania
+            <span class="text-muted font-weight-normal">(<span id="hl-loading-count">{{ loading_images|selectattr('in_loading')|list|length }}</span> z {{ loading_images|length }})</span></strong>
+        <div class="d-flex hl-gap">
+            <button type="button" class="btn btn-outline-secondary btn-sm w-auto" data-loading-all="1">Włącz wszystkie</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm w-auto" data-loading-all="">Wyłącz wszystkie</button>
+        </div>
+    </div>
+    <div class="card-body">
+        <p class="text-muted small mb-2">Kliknij zdjęcie, żeby włączyć albo wyłączyć je z losowania (zapisuje się od razu). Nowe zdjęcia z galerii
+            są włączone. Gdy wyłączysz wszystkie, pokazuje się zdjęcie domyślne.{% if not site.loading_on %} <strong>Ekran ładowania jest teraz wyłączony</strong> w „Efektach” powyżej.{% endif %}</p>
+        <div id="hl-loading-status" class="small mb-2" role="status"></div>
+        <div class="hl-carousel-admin-grid" id="hl-loading-list">
+            {% for image in loading_images %}
+            <button type="button" class="hl-carousel-admin-item hl-la-item" data-id="{{ image.id }}" aria-pressed="{{ 'true' if image.in_loading else 'false' }}"
+                    aria-label="Zdjęcie {{ image.id }} na ekranie ładowania" title="Kliknij, żeby włączyć / wyłączyć">
+                <img src="{{ url_for('thumbnail', image_id=image.id) }}" alt="" loading="lazy" decoding="async">
+                <span class="hl-la-mark"></span>
+            </button>
+            {% else %}
+            <p class="text-muted mb-0">W galerii nie ma jeszcze zdjęć - pokazuje się zdjęcie domyślne.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+// ekran ładowania: klik = zdjęcie bierze udział w losowaniu albo nie
+(function () {
+    var list = document.getElementById('hl-loading-list'), status = document.getElementById('hl-loading-status');
+    function save(items, on) {
+        items = items.filter(function (el) { return !el.disabled && (el.getAttribute('aria-pressed') === 'true') !== on; });
+        if (!items.length) return;
+        items.forEach(function (el) { el.disabled = true; });
+        fetch('{{ url_for("loading_images_save") }}', {
+            method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ids: items.map(function (el) { return +el.dataset.id; }), on: on })
+        }).then(function (r) { return r.json(); }).then(function (d) {
+            if (d.status !== 'success') throw new Error(d.message || '');
+            items.forEach(function (el) { el.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+            document.getElementById('hl-loading-count').textContent = d.active;
+            status.className = 'small mb-2 text-success';
+            status.textContent = d.active ? 'Zapisane.' : 'Zapisane. Wszystkie wyłączone - pokaże się zdjęcie domyślne.';
+        }).catch(function (e) {
+            status.className = 'small mb-2 text-danger';
+            status.textContent = 'Nie udało się zapisać. ' + (e.message || '');
+        }).then(function () { items.forEach(function (el) { el.disabled = false; }); });
+    }
+    list.addEventListener('click', function (e) {
+        var item = e.target.closest('.hl-la-item');
+        if (item) save([item], item.getAttribute('aria-pressed') !== 'true');
+    });
+    document.querySelectorAll('[data-loading-all]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            save(Array.prototype.slice.call(list.querySelectorAll('.hl-la-item')), !!btn.dataset.loadingAll);
+        });
+    });
+})();
+</script>
+
 <script>
 (function () {
     var list = document.getElementById('hl-carousel-list'), status = document.getElementById('hl-carousel-status');
