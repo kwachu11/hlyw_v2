@@ -87,7 +87,7 @@
     {% endif %}
 
     {% set main_on = (site.home_carousel and images) or (leaders and site.home_leaders) %}
-    {% set side_on = site.home_activity or site.home_events or site.home_camera or site.home_chat %}
+    {% set side_on = home_bets or site.home_activity or site.home_events or site.home_camera or site.home_chat %}
     {% set two_columns = stats and main_on and side_on %}
     <div class="row">
         {% if main_on %}
@@ -157,6 +157,7 @@
 
         {% if side_on %}
         <div class="{{ 'col-lg-4' if two_columns else 'col-12' }} hl-side">
+            {% if home_bets %}{% include '_zaklady_glowna.html' %}{% endif %}
             {% if activity is defined and site.home_activity %}
             <div class="card mb-3 hl-activity-card">
                 <div class="card-header d-flex justify-content-between align-items-center">

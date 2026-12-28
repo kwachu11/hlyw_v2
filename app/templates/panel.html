@@ -40,7 +40,7 @@
                         {% elif f.kind == 'datetime' %}
                         <input type="datetime-local" class="form-control" id="s-{{ f.key }}" name="{{ f.key }}" value="{{ value }}" required>
                         {% elif f.kind == 'int' %}
-                        <input type="number" min="1" max="60" class="form-control" id="s-{{ f.key }}" name="{{ f.key }}" value="{{ value }}">
+                        <input type="number" min="0" step="1" class="form-control" id="s-{{ f.key }}" name="{{ f.key }}" value="{{ value }}">
                         {% else %}
                         <input type="text" class="form-control" id="s-{{ f.key }}" name="{{ f.key }}" value="{{ value }}" maxlength="500">
                         {% endif %}

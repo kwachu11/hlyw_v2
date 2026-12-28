@@ -356,6 +356,8 @@ export function mountViewer(box, { editable = false, onTransform = null } = {}) 
                        `ok. ${formatTime(seconds)} druku`];
         statsEl.textContent = parts.join(' · ') + (quantity > 1 ? ` (razem ${quantity} szt.)` : '') +
             ' - orientacyjnie, bez podpór';
+        // koszt wydruku liczy strona (print_cost.js); waga i czas są już razy liczba sztuk
+        document.dispatchEvent(new CustomEvent('hl-print-stats', { detail: { grams, seconds } }));
     }
 
     return {
@@ -398,7 +400,10 @@ export function mountViewer(box, { editable = false, onTransform = null } = {}) 
             }
             showStats();
         },
-        hide() { clear(); stats = null; box.hidden = true; statsEl.textContent = ''; },
+        hide() {
+            clear(); stats = null; box.hidden = true; statsEl.textContent = '';
+            document.dispatchEvent(new CustomEvent('hl-print-stats', { detail: null }));
+        },
         setTransform(next) { setTransform(next, false); },
         getTransform() { return cleanTransform(transform); },
         // miniatura modelu (JPEG jako data URL) - zawsze z tego samego ukosa, bez strzałek osi,

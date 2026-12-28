@@ -136,6 +136,7 @@ SITE_SETTINGS = [
     ('carousel_shuffle', 'bool', False, 'Losowa kolejność zdjęć', 'Karuzela'),
     ('carousel_seconds', 'int', 5, 'Zmiana zdjęcia co (s)', 'Karuzela'),
     ('home_leaders', 'bool', True, 'Liderzy gier', 'Sekcje strony głównej'),
+    ('home_bets', 'bool', True, 'Obstawiaj (najbliższe zakłady Bukmachera)', 'Sekcje strony głównej'),
     ('home_activity', 'bool', True, 'Co się dzieje', 'Sekcje strony głównej'),
     ('home_events', 'bool', True, 'Najbliższe wydarzenia', 'Sekcje strony głównej'),
     ('home_camera', 'bool', True, 'Teraz na kamerze', 'Sekcje strony głównej'),
@@ -190,6 +191,16 @@ SITE_SETTINGS = [
     ('sport_days_ahead', 'int', 7,'Sport: zakłady pojawiają się tyle dni przed startem (Liga Mistrzów najwyżej 7)', 'Bukmacher'),
     ('sport_sync_minutes', 'int', 30, 'Sport: sprawdzanie terminarza i wyników co tyle minut', 'Bukmacher'),
     ('print_status_mail', 'bool', True, 'Mail do autora propozycji przy każdej zmianie statusu', 'Druk 3D'),
+    ('print_cost_on', 'bool', True, 'Pokazuj orientacyjny koszt wydruku (filament + prąd)', 'Druk 3D'),
+    ('print_power_price', 'int', 110, 'Cena prądu w groszach za 1 kWh (z dystrybucją; 110 = 1,10 zł)', 'Druk 3D'),
+    ('print_price_pla', 'int', 80, 'PLA: cena w zł za 1 kg', 'Druk 3D'),
+    ('print_price_petg', 'int', 80, 'PETG: cena w zł za 1 kg', 'Druk 3D'),
+    ('print_price_abs', 'int', 90, 'ABS / ASA: cena w zł za 1 kg', 'Druk 3D'),
+    ('print_price_tpu', 'int', 130, 'TPU: cena w zł za 1 kg', 'Druk 3D'),
+    ('print_price_other', 'int', 150, 'Pozostałe (PC, PA, z włóknem CF): cena w zł za 1 kg', 'Druk 3D'),
+    ('print_waste', 'int', 10, 'Zapas na odpady w % (podpory, zmiany koloru, nieudane próby)', 'Druk 3D'),
+    ('print_watts', 'int', 200, 'Średni pobór drukarki w W: PLA, PETG, TPU', 'Druk 3D'),
+    ('print_watts_hot', 'int', 400, 'Średni pobór drukarki w W: ABS, ASA, PC, PA (grzana komora)', 'Druk 3D'),
     ('ai_on', 'bool', True, 'Czat Hlyw AI włączony (wyłączony widzi tylko admin)', 'Hlyw AI i Hlywionerzy'),
     ('ai_daily_limit', 'int', 60, 'Czat: najwięcej wiadomości na osobę dziennie (0 = bez limitu)', 'Hlyw AI i Hlywionerzy'),
     ('ai_system_prompt', 'textarea', AI_SYSTEM_PROMPT, 'Czat: instrukcja dla modelu (charakter Hlyw AI)',
@@ -2445,7 +2456,7 @@ def create_app():
                                stats=stats, leaders=leaders,
                                latest_news=News.query.order_by(News.created_at.desc()).limit(3).all(),
                                latest_messages=Message.query.order_by(Message.timestamp.desc()).limit(4).all(),
-                               viewers=camera_viewers(),
+                               viewers=camera_viewers(), home_bets=home_bets(),
                                activity=recent_activity(datetime.utcnow() - timedelta(days=3), limit=8))
 
     @app.route('/login', methods=['GET', 'POST'])
@@ -3741,6 +3752,51 @@ def create_app():
         except ValueError:
             return None
 
+    @app.template_global('print_cost_config')
+    def print_cost_config():
+        """Stawki z /panel dla static/js/print_cost.js (koszt na żywo w formularzu); None = pokazywanie wyłączone."""
+        s = site_settings()
+        if not s['print_cost_on']:
+            return None
+        return {'power': s['print_power_price'] / 100, 'waste': s['print_waste'], 'watts': s['print_watts'],
+                'watts_hot': s['print_watts_hot'],
+                'prices': {k: s['print_price_' + k] for k in ('pla', 'petg', 'abs', 'tpu', 'other')}}
+
+    def print_material_group(material):
+        """'PLA Matte' -> 'pla', 'PETG-CF' -> 'other'; None, gdy materiał nie jest wybrany. To samo co group() w print_cost.js."""
+        name = (material or '').upper()
+        if not name or name in ('OBOJĘTNIE', 'INNY'):
+            return None
+        if '-CF' in name or '-GF' in name:
+            return 'other'
+        return next((g for prefix, g in (('PLA', 'pla'), ('PETG', 'petg'), ('ABS', 'abs'), ('ASA', 'abs'), ('TPU', 'tpu'))
+                     if name.startswith(prefix)), 'other')
+
+    @app.template_global('print_cost')
+    def print_cost(entry):
+        """Orientacyjny koszt propozycji {filament, power, total} w zł z gramów i czasu profilu (MakerWorld / pocięty 3MF).
+        None, gdy ich nie znamy - wtedy strona propozycji liczy z podglądu 3D. To samo co hlPrintCost() w print_cost.js."""
+        cfg, profile = print_cost_config(), print_profile(entry)
+        if not cfg or not profile or not profile.get('seconds') or not profile.get('grams'):
+            return None
+        scale = ((print_transform(entry) or {}).get('scale', 100) / 100) ** 3 if entry.file_path else 1
+        k = max(1, entry.quantity or 1) * scale
+        chosen = [f.get('material') for f in request_filaments(entry) if print_material_group(f.get('material'))]
+        if chosen:              # wybrane filamenty: średnia ich cen (nie wiemy, ile czego pójdzie)
+            price = sum(cfg['prices'][print_material_group(m)] for m in chosen) / len(chosen)
+        else:                   # „Obojętnie” - materiały z profilu
+            chosen = [f.get('type') for f in profile.get('filaments') or [] if print_material_group(f.get('type'))] or ['PLA']
+            price = sum(cfg['prices'][print_material_group(m)] for m in chosen) / len(chosen)
+        hot = any(re.match(r'(ABS|ASA|PC|PA)', m.upper()) for m in chosen)
+        filament = profile['grams'] * k * (1 + cfg['waste'] / 100) / 1000 * price
+        power = profile['seconds'] * k / 3600 * (cfg['watts_hot'] if hot else cfg['watts']) / 1000 * cfg['power']
+        return {'filament': filament, 'power': power, 'total': max(0.1, round((filament + power) * 10) / 10)}
+
+    @app.template_filter('zl')
+    def zl(value):
+        """3.5 -> '3,50 zł'"""
+        return f'{value:.2f} zł'.replace('.', ',')
+
     def print_gallery(entry):
         try:
             return json.loads(entry.gallery) if entry.gallery else None
@@ -4227,7 +4283,7 @@ def create_app():
                                filaments=filament_groups(), filament_selected=request.form.getlist('filament') or filament_choice(entry),
                                file_colors=[f['color'] for f in (print_file_profile(entry.file_path) or {}).get('filaments', [])],
                                entry=entry, gallery=print_gallery(entry), transform=print_transform(entry),
-                               file_ext=(entry.file_name or '').rsplit('.', 1)[-1].lower())
+                               saved_profile=print_profile(entry), file_ext=(entry.file_name or '').rsplit('.', 1)[-1].lower())
 
     @app.route('/druk3d/<int:request_id>')
     @login_required
@@ -5632,6 +5688,23 @@ def create_app():
             return {o.id for o in bet.options if o.code == code}
         return {o.id for o in bet.options}
 
+    def home_bets(limit=3):
+        """Karta „Obstawiaj” na stronie głównej: otwarte zakłady, najpierw te bez mojego typu i kończące się najwcześniej.
+        None = karty nie ma (wyłączona, Bukmacher zamknięty, konto bez prawa do zakładów albo nic do obstawienia)."""
+        s = site_settings()
+        if not s['home_bets'] or not current_user.can('bets') or (not s['bets_on'] and current_user.is_admin == "0"):
+            return None
+        if s['bets_on']:
+            sport_sync_maybe()
+        mine = {b for b, in db.session.query(BetStake.bet_id).filter_by(user_id=current_user.id)}
+        active = [b for b in Bet.query.filter_by(status='otwarty').all() if bet_is_open(b)]
+        if not active:
+            return None
+        active.sort(key=lambda b: (b.id in mine, b.closes_at is None, b.closes_at or b.created_at, b.id))
+        return {'count': len(active), 'money': user_money(current_user.id),
+                'min': max(1, s['bets_min_stake']), 'max': max(1, s['bets_max_stake']),
+                'items': [{'v': bet_view(b, current_user.id), 'allowed': bet_allowed_options(b)} for b in active[:limit]]}
+
     @app.route('/zaklady/<int:bet_id>/postaw', methods=['POST'])
     @login_required
     def bet_stake(bet_id):
@@ -5639,7 +5712,8 @@ def create_app():
         if blocked:
             return blocked
         bet = Bet.query.get_or_404(bet_id)
-        back = redirect(url_for('bet_detail', bet_id=bet.id))
+        # postawione z karty na stronie głównej -> wracamy na nią
+        back = redirect(url_for('index') if request.form.get('z') == 'glowna' else url_for('bet_detail', bet_id=bet.id))
         option_id = request.form.get('option_id', type=int)
         amount = request.form.get('amount', type=int) or 0
         s = site_settings()

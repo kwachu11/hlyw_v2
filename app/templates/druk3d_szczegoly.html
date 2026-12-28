@@ -110,6 +110,35 @@
     </dd>
     {% endif %}
     {% endif %}
+    {% set cost_config = print_cost_config() %}
+    {% if cost_config %}
+    {% set cost = print_cost(entry) %}
+    <dt class="col-sm-3">Orientacyjny koszt</dt>
+    <dd class="col-sm-9" id="hl-print-cost">
+        {% if cost %}
+        <b class="hl-print-cost-total">ok. {{ cost.total|zl }}</b> <span class="text-muted">filament {{ cost.filament|zl }} + prąd {{ cost.power|zl }}{% if entry.quantity > 1 %} · razem {{ entry.quantity }} szt.{% endif %}</span>
+        {% else %}
+        <span class="text-muted">Nie znamy jeszcze wagi i czasu druku{% if file_size %} - policzy się po wczytaniu podglądu 3D{% else %} - zapytaj admina{% endif %}.</span>
+        {% endif %}
+        <div class="small text-muted">Sam materiał i prąd, w przybliżeniu - prawdziwy wydruk może wyjść trochę inaczej.
+            {% if current_user.is_admin != "0" %}<a href="{{ url_for('control_panel') }}#s-print_power_price">Zmień stawki</a>{% endif %}</div>
+    </dd>
+    {% if not cost and file_size %}
+    <script src="{{ url_for('static', filename='js/print_cost.js') }}"></script>
+    <script>
+    // STL / OBJ / niepocięty 3MF: waga i czas z podglądu 3D niżej na stronie
+    document.addEventListener('hl-print-stats', function (e) {
+        var c = e.detail && hlPrintCost({{ cost_config|tojson }}, e.detail.grams, e.detail.seconds, {{ fils|map(attribute='material')|list|tojson }});
+        if (!c) return;
+        var box = document.getElementById('hl-print-cost').firstElementChild, total = document.createElement('b');
+        total.className = 'hl-print-cost-total';
+        total.textContent = c.text;
+        box.textContent = ' ' + c.details + ' · z podglądu 3D, bez podpór{% if entry.quantity > 1 %} · razem {{ entry.quantity }} szt.{% endif %}';
+        box.insertBefore(total, box.firstChild);
+    });
+    </script>
+    {% endif %}
+    {% endif %}
     {% if model_info %}
     <dt class="col-sm-3">Od autora</dt>
     <dd class="col-sm-9">

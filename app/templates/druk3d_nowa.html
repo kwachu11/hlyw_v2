@@ -145,6 +145,14 @@
             {{ filament_option('inny', 'Inny (opisz w uwagach)') }}
         </div>
     </fieldset>
+    {% set cost_config = print_cost_config() %}
+    {% if cost_config %}
+    {# koszt na żywo: profil z MakerWorld / plik 3MF / podgląd 3D × liczba sztuk × stawki z /panel #}
+    <div class="hl-print-cost" id="hl-print-cost" aria-live="polite" hidden>
+        💰 Orientacyjny koszt: <b class="hl-print-cost-total"></b>
+        <div class="small text-muted"><span class="hl-print-cost-details"></span>. Sam materiał i prąd, w przybliżeniu - prawdziwy wydruk może wyjść trochę inaczej.</div>
+    </div>
+    {% endif %}
     <div class="form-group">
         {{ form.description.label }}
         {{ form.description(class="form-control") }}
@@ -153,7 +161,46 @@
     {% if entry %}<a href="{{ url_for('print_detail', request_id=entry.id) }}" class="btn btn-outline-secondary w-auto ml-2">Anuluj</a>{% endif %}
 </form>
 
+<script src="{{ url_for('static', filename='js/print_cost.js') }}"></script>
 <script>
+// orientacyjny koszt: przelicza się po każdej zmianie w formularzu
+var hlCost = (function () {
+    var cfg = {{ cost_config|tojson }}, box = document.getElementById('hl-print-cost');
+    var state = { file: null, stats: null };          // file = pocięty 3MF, stats = szacunek z podglądu 3D
+    var saved = {{ (saved_profile or none)|tojson }}, savedLink = {{ ((entry.link if entry else '') or '')|tojson }};
+    function materials() {
+        return [].filter.call(document.querySelectorAll('input[name="filament"]'), function (b) { return b.checked; })
+            .reduce(function (all, b) { return all.concat((b.dataset.material || '').split(/\s*\+\s*/)); }, []);   // „Bez zmian: ABS + PLA”
+    }
+    state.update = function () {
+        if (!cfg || !box) return;
+        var quantity = Math.max(1, parseInt(document.getElementById('quantity').value, 10) || 1), grams = 0, seconds = 0, from = null;
+        if (document.getElementById('print-source').value === 'link') {
+            var raw = document.getElementById('print-profile').value;
+            try { from = raw ? JSON.parse(raw) : null; } catch (e) {}
+            if (!from && saved && document.getElementById('link').value.trim() === savedLink) from = saved;
+            if (from) { grams = from.grams * quantity; seconds = from.seconds * quantity; }
+        } else if (state.file) {
+            var scale = 100;
+            try { scale = JSON.parse(document.getElementById('print-transform').value || '{}').scale || 100; } catch (e) {}
+            from = state.file;
+            var k = quantity * Math.pow(scale / 100, 3);
+            grams = from.grams * k; seconds = from.seconds * k;
+        } else if (state.stats) { grams = state.stats.grams; seconds = state.stats.seconds; }
+        var c = hlPrintCost(cfg, grams, seconds, materials(), from ? from.filaments.map(function (f) { return f.type; }) : []);
+        box.hidden = !c;
+        if (!c) return;
+        box.querySelector('.hl-print-cost-total').textContent = c.text;
+        box.querySelector('.hl-print-cost-details').textContent = c.details + (quantity > 1 ? ' (razem ' + quantity + ' szt.)' : '');
+    };
+    document.addEventListener('hl-print-stats', function (e) { state.stats = e.detail; state.update(); });
+    var form = document.getElementById('print-source').form;
+    ['input', 'change', 'click'].forEach(function (name) {
+        form.addEventListener(name, function () { setTimeout(state.update, 0); });      // po obsłudze zdarzenia przez resztę strony
+    });
+    document.addEventListener('DOMContentLoaded', function () { state.update(); });     // edycja: koszt zapisanego profilu
+    return state;
+})();
 var PRINT_EDITING = {{ 'true' if entry else 'false' }};
 (function () {
     // Enter w polu formularza nie wysyła propozycji - tylko zatwierdza wpisaną wartość (np. skalę czy link).
@@ -256,7 +303,7 @@ var PRINT_EDITING = {{ 'true' if entry else 'false' }};
         var minutes = Math.max(1, Math.round(seconds / 60));
         return minutes < 60 ? minutes + ' min' : Math.floor(minutes / 60) + ' h ' + (minutes % 60) + ' min';
     }
-    function clearProfiles() { profilesList.innerHTML = ''; profileInput.value = ''; profilesBox.hidden = true; modelInfoInput.value = ''; }
+    function clearProfiles() { profilesList.innerHTML = ''; profileInput.value = ''; profilesBox.hidden = true; modelInfoInput.value = ''; hlCost.update(); }
     function showProfiles(profiles) {
         clearProfiles();
         (profiles || []).forEach(function (p, i) {
@@ -308,6 +355,7 @@ var PRINT_EDITING = {{ 'true' if entry else 'false' }};
             if (i === 0) { radio.checked = true; profileInput.value = JSON.stringify(p); }
         });
         profilesBox.hidden = !profilesList.children.length;
+        hlCost.update();
     }
     function showThumbs(images) {
         fetchThumbs.innerHTML = '';
@@ -504,6 +552,8 @@ function applyFileInfo(info, fresh) {
     if (info.printer) bits.push('profil dla ' + info.printer);
     fileInfoEl.textContent = '📄 Z pliku: ' + bits.join(' · ') + '. Możesz to zmienić.';
     fileInfoEl.hidden = false;
+    hlCost.file = info.seconds && info.grams ? info : null;
+    hlCost.update();
 }
 function clearFileInfo() {
     if (qualityFile) { qualityFile.hidden = true; if (quality.value === 'plik') quality.value = 'obojetnie'; }
@@ -511,6 +561,8 @@ function clearFileInfo() {
     if (box.checked) { box.checked = false; boxes()[0].checked = true; }
     fileColorsEl.hidden = true;
     fileInfoEl.hidden = true;
+    hlCost.file = null;
+    hlCost.update();
 }
 if (qualityFile && !{{ 'true' if file_colors else 'false' }}) qualityFile.hidden = true;
 

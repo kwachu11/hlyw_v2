@@ -36,6 +36,7 @@
                     · {{ '📎 plik' if r.file_path else '🔗 link' }}
                     {% set prof = profile_of(r) %}
                     {% if prof and prof.seconds %}· ⏱ {{ (prof.seconds * r.quantity)|print_time }} · 🧵 {{ (prof.grams * r.quantity)|round|int }} g{% endif %}
+                    {% set cost = print_cost(r) %}{% if cost %}· 💰 ok. {{ cost.total|zl }}{% endif %}
                 </small>
             </div>
         </div>

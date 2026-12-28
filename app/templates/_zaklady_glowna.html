@@ -1,0 +1,40 @@
+{# karta „Obstawiaj” na stronie głównej - home_bets() #}
+<div class="card mb-3 hl-home-bets">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <strong>🎲 Obstawiaj</strong>
+        <a href="{{ url_for('bets') }}">Wszystkie ({{ home_bets.count }})</a>
+    </div>
+    <ul class="list-group list-group-flush">
+        {% for item in home_bets['items'] %}
+        {% set v = item.v %}{% set b = v.bet %}
+        <li class="list-group-item">
+            <a href="{{ url_for('bet_detail', bet_id=b.id) }}">{{ b.icon }} {{ b.title }}</a>
+            <div class="small text-muted">
+                {% if b.closes_at %}stawki do {{ b.closes_at|when }}{% else %}stawki do wyniku meczu{% endif %}
+                · w puli <span class="hl-cash-amount">${{ v.total|money }}</span>
+            </div>
+            <form method="post" action="{{ url_for('bet_stake', bet_id=b.id) }}" class="hl-home-bet-form">
+                <input type="hidden" name="z" value="glowna">
+                {% if v.mine %}
+                {# w jednym zakładzie można dokładać tylko do swojego typu #}
+                {% set my = v.options|selectattr('id', 'equalto', v.mine.option_id)|first %}
+                <input type="hidden" name="option_id" value="{{ v.mine.option_id }}">
+                <div class="small hl-home-bet-pick">Twój typ: <b>{{ my.label if my }}</b> · {{ v.mine.amount|money }} $</div>
+                {% else %}
+                <select name="option_id" class="form-control form-control-sm hl-home-bet-pick" aria-label="Twój typ" required>
+                    <option value="">Twój typ…</option>
+                    {% for o in v.options if o.id in item.allowed %}
+                    <option value="{{ o.id }}">{{ o.label }}{% if o.odds %} ×{{ '%.2f'|format(o.odds) }}{% endif %}</option>
+                    {% endfor %}
+                </select>
+                {% endif %}
+                <input type="number" name="amount" class="form-control form-control-sm" min="{{ home_bets.min }}" max="{{ home_bets.max }}"
+                       step="1" placeholder="stawka $" aria-label="Stawka w $" required>
+                <button class="btn btn-warning btn-sm">{{ 'Dokładam' if v.mine else 'Stawiam' }}</button>
+            </form>
+        </li>
+        {% endfor %}
+    </ul>
+    <div class="card-footer small text-muted py-2">Masz <span class="hl-cash-amount">${{ home_bets.money|money }}</span>
+        · <a href="{{ url_for('bet_new') }}">wystaw własny zakład</a></div>
+</div>
