@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 
 {% block content %}
+{% set entrance = perk_entrance(profile_user.id) %}
+{% if entrance %}{% include '_wejscie.html' %}{% endif %}
 <div class="container mt-4">
     <div class="d-flex align-items-center mb-4 {{ 'hl-profile-bg ' ~ perk_class(profile_user.id, 'tlo') if perk_class(profile_user.id, 'tlo') }}">
         <img src="{{ profile_user.photo|avatar_url }}" class="rounded-circle mr-3 {{ perk_class(profile_user.id, 'ramka') }}" alt="{{ profile_user.username }}" width="80" height="80" style="object-fit: cover;">

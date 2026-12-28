@@ -17,7 +17,7 @@
                     <thead class="thead-light"><tr><th colspan="3">{{ h.name }} <small class="text-muted">K {{ h.k }} • HS {{ h.hs }}</small></th></tr></thead>
                     <tbody>
                         {% for user, distance in h.rows %}
-                        <tr class="{{ ['hl-podium-1', 'hl-podium-2', 'hl-podium-3'][loop.index0] if loop.index <= 3 }}{{ ' table-active' if user.id == current_user.id }}">
+                        <tr class="{{ ['hl-podium-1', 'hl-podium-2', 'hl-podium-3'][loop.index0] if loop.index <= 3 }} {{ perk_class(user.id, 'wiersz') }}{{ ' table-active' if user.id == current_user.id }}">
                             <td class="hl-place" style="width:48px">{% if loop.index <= 3 %}<span class="hl-medal-emoji">{{ ['🥇', '🥈', '🥉'][loop.index0] }}</span>{% else %}{{ loop.index }}{% endif %}</td>
                             <td><a href="{{ url_for('profil', user_id=user.id) }}"><img src="{{ user.photo|avatar_url }}" class="rounded-circle" width="28" height="28" style="object-fit: cover;" alt=""> {{ nick(user.id, user.username) }}</a>{{ crown(user.id) }}</td>
                             <td><strong>{{ '%.1f'|format(distance) }} m</strong></td>

@@ -22,7 +22,7 @@
             </thead>
             <tbody>
                 {% for user in users_stats %}
-                <tr class="{{ ['hl-podium-1', 'hl-podium-2', 'hl-podium-3'][loop.index0] if loop.index <= 3 }}">
+                <tr class="{{ ['hl-podium-1', 'hl-podium-2', 'hl-podium-3'][loop.index0] if loop.index <= 3 }} {{ perk_class(user.id, 'wiersz') }}">
                     <td class="hl-place">{% if loop.index <= 3 %}<span class="hl-medal-emoji">{{ ['🥇', '🥈', '🥉'][loop.index0] }}</span>{% else %}{{ loop.index }}{% endif %}</td>
                     <td><a href="{{ url_for('profil', user_id=user.id) }}"><img src="{{ user.photo|avatar_url }}" class="rounded-circle {{ perk_class(user.id, 'ramka') }}" width="40" height="40" style="object-fit: cover;"> {{ nick(user.id, user.username) }}</a>{{ crown(user.id) }}</td>
                     <td class="d-none d-md-table-cell">{{ user.message_count }}</td>

@@ -13,7 +13,7 @@
             <thead class="thead-light"><tr><th>#</th><th>Gracz</th><th>Najwyższa wygrana</th><th>Gier</th><th>🏆 Miliony</th><th>Na konto</th></tr></thead>
             <tbody>
                 {% for r in ranking %}
-                <tr class="{{ ['hl-podium-1', 'hl-podium-2', 'hl-podium-3'][loop.index0] if loop.index <= 3 }}{{ ' table-active' if r.user.id == current_user.id }}">
+                <tr class="{{ ['hl-podium-1', 'hl-podium-2', 'hl-podium-3'][loop.index0] if loop.index <= 3 }} {{ perk_class(r.user.id, 'wiersz') }}{{ ' table-active' if r.user.id == current_user.id }}">
                     <td class="hl-place" style="width:48px">{% if loop.index <= 3 %}<span class="hl-medal-emoji">{{ ['🥇', '🥈', '🥉'][loop.index0] }}</span>{% else %}{{ loop.index }}{% endif %}</td>
                     <td><a href="{{ url_for('profil', user_id=r.user.id) }}"><img src="{{ r.user.photo|avatar_url }}" class="rounded-circle" width="28" height="28" style="object-fit: cover;" alt=""> {{ nick(r.user.id, r.user.username) }}</a>{{ crown(r.user.id) }}</td>
                     <td><strong>{{ r.best|money }} $</strong></td>

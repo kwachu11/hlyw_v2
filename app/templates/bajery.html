@@ -25,6 +25,8 @@
                         {% elif slot.key == 'ikona' %}<span>{{ current_user.username }}<span class="hl-perk-icon">{{ item.text }}</span></span>
                         {% elif slot.key == 'ramka' %}<img src="{{ current_user.photo|avatar_url }}" class="rounded-circle hl-perk-{{ item.key }}" width="56" height="56" style="object-fit: cover;" alt="">
                         {% elif slot.key == 'tlo' %}<div class="hl-profile-bg hl-perk-{{ item.key }}"></div>
+                        {% elif slot.key == 'wejscie' %}<span style="font-size: 2rem;">{{ entrances[item.key] }}</span>
+                        {% elif slot.key == 'wiersz' %}<table class="table mb-0" style="font-size: 1rem;"><tr class="hl-perk-{{ item.key }}"><td>1</td><td>{{ current_user.username }}</td></tr></table>
                         {% else %}<span class="hl-perk-title">{{ item.mine.text if item.mine else 'Król Tetrisa' }}</span>{% endif %}
                     </div>
                     <h5 class="mt-2 mb-1">{{ item.name }}</h5>

@@ -399,31 +399,54 @@ REWARDS = {
 # Klucz -> (rodzaj, nazwa, cena $, opis albo sama ikonka). Wygląd: klasy .hl-perk-<klucz> w gta.css.
 # Ceny można podnieść / obniżyć wszystkie naraz w /panel (perks_price_percent).
 PERK_SLOTS = {'kolor': '🎨 Kolor nicku', 'czcionka': '🔤 Czcionka nicku', 'ikona': '😎 Ikonka przy nicku',
-              'ramka': '🖼️ Ramka zdjęcia', 'tlo': '🌆 Tło profilu', 'tytul': '🏷️ Własny tytuł'}
+              'ramka': '🖼️ Ramka zdjęcia', 'tlo': '🌆 Tło profilu', 'tytul': '🏷️ Własny tytuł',
+              'wejscie': '🎬 Wejście na profil', 'wiersz': '🏆 Wiersz w rankingach'}
 PERKS = {
     'krwisty': ('kolor', 'Krwisty', 1000, 'Czerwony jak ekran „wasted”.'),
     'neon': ('kolor', 'Neon', 3000, 'Różowa poświata prosto z Vice City.'),
     'zloty': ('kolor', 'Złoty', 5000, 'Dla tych, co mają i chcą to pokazać.'),
     'migajacy': ('kolor', 'Migający', 6000, 'Miga jak szyld w Las Venturas.'),
     'tecza': ('kolor', 'Tęcza', 8000, 'Kolory płyną przez cały nick.'),
+    'lod': ('kolor', 'Lodowy', 10000, 'Zimny błysk przelatuje przez litery.'),
+    'lawa': ('kolor', 'Lawa', 15000, 'Rozżarzony i ciągle płynie.'),
+    'hologram': ('kolor', 'Hologram', 30000, 'Mieni się i świeci. Najdroższy nick na stronie.'),
     'komiks': ('czcionka', 'Komiks', 2000, 'BUM! Jak z okładki komiksu.'),
     'pisana': ('czcionka', 'Pisana', 2000, 'Elegancko, jak neon nad barem.'),
     'piksele': ('czcionka', 'Piksele', 3000, 'Prosto z automatu z grami.'),
     'gta': ('czcionka', 'GTA', 4000, 'Czcionka z logo serii.'),
+    'farba': ('czcionka', 'Farba', 6000, 'Świeżo pomalowane, jeszcze cieknie.'),
+    'rocker': ('czcionka', 'Rocker', 8000, 'Jak z kamizelki gangu motocyklowego.'),
     'i_ogien': ('ikona', 'Ogień', 1000, '🔥'),
     'i_piwo': ('ikona', 'Piwo', 1000, '🍺'),
     'i_swinia': ('ikona', 'Świnia', 1500, '🐷'),
     'i_czacha': ('ikona', 'Czacha', 1500, '💀'),
     'i_rakieta': ('ikona', 'Rakieta', 2000, '🚀'),
     'i_diament': ('ikona', 'Diament', 5000, '💎'),
+    'i_rekin': ('ikona', 'Rekin', 8000, '🦈'),
+    'i_kasa': ('ikona', 'Krezus', 10000, '🤑'),
+    'i_smiglo': ('ikona', 'Śmigłowiec', 15000, '🚁'),
+    'i_smok': ('ikona', 'Smok', 25000, '🐉'),
     'r_zlota': ('ramka', 'Złota', 3000, 'Gruba złota obwódka.'),
     'r_neon': ('ramka', 'Neonowa', 5000, 'Pulsuje na różowo i niebiesko.'),
     'r_ogien': ('ramka', 'Płonąca', 8000, 'Zdjęcie w ogniu.'),
+    'r_tecza': ('ramka', 'Wirująca tęcza', 12000, 'Kolory kręcą się dookoła zdjęcia.'),
+    'r_diament': ('ramka', 'Diamentowa', 20000, 'Zimny blask i błysk co chwilę.'),
     't_vice': ('tlo', 'Vice City', 4000, 'Zachód słońca nad oceanem.'),
     't_gwiazdy': ('tlo', 'Gwiazdy', 5000, 'Nocne niebo z migoczącymi gwiazdami.'),
     't_dolary': ('tlo', 'Deszcz dolarów', 10000, 'Kasa leci z nieba.'),
+    't_kod': ('tlo', 'Haker', 15000, 'Zielony kod spływa po ekranie.'),
+    't_burza': ('tlo', 'Burza', 20000, 'Ciemne chmury i błyskawice.'),
+    't_zloto': ('tlo', 'Skarbiec', 40000, 'Lśniące złoto od brzegu do brzegu.'),
     'tytul': ('tytul', 'Tytuł pod nickiem', 5000, 'Własny tekst do 30 znaków, zmieniasz kiedy chcesz.'),
+    'w_konfetti': ('wejscie', 'Konfetti', 12000, 'Sypie się, gdy ktoś otworzy Twój profil.'),
+    'w_dolary': ('wejscie', 'Make it rain', 25000, 'Banknoty lecą przez cały ekran.'),
+    'w_smiglo': ('wejscie', 'Nalot', 40000, 'Eskadra śmigłowców przelatuje nad profilem.'),
+    'p_neon': ('wiersz', 'Neonowy', 10000, 'Różowa poświata na Twoim wierszu.'),
+    'p_ogien': ('wiersz', 'Płonący', 20000, 'Twój wiersz się żarzy.'),
+    'p_zloto': ('wiersz', 'Złoty', 50000, 'Lśni w każdym rankingu. Dla prawdziwego bossa.'),
 }
+# Wejście na profil (_wejscie.html): co leci po ekranie
+PERK_ENTRANCES = {'w_konfetti': '🎉🎊✨🎈', 'w_dolary': '💵💸💰', 'w_smiglo': '🚁'}
 PERK_TITLE_MAX = 30
 REWARD_STATUSES = {'zamowione': '⏳ czeka na odbiór', 'wydane': '✅ odebrane', 'anulowane': '❌ anulowane'}
 REWARD_LIMIT_DAYS = 30
@@ -5263,6 +5286,12 @@ def create_app():
         perk = active_perks(user_id).get('tytul')
         return perk.text or '' if perk else ''
 
+    @app.template_global('perk_entrance')
+    def perk_entrance(user_id):
+        """(klasa, emotki) efektu wejścia na profil albo None."""
+        perk = active_perks(user_id).get('wejscie')
+        return (f'hl-perk-{perk.perk}', list(PERK_ENTRANCES[perk.perk])) if perk else None
+
     def perks_guard():
         if not site_settings()['perks_on'] and current_user.is_admin == "0":
             flash('Sklep z bajerami jest teraz zamknięty.', 'warning')
@@ -5290,7 +5319,7 @@ def create_app():
         slots = [{'key': slot, 'name': name, 'items': [
             {'key': k, 'name': v[1], 'price': perk_price(k), 'text': v[3], 'mine': mine.get(k)}
             for k, v in PERKS.items() if v[0] == slot]} for slot, name in PERK_SLOTS.items()]
-        return render_template('bajery.html', slots=slots, cash=cash, title_max=PERK_TITLE_MAX,
+        return render_template('bajery.html', slots=slots, cash=cash, title_max=PERK_TITLE_MAX, entrances=PERK_ENTRANCES,
                                can_buy=current_user.can('profile'))
 
     @app.route('/bajery/kup/<key>', methods=['POST'])

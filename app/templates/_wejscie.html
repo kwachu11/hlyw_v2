@@ -1,0 +1,6 @@
+{# Efekt wejścia na profil (bajer): emotki lecą raz przez ekran, nie blokują klikania. #}
+<div class="hl-entrance {{ entrance[0] }}" aria-hidden="true">
+    {% for i in range(7 if entrance[1]|length == 1 else 36) %}
+    <span style="--x: {{ (i * 37 + 5) % 100 }}; --d: {{ (i * 7 % 18) / 10 }}s; --s: {{ 1.3 + (i * 5 % 9) / 8 }}rem;">{{ entrance[1][i % entrance[1]|length] }}</span>
+    {% endfor %}
+</div>
