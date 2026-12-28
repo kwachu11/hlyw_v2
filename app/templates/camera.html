@@ -129,7 +129,8 @@ if (!customElements.get('video-rtc')) customElements.define('video-rtc', class e
 (function () {
     const chat = document.getElementById('chat-messages');
     const input = document.getElementById('chat-message');
-    const photoUrl = photo => '/static/images/profile_pics/' + encodeURIComponent(photo || 'default.jpg');
+    const photoUrl = photo => photo && photo !== 'default.jpg'
+        ? '/miniatura/awatar/' + encodeURIComponent(photo) : '/static/images/profile_pics/default.jpg';
 
     // zegar na obrazie
     const clock = document.getElementById('hl-clock');

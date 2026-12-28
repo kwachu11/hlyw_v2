@@ -29,7 +29,7 @@
         var img = e.target;
         if (img.tagName !== 'IMG' || img.dataset.hlFallback) return;
         img.dataset.hlFallback = '1';
-        if (img.src.indexOf('/profile_pics/') !== -1 && img.src.indexOf('default.jpg') === -1) {
+        if (/\/(profile_pics|miniatura\/awatar)\//.test(img.src) && img.src.indexOf('default.jpg') === -1) {
             img.src = '{{ url_for('static', filename='images/profile_pics/default.jpg') }}';
         } else {
             img.classList.add('hl-img-missing');

@@ -37,7 +37,7 @@
         data-admin="{{ 1 if u.is_admin != '0' else 0 }}" data-empty="{{ 1 if not r.content_total else 0 }}">
         <td class="text-muted">{{ u.id }}</td>
         <td class="text-nowrap">
-            <img src="{{ url_for('static', filename='images/profile_pics/' ~ (u.photo or 'default.jpg')) }}" alt="" class="hl-u-avatar">
+            <img src="{{ u.photo|avatar_url }}" alt="" class="hl-u-avatar">
             <a href="{{ url_for('profil', user_id=u.id) }}">{{ u.username }}</a>{% if u.id == current_user.id %} <span class="text-muted small">(Ty)</span>{% endif %}
             <div class="small text-muted">{{ u.email }}</div>
         </td>

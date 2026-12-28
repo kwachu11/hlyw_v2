@@ -87,6 +87,7 @@ PREVIOUS_EDITION_END = datetime(2026, 10, 9)
 ALLOWED_IMAGE_EXTENSIONS = {'jpg', 'jpeg', 'png', 'gif', 'webp', 'jfif', 'bmp', 'heic'}
 ALLOWED_MEDIA_EXTENSIONS = ALLOWED_IMAGE_EXTENSIONS | {'mp4', 'mov', 'webm'}
 THUMBNAIL_SIZE = 480  # dłuższy bok miniatury w galerii (px)
+AVATAR_SIZE = 256  # dłuższy bok miniatury zdjęcia profilowego
 CAROUSEL_SIZE = 1600  # dłuższy bok zdjęcia w karuzeli na stronie głównej (oryginały mają po kilka MB)
 PRINT_THUMB_MAX_BYTES = 10 * 1024 * 1024  # większego obrazka z pliku 3MF nie rozpakowujemy
 
@@ -1678,8 +1679,10 @@ def create_app():
 
     @app.template_filter('avatar_url')
     def avatar_url(photo):
-        """Adres zdjęcia profilowego; bez zdjęcia - domyślny awatar."""
-        return url_for('static', filename='images/profile_pics/' + (photo or 'default.jpg'))
+        """Adres miniatury zdjęcia profilowego; bez zdjęcia - domyślny awatar (mały plik, bez miniatury)."""
+        if not photo or photo == 'default.jpg':
+            return url_for('static', filename='images/profile_pics/default.jpg')
+        return url_for('avatar_thumbnail', photo=photo)
 
     @app.template_filter('plural')
     def plural(n, one, few, many):
@@ -2449,6 +2452,16 @@ def create_app():
         """Zdjęcie karuzeli zmniejszone do CAROUSEL_SIZE (strona główna jest też dla niezalogowanych)."""
         item = CarouselImage.query.get_or_404(item_id)
         return send_thumbnail('kd' + str(item.id), item.file_path, size=CAROUSEL_SIZE, quality=82)
+
+    @app.route('/miniatura/awatar/<photo>')
+    def avatar_thumbnail(photo):
+        """Miniatura zdjęcia profilowego - oryginały mają do kilku MB, a awatary na stronie do 100 px.
+        Bez logowania, tak jak same zdjęcia w static."""
+        if photo != os.path.basename(photo.replace('\\', '/')) or \
+                not os.path.isfile(os.path.join(app.static_folder, 'images', 'profile_pics', photo)):
+            abort(404)
+        return send_thumbnail('a' + hashlib.md5(photo.encode()).hexdigest(),
+                              'static/images/profile_pics/' + photo, size=AVATAR_SIZE)
 
     def thumbnail_path(name):
         return os.path.join(app.static_folder, 'images', 'thumbs', name + '.jpg')
@@ -4342,37 +4355,23 @@ def create_app():
     @app.route('/users')
     @login_required
     def users():
-        sum_expression = (
-                func.count(func.distinct(Message.id)) +
-                func.count(func.distinct(Report.id)) +
-                func.count(func.distinct(Images.id)) +
-                func.count(func.distinct(Albums.id)) +
-                func.count(func.distinct(Calendar.id)) +
-                func.count(func.distinct(Comment.id)) +
-                func.count(func.distinct(News.id))
-        ).label('total_sum')  # Nadajemy nazwę sumie
+        # Każda liczba osobnym podzapytaniem - złączenie wszystkich tabel naraz mnożyło wiersze (miliony kombinacji na osobę).
+        def count_for(model, owner):
+            return db.session.query(func.count(model.id)).filter(owner == User.id).correlate(User).scalar_subquery()
 
+        counts = {
+            'message_count': count_for(Message, Message.user_id),
+            'report_count': count_for(Report, Report.user_id),
+            'photo_count': count_for(Images, Images.created_by),
+            'album_count': count_for(Albums, Albums.created_by),
+            'calendar_count': count_for(Calendar, Calendar.created_by),
+            'comment_count': count_for(Comment, Comment.user_id),
+            'news_count': count_for(News, News.created_by),
+        }
+        total_sum = sum(counts.values()).label('total_sum')
         users_stats = db.session.query(
-            User.id, User.username, User.photo,
-            func.count(func.distinct(Message.id)).label('message_count'),
-            func.count(func.distinct(Report.id)).label('report_count'),
-            func.count(func.distinct(Images.id)).label('photo_count'),
-            func.count(func.distinct(Albums.id)).label('album_count'),
-            func.count(func.distinct(Calendar.id)).label('calendar_count'),
-            func.count(func.distinct(Comment.id)).label('comment_count'),
-            func.count(func.distinct(News.id)).label('news_count'),
-            sum_expression  # Dodajemy sumę do wyników zapytania
-        ).outerjoin(Message, Message.user_id == User.id) \
-            .outerjoin(Report, Report.user_id == User.id) \
-            .outerjoin(Images, Images.created_by == User.id) \
-            .outerjoin(Albums, Albums.created_by == User.id) \
-            .outerjoin(Calendar, Calendar.created_by == User.id) \
-            .outerjoin(Comment, Comment.user_id == User.id) \
-            .outerjoin(News, News.created_by == User.id) \
-            .group_by(User.id) \
-            .order_by(sum_expression.desc()).all()  # Sortowanie po sumie, malejąco
-
-
+            User.id, User.username, User.photo, *(c.label(name) for name, c in counts.items()), total_sum
+        ).order_by(total_sum.desc(), User.id).all()
 
         return render_template('uzytkownicy.html', users_stats=users_stats)
 

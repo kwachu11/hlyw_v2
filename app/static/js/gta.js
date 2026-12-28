@@ -74,7 +74,7 @@
         if (item.photo) {
             var img = document.createElement('img');
             img.alt = '';
-            img.src = '/static/images/profile_pics/' + encodeURIComponent(item.photo);
+            img.src = '/miniatura/awatar/' + encodeURIComponent(item.photo);
             img.onerror = function () { img.onerror = null; img.src = '/static/images/profile_pics/default.jpg'; };
             body.appendChild(img);
         } else {
