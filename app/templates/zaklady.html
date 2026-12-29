@@ -13,10 +13,14 @@
     <div class="alert alert-warning">Bukmacher jest zamknięty w /panel - widzisz go tylko jako admin.</div>
     {% endif %}
     <p class="small text-muted">
-        Stawiasz przeciwko ziomkom, nie przeciwko stronie: wygrani dzielą się kasą przegranych proporcjonalnie do stawek
+        Stawiasz przeciwko ziomkom: wygrani dzielą się kasą przegranych proporcjonalnie do stawek
         (prowizja {{ site.bets_fee }}% z kasy przegranych znika z gry). Kurs ×2,00 = za każdy postawiony 1 $ wraca 2 $ -
         zmienia się, dopóki ludzie stawiają. Mecze turnieju FIFA, skoki narciarskie, mecze CS2, wyścigi F1 i Liga Mistrzów pojawiają się tu same,
         przyjmowanie stawek kończy się w chwili startu, a rozliczenie idzie samo po oficjalnym wyniku.
+        {% if site.bets_house_odds > 100 and site.bets_house_limit > 0 %}<br><b>Sport z gwarancją HLYW.PL:</b> trafiony typ płaci
+        co najmniej ×{{ '%.2f'|format(site.bets_house_odds / 100) }}, nawet gdy nikt inny nie postawił (dopłata do
+        {{ site.bets_house_limit|money }} $ na osobę w zakładzie). Za to pudło zawsze przepada.
+        Zakłady, w których ktoś postawił przed wprowadzeniem gwarancji, idą po staremu.{% endif %}
     </p>
 
     {% if cl_missing_token and current_user.is_admin != "0" %}

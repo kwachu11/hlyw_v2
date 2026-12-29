@@ -54,6 +54,7 @@ import base64
 from ftplib import FTP
 from flask import session
 from flask import g as request_cache      # „g” jest tu zajęte przez zmienne w pętlach
+import logging
 import time
 import threading
 import hashlib
@@ -187,6 +188,9 @@ SITE_SETTINGS = [
     ('banner_hours', 'int', 24, 'Baner gracza: ile godzin wisi (dotyczy nowych zakupów)', 'Bajery do profilu'),
     ('bets_on', 'bool', True, 'Bukmacher otwarty (zamknięty widzi tylko admin)', 'Bukmacher'),
     ('bets_fee', 'int', 10, 'Prowizja w % - zabierana tylko z kasy przegranych (znika z gry)', 'Bukmacher'),
+    ('bets_house_odds', 'int', 150, 'Sport: gwarantowany kurs minimalny w % (150 = ×1,50, dopłaca HLYW.PL; 100 lub mniej = bez dopłat). '
+     'Dotyczy zakładów, w których nikt jeszcze nie postawił', 'Bukmacher'),
+    ('bets_house_limit', 'int', 2000, 'Sport: najwyższa dopłata HLYW.PL w $ na osobę w jednym zakładzie (0 = bez dopłat)', 'Bukmacher'),
     ('bets_min_stake', 'int', 10, 'Najmniejsza stawka $', 'Bukmacher'),
     ('bets_max_stake', 'int', 50000, 'Najwięcej $, ile jedna osoba może łącznie postawić w jednym zakładzie', 'Bukmacher'),
     ('bets_max_open', 'int', 5, 'Ile otwartych własnych zakładów może mieć naraz jedna osoba (admin bez limitu)', 'Bukmacher'),
@@ -498,9 +502,29 @@ SKI_LIST = 25             # tylu najlepszych ostatnio skoczków na liście, resz
 # i dłuższa przerwa po odmowie. Przerwana synchronizacja następnym razem korzysta z tego, co już pobrała.
 FIS_CACHE_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'instance', 'fis')
 FIS_GAP = 10              # sekund między zapytaniami
-FIS_STOP = 2 * 3600       # tyle sekund przerwy po 429 / 403
+FIS_RETRY = 60            # po 429 jedna ponowna próba po tylu sekundach (odmowy są zwykle chwilowe)
+FIS_STOP = {429: 1800, 403: 2 * 3600}         # przerwa w sekundach, gdy dalej odmawia: za dużo zapytań / blokada
 FIS_KEEP = 10 * 86400     # po tylu sekundach zapamiętana strona jest kasowana
 FIS_FRESH, FIS_SLOW = 25 * 60, 6 * 3600       # odświeżanie: w okolicy konkursu / poza tym
+
+
+def fis_from_pi(path):
+    """Strona FIS pobrana przez malinkę (usługa model-zdjecia, /zdjecia/fis) - serwerowi FIS często odmawia (429).
+    None = malinka nieustawiona, nie odpowiada albo też dostała odmowę; wtedy pytamy z serwera."""
+    import urllib.parse
+    base = os.getenv('MODEL_IMAGES_URL') or (os.getenv('PRINTER_STATUS_URL') or '').replace('/status', '/zdjecia')
+    token = os.getenv('PRINTER_CONTROL_TOKEN')
+    if not base or not token:
+        return None
+    try:
+        text = sport_http_text(f'{base}/fis?{urllib.parse.urlencode({"path": path})}', {'X-Control-Token': token})
+        if '</html>' in text.lower():
+            return text
+        reason = 'niepełna strona'
+    except Exception as e:
+        reason = e
+    logging.getLogger('hlyw').warning('FIS przez malinkę: %s - pytam z serwera', reason)
+    return None
 
 
 def fis_page(path, max_age):
@@ -520,19 +544,31 @@ def fis_page(path, max_age):
     have = age(cached)
     if have is not None and have <= max_age:
         return read()
-    stopped = age(stop)
-    if stopped is not None and stopped < FIS_STOP:
+    stopped, pause = age(stop), 0
+    if stopped is not None:
+        with open(stop, encoding='utf-8') as f:
+            pause = int(f.read().strip() or FIS_STOP[429])      # w pliku: ile sekund ma trwać przerwa
+    if stopped is not None and stopped < pause:
         if have is not None:
             return read()
         raise RuntimeError('FIS: przerwa po odmowie (za dużo zapytań)')
     time.sleep(FIS_GAP)
-    try:
-        text = sport_http_text(f'{FIS_URL}/{path}')
-    except urllib.error.HTTPError as e:
-        if e.code in (403, 429):
-            open(stop, 'w').close()
-            os.utime(stop)
-        raise
+    text = fis_from_pi(path)
+    for attempt in (1, 2):
+        if text:
+            break
+        try:
+            text = sport_http_text(f'{FIS_URL}/{path}')
+        except urllib.error.HTTPError as e:
+            wait = (e.headers.get('Retry-After') if e.headers else None) or ''
+            wait = int(wait) if wait.isdigit() else 0
+            if e.code == 429 and attempt == 1 and wait <= 2 * FIS_RETRY:
+                time.sleep(max(FIS_RETRY, wait))
+                continue
+            if e.code in FIS_STOP:
+                with open(stop, 'w', encoding='utf-8') as f:
+                    f.write(str(max(FIS_STOP[e.code], wait)))
+            raise
     with open(cached + '.tmp', 'w', encoding='utf-8') as f:
         f.write(text)
     os.replace(cached + '.tmp', cached)
@@ -1706,6 +1742,9 @@ def create_app():
         resolved_at = db.Column(db.DateTime, nullable=True)
         resolved_by = db.Column(db.Integer, nullable=True)
         ext_key = db.Column(db.String(60), nullable=True)      # sport: 'f1:2027:3:race' / 'cl:<id meczu>' (unikalny indeks niżej)
+        # sport: kurs minimalny w % i limit dopłaty HLYW.PL, zapisane przy pierwszej stawce (puste = stare zasady: sama pula)
+        house_odds = db.Column(db.Integer, nullable=True)
+        house_limit = db.Column(db.Integer, nullable=True)
         author = db.relationship('User')
         options = db.relationship('BetOption', backref='bet', order_by='BetOption.position', cascade='all, delete-orphan')
 
@@ -1881,6 +1920,8 @@ def create_app():
             ('user', 'denied', "TEXT"),
             ('skocznia', 'hill', "VARCHAR(20) NOT NULL DEFAULT 'duza'"),
             ('bet', 'ext_key', "VARCHAR(60)"),
+            ('bet', 'house_odds', "INTEGER"),
+            ('bet', 'house_limit', "INTEGER"),
             ('images', 'in_loading', "BOOLEAN NOT NULL DEFAULT 1"),
         ] if db.engine.dialect.name == 'sqlite' else []):
             existing = [row[1] for row in db.session.execute(db.text(f'PRAGMA table_info({table})'))]
@@ -5505,15 +5546,56 @@ def create_app():
             pools[option_id] = int(total or 0)
         return pools
 
+    def bet_house(bet, any_stakes=True):
+        """(kurs minimalny w %, limit dopłaty na osobę) od HLYW.PL albo None. Tylko sport - we własnych zakładach i FIFA
+        gracze mogliby się dogadać. Zasady zapisuje pierwsza stawka; zakład bez stawek pokazuje aktualne z /panel."""
+        if bet.kind != 'sport':
+            return None
+        if any_stakes:
+            return (bet.house_odds, bet.house_limit or 0) if bet.house_odds else None
+        s = site_settings()
+        if bet.status != 'otwarty' or s['bets_house_odds'] <= 100 or s['bets_house_limit'] <= 0:
+            return None
+        return s['bets_house_odds'], s['bets_house_limit']
+
+    def bet_payouts(bet, stakes, option_id):
+        """{id stawki: wypłata}, gdyby wygrała option_id: stawka + udział w kasie przegranych (minus prowizja).
+        Z kursem minimalnym HLYW.PL dopłaca różnicę (do limitu na osobę), za to pudło zawsze przepada;
+        bez niego, gdy nikt nie trafił, wszyscy dostają zwrot."""
+        house = bet_house(bet)
+        win_total = sum(s.amount for s in stakes if s.option_id == option_id)
+        lose_total = sum(s.amount for s in stakes if s.option_id != option_id)
+        if not win_total:
+            return {s.id: 0 if house else s.amount for s in stakes}
+        prize = lose_total - lose_total * min(100, max(0, site_settings()['bets_fee'])) // 100
+        payouts = {s.id: s.amount + prize * s.amount // win_total if s.option_id == option_id else 0 for s in stakes}
+        if house:
+            odds, limit = house
+            people = {}
+            for s in stakes:
+                if s.option_id == option_id:
+                    people.setdefault(s.user_id, []).append(s)
+            for mine in people.values():
+                amount = sum(s.amount for s in mine)
+                extra = min(limit, max(0, amount * odds // 100 - sum(payouts[s.id] for s in mine)))
+                done = 0
+                for s in mine:           # dopłata rozłożona na stawki tej osoby, co do dolara
+                    payouts[s.id] += extra * (done + s.amount) // amount - extra * done // amount
+                    done += s.amount
+        return payouts
+
     def bet_view(bet, user_id=None):
         """Pule, kursy (ile $ wraca za 1 $ przy wygranej, gdyby nikt już nic nie dołożył) i moja stawka."""
         pools = bet_pools(bet)
         total = sum(pools.values())
         fee = min(100, max(0, site_settings()['bets_fee']))
+        house = bet_house(bet, bool(total))
         options = []
         for o in bet.options:
             pool = pools[o.id]
             odds = 1 + (total - pool) * (100 - fee) / 100 / pool if pool else None
+            if odds and house:
+                odds = max(odds, house[0] / 100)
             options.append({'id': o.id, 'label': o.label, 'code': o.code, 'pool': pool, 'odds': odds,
                             'share': round(100 * pool / total) if total else 0, 'won': o.id == bet.winner_option_id})
         mine = None
@@ -5522,13 +5604,16 @@ def create_app():
             if rows:
                 mine = {'option_id': rows[0].option_id, 'amount': sum(r.amount for r in rows),
                         'payout': None if any(r.payout is None for r in rows) else sum(r.payout for r in rows)}
+                if bet.status == 'otwarty':      # ile wróci, jeśli mój typ wygra i nikt już nic nie dołoży
+                    would = bet_payouts(bet, BetStake.query.filter_by(bet_id=bet.id).all(), rows[0].option_id)
+                    mine['win'] = sum(would.get(r.id, 0) for r in rows)
         people = db.session.query(func.count(func.distinct(BetStake.user_id))).filter(BetStake.bet_id == bet.id).scalar()
         return {'bet': bet, 'options': options, 'total': total, 'mine': mine, 'people': people or 0,
+                'house': {'odds': house[0] / 100, 'limit': house[1]} if house else None,
                 'open': bet_is_open(bet), 'match': bet_match(bet)}
 
     def bet_settle(bet, option_id, by=None):
-        """Rozliczenie: zwycięzcy dostają swoją stawkę + udział w kasie przegranych (minus prowizja) proporcjonalnie do stawki.
-        Nikt nie trafił = wszyscy dostają zwrot. Warunek na status - rozlicza tylko jeden worker."""
+        """Rozliczenie - wypłaty liczy bet_payouts(). Warunek na status - rozlicza tylko jeden worker."""
         if not BetOption.query.filter_by(id=option_id, bet_id=bet.id).first():
             return False
         changed = Bet.query.filter_by(id=bet.id, status='otwarty').update(
@@ -5538,16 +5623,9 @@ def create_app():
         if not changed:
             return False
         stakes = BetStake.query.filter_by(bet_id=bet.id).all()
-        win_total = sum(s.amount for s in stakes if s.option_id == option_id)
-        lose_total = sum(s.amount for s in stakes if s.option_id != option_id)
-        prize = lose_total - lose_total * min(100, max(0, site_settings()['bets_fee'])) // 100
+        payouts = bet_payouts(bet, stakes, option_id)
         for s in stakes:
-            if not win_total:
-                s.payout = s.amount
-            elif s.option_id == option_id:
-                s.payout = s.amount + prize * s.amount // win_total
-            else:
-                s.payout = 0
+            s.payout = payouts[s.id]
             wallet_add(s.user_id, s.payout)
         db.session.commit()
         db.session.refresh(bet)
@@ -5798,16 +5876,27 @@ def create_app():
     def ski_sync(now):
         ahead = now + timedelta(days=max(1, site_settings()['sport_days_ahead']))
         recent = now - timedelta(days=3)
-        # zawody do sprawdzenia: najbliższe + te z zakładami po starcie (nierozliczone albo świeżo rozliczone)
         season = ski_season(now)
-        wanted = {event_id: season for event_id, first, last in ski_events(season)
-                  if first <= ahead.date() and last >= now.date() - timedelta(days=1)}
-        for bet in Bet.query.filter(Bet.ext_key.like('ski:%'), Bet.closes_at <= now, Bet.status != 'anulowany',
-                                    db.or_(Bet.status == 'otwarty', Bet.resolved_at >= recent)).all():
-            _, year, event_id, _, _ = bet.ext_key.split(':')
-            wanted[event_id] = int(year)
+
+        def events():
+            """Zawody do sprawdzenia. Najpierw te, na których wynik ktoś czeka, dopiero potem terminarz i najbliższe -
+            żeby odmowa FIS przy terminarzu nie wstrzymała rozliczenia."""
+            seen = set()
+            started = Bet.query.filter(Bet.ext_key.like('ski:%'), Bet.closes_at <= now, Bet.status != 'anulowany',
+                                       db.or_(Bet.status == 'otwarty', Bet.resolved_at >= recent)).all()
+            keys = [b.ext_key for b in sorted(started, key=lambda b: (b.status != 'otwarty', b.closes_at))]
+            for key in keys:
+                _, year, event_id, _, _ = key.split(':')
+                if event_id not in seen:
+                    seen.add(event_id)
+                    yield event_id, int(year)
+            for event_id, first, last in ski_events(season):
+                if event_id not in seen and first <= ahead.date() and last >= now.date() - timedelta(days=1):
+                    seen.add(event_id)
+                    yield event_id, season
+
         entrants = None
-        for event_id, year in wanted.items():
+        for event_id, year in events():
             for race in ski_races(event_id, year):
                 base = f'ski:{year}:{event_id}:{race["id"]}'
                 found = {b.ext_key.rsplit(':', 1)[1]: b for b in Bet.query.filter(Bet.ext_key.like(base + ':%')).all()}
@@ -5993,6 +6082,23 @@ def create_app():
                     db.session.remove()
         threading.Thread(target=run, daemon=True).start()
 
+    def sport_clock():
+        """Zegar: wyniki sprawdzają się też wtedy, gdy nikogo nie ma na stronie (o częstości i tak decyduje dzierżawa)."""
+        while True:
+            time.sleep(300)
+            with app.app_context():
+                try:
+                    if site_settings()['bets_on']:
+                        sport_sync_maybe()
+                except Exception as e:
+                    app.logger.warning('Bukmacher - zegar: %s', e)
+                finally:
+                    db.session.remove()
+
+    # tylko na serwerze (gunicorn) - skrypty i lokalny flask run nie zużywają limitów API
+    if 'gunicorn' in os.environ.get('SERVER_SOFTWARE', ''):
+        threading.Thread(target=sport_clock, daemon=True).start()
+
     def bet_can_resolve(bet):
         if bet.kind == 'fifa' or bet.status != 'otwarty':
             return False
@@ -6157,6 +6263,8 @@ def create_app():
             db.session.rollback()
             flash('Za mało kasy - zarób ją w grach.', 'warning')
             return back
+        if not BetStake.query.filter_by(bet_id=bet.id).first():      # pierwsza stawka ustala zasady dopłaty do końca zakładu
+            bet.house_odds, bet.house_limit = bet_house(bet, any_stakes=False) or (None, None)
         stake = BetStake(bet_id=bet.id, option_id=option_id, user_id=current_user.id, amount=amount)
         db.session.add(stake)
         db.session.commit()

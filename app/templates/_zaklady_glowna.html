@@ -24,7 +24,7 @@
                 <select name="option_id" class="form-control form-control-sm hl-home-bet-pick" aria-label="Twój typ" required>
                     <option value="">Twój typ…</option>
                     {% for o in v.options if o.id in item.allowed %}
-                    <option value="{{ o.id }}">{{ o.label }}{% if o.odds %} ×{{ '%.2f'|format(o.odds) }}{% endif %}</option>
+                    <option value="{{ o.id }}">{{ o.label }}{% if o.odds %} ×{{ '%.2f'|format(o.odds) }}{% elif v.house %} min. ×{{ '%.2f'|format(v.house.odds) }}{% endif %}</option>
                     {% endfor %}
                 </select>
                 {% endif %}

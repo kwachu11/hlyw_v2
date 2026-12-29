@@ -19,7 +19,7 @@
             {% for o in shown %}
             <div class="d-flex justify-content-between small {{ 'font-weight-bold' if o.won }}">
                 <span>{{ '✅ ' if o.won }}{{ o.label }}{% if v.mine and v.mine.option_id == o.id %} <span class="badge badge-warning">Twój typ</span>{% endif %}</span>
-                <span class="text-nowrap">{% if o.odds %}×{{ '%.2f'|format(o.odds) }}{% else %}–{% endif %}</span>
+                <span class="text-nowrap">{% if o.odds %}×{{ '%.2f'|format(o.odds) }}{% elif v.house and b.status == 'otwarty' %}min. ×{{ '%.2f'|format(v.house.odds) }}{% else %}–{% endif %}</span>
             </div>
             <div class="progress mb-1" style="height: 4px"><div class="progress-bar bg-warning" style="width: {{ o.share }}%"></div></div>
             {% endfor %}

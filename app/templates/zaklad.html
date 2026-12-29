@@ -26,7 +26,7 @@
                 <div class="card-body py-2">
                     <div class="d-flex justify-content-between align-items-center hl-gap">
                         <b>{{ '✅ ' if o.won }}{{ o.label }}{% if v.mine and v.mine.option_id == o.id %} <span class="badge badge-warning">Twój typ</span>{% endif %}</b>
-                        <span class="text-nowrap">{{ o.pool|money }} $ · {% if o.odds %}<b>×{{ '%.2f'|format(o.odds) }}</b>{% else %}<span class="text-muted">nikt jeszcze</span>{% endif %}</span>
+                        <span class="text-nowrap">{{ o.pool|money }} $ · {% if o.odds %}<b>×{{ '%.2f'|format(o.odds) }}</b>{% elif v.house and b.status == 'otwarty' %}<span class="text-muted">min. ×{{ '%.2f'|format(v.house.odds) }}</span>{% else %}<span class="text-muted">nikt jeszcze</span>{% endif %}</span>
                     </div>
                     <div class="progress mt-1" style="height: 6px"><div class="progress-bar {{ 'bg-success' if o.won else 'bg-warning' }}" style="width: {{ o.share }}%"></div></div>
                 </div>
@@ -66,7 +66,8 @@
             {% if v.mine %}
             <div class="alert alert-secondary mt-3 mb-0">Postawione: <b>{{ v.mine.amount|money }} $</b>
                 {% if v.mine.payout is not none %} · wypłata: <b>{{ v.mine.payout|money }} $</b>
-                ({{ '+' if v.mine.payout >= v.mine.amount }}{{ (v.mine.payout - v.mine.amount)|money }} $){% endif %}</div>
+                ({{ '+' if v.mine.payout >= v.mine.amount }}{{ (v.mine.payout - v.mine.amount)|money }} $)
+                {% elif v.mine.win is defined %} · jeśli trafisz, wróci (na teraz): <b>{{ v.mine.win|money }} $</b>{% endif %}</div>
             {% endif %}
 
             {% if can_resolve or (current_user.is_admin != "0") or (b.created_by == current_user.id and b.status == 'otwarty') %}
@@ -115,7 +116,10 @@
                 <li class="list-group-item text-muted">Nikt jeszcze nie postawił - bądź pierwszy.</li>
                 {% endfor %}
             </ul>
-            <p class="small text-muted mt-2">Prowizja: {{ fee }}% z kasy przegranych. Jak nikt nie trafi, wszyscy dostają zwrot.
+            <p class="small text-muted mt-2">Prowizja: {{ fee }}% z kasy przegranych.
+                {% if v.house %}HLYW.PL gwarantuje kurs co najmniej ×{{ '%.2f'|format(v.house.odds) }}: jak pula daje mniej,
+                dopłaca różnicę (do {{ v.house.limit|money }} $ na osobę). Pudło = stawka przepada, nawet jeśli nikt nie trafił.
+                {% else %}Jak nikt nie trafi, wszyscy dostają zwrot.{% endif %}
                 Anulowany zakład = zwrot stawek.</p>
         </div>
     </div>
