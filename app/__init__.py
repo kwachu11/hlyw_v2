@@ -4914,8 +4914,10 @@ def create_app():
     def game_ranking(model, condition):
         """Ranking graczy (próby, suma punktów, rekord) i liczba gier dla gier spełniających condition.
         Jedyne miejsce ustalające kolejność - Hall of Fame, strony rankingów, profil i liderzy biorą ją stąd.
-        Remis: wyżej ten, kto pierwszy zrobił ten wynik; w Hlywionerach najpierw więcej milionów, potem mniej gier."""
-        ranking_data =db.session.query(
+        Remis: wyżej ten, kto pierwszy zrobił ten wynik. Hlywionerzy mają własną zasadę - hlyw_ranking()."""
+        if model is HlywGame:
+            return hlyw_ranking(condition)
+        ranking_data = db.session.query(
             User.id,
             User.username,
             User.photo,
@@ -4929,19 +4931,23 @@ def create_app():
             first = {(str(uid), points): first_id for uid, points, first_id in
                      db.session.query(model.created_by, model.points, func.min(model.id))
                      .filter(condition, model.points.in_(tied)).group_by(model.created_by, model.points)}
-            millions = hlyw_millions() if model is HlywGame else None
-
-            def order(row):
-                extra = (-millions.get(row.id, 0), row.attempts) if millions is not None else ()
-                return (-row.high_score, *extra, first.get((str(row.id), row.high_score), 0))
-            ranking_data = sorted(ranking_data, key=order)
+            ranking_data = sorted(ranking_data, key=lambda row: (
+                -row.high_score, first.get((str(row.id), row.high_score), 0)))
         rozegranych_gier = model.query.filter(condition).count()
         return ranking_data, rozegranych_gier
 
-    def hlyw_millions():
-        """{user_id: ile razy wygrał milion w Hlywionerach}"""
-        return dict(db.session.query(HlywGame.user_id, func.count()).filter(
-            HlywGame.status == 'koniec', HlywGame.won == HLYW_AMOUNTS[-1]).group_by(HlywGame.user_id).all())
+    def hlyw_ranking(condition):
+        """Ranking Hlywionerów: wygrywa ten, kto zarobił najwięcej - high_score = suma wygranych ze wszystkich gier
+        (także tych „tylko do rankingu”, po dziennym limicie gier za kasę). Remis: mniej gier, potem kto zaczął wcześniej."""
+        earned = func.sum(HlywGame.won)
+        rows = db.session.query(
+            User.id, User.username, User.photo,
+            func.count(HlywGame.id).label('attempts'), earned.label('total_points'), earned.label('high_score'),
+            func.max(HlywGame.won).label('best'), func.sum(HlywGame.cash).label('cash'),
+            func.sum(db.case((HlywGame.won == HLYW_AMOUNTS[-1], 1), else_=0)).label('millions')
+        ).join(HlywGame, HlywGame.user_id == User.id).filter(condition).group_by(User.id) \
+            .order_by(earned.desc(), func.count(HlywGame.id), func.min(HlywGame.id)).all()
+        return rows, HlywGame.query.filter(condition).count()
 
     def render_edition_ranking(template, model):
         ranking_data, rozegranych_gier = game_ranking(model, model.created_at >= CURRENT_EDITION_START)
@@ -9959,11 +9965,8 @@ def create_app():
     def ranking_hlywionerzy():
         # kolejność z game_ranking() - ta sama co w Hall of Fame
         rows, games_played = game_ranking(HlywGame, HlywGame.status == 'koniec')
-        cash = dict(db.session.query(HlywGame.user_id, func.sum(HlywGame.cash))
-                    .filter(HlywGame.status == 'koniec').group_by(HlywGame.user_id).all())
-        millions = hlyw_millions()
-        ranking = [{'user': r, 'best': r.high_score, 'games': r.attempts, 'cash': cash.get(r.id) or 0,
-                    'millions': millions.get(r.id, 0)} for r in rows]
+        ranking = [{'user': r, 'earned': r.high_score, 'best': r.best, 'games': r.attempts, 'cash': r.cash,
+                    'millions': r.millions} for r in rows]
         recent = HlywGame.query.filter_by(status='koniec').order_by(HlywGame.finished_at.desc()).limit(15).all()
         return render_template('ranking_hlywionerzy.html', ranking=ranking, recent=recent, games_played=games_played)
 
