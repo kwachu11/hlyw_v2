@@ -1,19 +1,90 @@
 {% extends "base.html" %}
 
 {% block content %}
+{% set album_id = request.args.get('album_id', '0')|int %}
+{% set back = url_for('album', album_id=album_id) if album_id else url_for('albums') %}
 <div class="container mt-4">
-    <h2>Dodaj Zdjęcie</h2>
-    <form method="POST" action="" enctype="multipart/form-data">
+    <div class="mb-2"><a href="{{ back }}">&larr; {{ 'Wróć do albumu' if album_id else 'Galeria' }}</a></div>
+    <h2>Dodaj zdjęcia</h2>
+    <p class="text-muted">Możesz zaznaczyć kilka naraz.{% if not album_id %} Trafią do zdjęć bez albumu - żeby dodać je do albumu,
+        najpierw go otwórz.{% endif %}</p>
+    <form method="POST" action="" enctype="multipart/form-data" id="hl-add-form">
         {{ form.hidden_tag() }}
 
         <div class="mb-3">
-            {{ form.file.label(class="form-label") }}
-            {{ form.file(class="form-control") }}
+            <label class="form-label" for="file">Wybierz pliki</label>
+            {# data-hl-no-resize: zmniejszamy sami, tuż przed wysłaniem każdego pliku #}
+            {{ form.file(class="form-control", multiple=True, accept="image/*,video/mp4,video/webm,video/quicktime", **{'data-hl-no-resize': '1'}) }}
         </div>
 
-        <div class="d-grid">
-            {{ form.submit(class="btn btn-primary") }}
-        </div>
+        <div id="hl-add-status" class="mb-2" role="status"></div>
+        <ul id="hl-add-errors" class="small text-danger pl-3"></ul>
+
+        <button type="submit" class="btn btn-primary" id="hl-add-send">Dodaj zdjęcia</button>
     </form>
 </div>
+
+<script>
+// Wysyłamy po jednym pliku: trasa przyjmuje jeden, na serwerze jest limit wielkości zapytania,
+// a błąd jednego zdjęcia nie psuje reszty. Udany zapis = przekierowanie do galerii.
+(function () {
+    var DONE_PATH = {{ url_for('albums')|tojson }}, BACK = {{ back|tojson }};
+    var form = document.getElementById('hl-add-form'), input = document.getElementById('file');
+    var send = document.getElementById('hl-add-send'), status = document.getElementById('hl-add-status');
+    var errors = document.getElementById('hl-add-errors');
+    var token = (form.querySelector('[name=csrf_token]') || {}).value || '';
+    var queue = [], added = 0, sending = false;
+
+    input.addEventListener('change', function () {
+        queue = Array.prototype.slice.call(input.files);
+        errors.innerHTML = '';
+        status.textContent = '';
+        send.textContent = queue.length > 1 ? 'Dodaj zdjęcia (' + queue.length + ')' : 'Dodaj zdjęcia';
+    });
+
+    async function upload(file) {
+        var small = window.hlShrink ? await window.hlShrink(file) : file;
+        var data = new FormData(), r;
+        data.append('csrf_token', token);
+        data.append('file', small);
+        try { r = await fetch(location.href, {method: 'POST', body: data}); }
+        catch (e) { return 'brak połączenia'; }
+        if (r.status === 413) return 'plik jest za duży (' + (small.size / 1048576).toFixed(1) + ' MB)';
+        if (r.ok && r.redirected && new URL(r.url).pathname === DONE_PATH) return '';
+        if (r.ok && !r.redirected) return 'serwer nie przyjął pliku (dozwolone: zdjęcia, mp4, mov, webm)';
+        return 'nie udało się dodać - odśwież stronę i spróbuj ponownie';
+    }
+
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (sending || !queue.length) return;
+        sending = true;
+        send.disabled = input.disabled = true;
+        errors.innerHTML = '';
+        var files = queue, failed = [];
+        for (var i = 0; i < files.length; i++) {
+            status.textContent = 'Wysyłam ' + (i + 1) + ' z ' + files.length + '… Nie zamykaj strony.';
+            var error = await upload(files[i]);
+            if (!error) { added++; continue; }
+            failed.push(files[i]);
+            var li = document.createElement('li');
+            li.textContent = files[i].name + ': ' + error;
+            errors.appendChild(li);
+        }
+        sending = false;
+        if (!failed.length) {
+            status.textContent = 'Gotowe!';
+            location.href = BACK;
+            return;
+        }
+        // zostają tylko nieudane - ponowne kliknięcie nie wgra drugi raz tych, które już są
+        queue = failed;
+        input.value = '';
+        send.disabled = input.disabled = false;
+        status.textContent = 'Dodane: ' + added + ', nieudane: ' + failed.length + '. Możesz spróbować ponownie albo wybrać inne pliki.';
+        send.textContent = 'Spróbuj ponownie (' + failed.length + ')';
+    });
+    window.addEventListener('beforeunload', function (e) { if (sending) e.preventDefault(); });
+})();
+</script>
 {% endblock %}
