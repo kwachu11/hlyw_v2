@@ -63,10 +63,16 @@
             <a href="{{ url_for('ranking_hlywionerzy') }}" class="btn btn-outline-secondary btn-sm">Ranking</a>
             {% if current_user.is_admin != "0" %}
             <a href="{{ url_for('hlyw_admin') }}" class="btn btn-outline-secondary btn-sm">Pytania (admin)</a>
+            <a href="{{ url_for('hlyw_cheaters') }}" class="btn btn-outline-secondary btn-sm">🤖 Rejestr oszustw</a>
             {% endif %}
         </div>
     </div>
 
+    {% if cheater_until %}
+    <div class="alert alert-danger">🤖 Admin oznaczył Twoje konto jako oszusta w Hlywionerach - do {{ cheater_until|when }}.</div>
+    {% endif %}
+    <!-- ostrzeżenie po wyjściu z gry w trakcie pytania -->
+    <div class="alert alert-warning d-none" id="hw-warn" role="alert"></div>
     <div class="hw-stage" id="hw-stage">
         <!-- ekran startowy (podmieniany przez skrypt w czasie gry) -->
         <div id="hw-start">
@@ -83,6 +89,9 @@
                     {% endif %}</p>
                 <p class="text-muted small">AI czasem się myli - jeśli pytanie jest błędne, zgłoś je po grze.
                     {% if best %}Twój rekord: <b>{{ best|money }} $</b>.{% endif %}</p>
+                {% if watch %}
+                <p class="small mb-1">👀 W trakcie pytania nie wychodź z gry - widzimy to i zapisujemy. Kto podpiera się AI, może zostać oznaczony jako oszust.</p>
+                {% endif %}
                 {% if pool < amounts|length %}
                 <div class="alert alert-info">AI jeszcze wymyśla pierwsze pytania ({{ pool }} gotowych) - zajrzyj za chwilę.</div>
                 {% endif %}
@@ -99,7 +108,9 @@
     const AMOUNTS = {{ amounts|tojson }};
     const SAFE = {{ guaranteed|tojson }};
     const URLS = {start: '{{ url_for("hlyw_start") }}', answer: '{{ url_for("hlyw_answer") }}',
-                  life: '{{ url_for("hlyw_lifeline") }}', quit: '{{ url_for("hlyw_quit") }}', report: '{{ url_for("hlyw_report") }}'};
+                  life: '{{ url_for("hlyw_lifeline") }}', quit: '{{ url_for("hlyw_quit") }}', report: '{{ url_for("hlyw_report") }}',
+                  leave: '{{ url_for("hlyw_leave") }}'};
+    const WATCH = {{ watch|tojson }};        // od ilu sekund poza grą zgłaszamy wyjście (0 = wyłączone)
     const L = 'ABCD';
     const startBox = document.getElementById('hw-start');
     const box = document.getElementById('hw-game');
@@ -114,6 +125,42 @@
         return fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
                            body: JSON.stringify(body || {})}).then(r => r.json());
     }
+
+    // --- wyjście z gry w trakcie pytania: ostrzeżenie + wpis do rejestru (gry to nie przerywa) ---
+    const AWAY_KEY = 'hw-away';
+    let away = null, dialog = false;
+    const store = v => { try { v ? localStorage.setItem(AWAY_KEY, JSON.stringify(v)) : localStorage.removeItem(AWAY_KEY); } catch (e) {} };
+
+    function wentAway(kind) {
+        if (!WATCH || !game || game.status !== 'gra' || busy || dialog) return;
+        if (away) { if (kind === 'karta') { away.kind = kind; store(away); } return; }
+        away = {game: game.id, level: game.level, at: Date.now(), kind};
+        store(away);      // telefon może w tle zamknąć kartę - wtedy zgłosimy po ponownym wejściu
+    }
+
+    function cameBack() {
+        if (!away || document.hidden) return;
+        const a = away, seconds = Math.round((Date.now() - a.at) / 1000);
+        away = null;
+        store(null);
+        if (seconds < WATCH) return;
+        post(URLS.leave, {game: a.game, level: a.level, kind: a.kind, seconds}).then(d => {
+            if (!d.saved) return;
+            const warn = document.getElementById('hw-warn');
+            warn.innerHTML = `👀 <b>Wiemy, że w trakcie pytania nie było Cię w grze (${d.seconds} s).</b> To wygląda na oszukiwanie.
+                Widzimy takie wyjścia, zapisujemy je i możemy oznaczyć Cię jako oszusta.
+                ${d.count > 1 ? `To już <b>${d.count}. raz</b> w ciągu 7 dni.` : ''}
+                <button type="button" class="btn btn-sm btn-warning ml-2">Rozumiem</button>`;
+            warn.querySelector('button').addEventListener('click', () => warn.classList.add('d-none'));
+            warn.classList.remove('d-none');
+            warn.scrollIntoView({block: 'nearest'});
+        }).catch(() => {});
+    }
+
+    document.addEventListener('visibilitychange', () => document.hidden ? wentAway('karta') : cameBack());
+    window.addEventListener('blur', () => wentAway(document.hidden ? 'karta' : 'okno'));
+    window.addEventListener('focus', cameBack);
+    document.addEventListener('pointerdown', cameBack);
 
     function ladder(level, done) {
         return '<div class="hw-ladder"><ol>' + AMOUNTS.map((a, i) => {
@@ -165,6 +212,9 @@
         document.getElementById('hw-final').addEventListener('click', () => answer(selected));
         document.getElementById('hw-quit').addEventListener('click', quit);
         startTimer(g);
+        // nowe pytanie pojawiło się, gdy gracz był już gdzie indziej
+        if (document.hidden) wentAway('karta');
+        else if (!document.hasFocus()) wentAway('okno');
     }
 
     function startTimer(g) {
@@ -221,7 +271,10 @@
     function quit() {
         if (busy) return;
         const current = game.level > 0 ? AMOUNTS[game.level - 1] : 0;
-        if (!confirm(current ? `Na pewno kończysz i bierzesz ${usd(current)}?` : 'Na pewno kończysz grę?')) return;
+        dialog = true;       // okienko z pytaniem też zabiera fokus - to nie jest wyjście z gry
+        const sure = confirm(current ? `Na pewno kończysz i bierzesz ${usd(current)}?` : 'Na pewno kończysz grę?');
+        setTimeout(() => { dialog = false; }, 300);
+        if (!sure) return;
         busy = true;
         clearInterval(timer);
         post(URLS.quit).then(d => { busy = false; game = d.game; renderEnd(d.game, true); });
@@ -291,6 +344,8 @@
     document.getElementById('hw-go').addEventListener('click', start);
     const resume = {{ game|tojson }};
     const last = {{ last|tojson }};
+    try { away = WATCH ? JSON.parse(localStorage.getItem(AWAY_KEY)) : null; } catch (e) {}
+    cameBack();
     if (resume) { game = resume; startBox.classList.add('d-none'); box.classList.remove('d-none'); renderPlay(game); }
     else if (last) renderEnd(last, false, document.getElementById('hw-last'));
 })();

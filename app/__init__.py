@@ -227,6 +227,9 @@ SITE_SETTINGS = [
      'Hlyw AI i Hlywionerzy'),
     ('hlyw_daily_cash_games', 'int', 3, 'Ile gier dziennie daje kasę $ (kolejne tylko do rankingu; 0 = bez limitu)',
      'Hlyw AI i Hlywionerzy'),
+    ('hlyw_watch', 'bool', True, 'Hlywionerzy: ostrzeżenie i wpis do rejestru, gdy ktoś wyjdzie z gry w trakcie pytania', 'Hlyw AI i Hlywionerzy'),
+    ('hlyw_leave_seconds', 'int', 3, 'Od ilu sekund poza grą liczyć wyjście (krótsze pomijamy)', 'Hlyw AI i Hlywionerzy'),
+    ('hlyw_cheater_days', 'int', 7, 'Na ile dni admin oznacza oszusta (🤖 przy nicku)', 'Hlyw AI i Hlywionerzy'),
     ('hlyw_report_disable', 'int', 2, 'Pytanie znika z gry po tylu zgłoszeniach „błędne pytanie”', 'Hlyw AI i Hlywionerzy'),
 ]
 
@@ -358,7 +361,7 @@ USER_PERMISSIONS = [
       'save_score', 'save_score_tetris', 'save_score_dino', 'save_score_ice_tower', 'save_score_kolko_krzyzyk',
       'save_score_formula', 'save_score_gorka', 'save_score_skok', 'save_score_skocznia', 'skok_ghosts', 'skok_profile_save', 'skok_races',
       'skok_race_create', 'skok_race_join', 'skok_race_leave', 'skok_race_start', 'skok_race_sync',
-      'hlywionerzy', 'hlyw_start', 'hlyw_answer', 'hlyw_lifeline', 'hlyw_quit', 'hlyw_report'}, set()),
+      'hlywionerzy', 'hlyw_start', 'hlyw_answer', 'hlyw_lifeline', 'hlyw_quit', 'hlyw_report', 'hlyw_leave'}, set()),
     ('ai', '🤖 Czat Hlyw AI', 'rozmowy z lokalnym AI', {'ai_chat', 'ai_send', 'ai_state', 'ai_stop', 'ai_delete'}, set()),
     ('casino', '🎰 Kasyno', 'blackjack, bakarat, ruletka, poker',
      {'casino', 'casino_baccarat', 'casino_blackjack', 'casino_live', 'casino_roulette', 'casino_roulette_state',
@@ -1865,6 +1868,27 @@ def create_app():
         # nazwy jak w tabelach wyników gier - dzięki temu Hlywionerzy wchodzą do game_catalog() (Hall of Fame, liderzy na głównej)
         points = synonym('won')
         created_by = synonym('user_id')
+
+    class HlywLeave(db.Model):
+        """Wyjście z gry w trakcie pytania (inna karta / aplikacja albo inne okno) - rejestr dla admina."""
+        id = db.Column(db.Integer, primary_key=True)
+        game_id = db.Column(db.Integer, db.ForeignKey('hlyw_game.id'), nullable=False, index=True)
+        user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+        question_id = db.Column(db.Integer, db.ForeignKey('hlyw_question.id'), nullable=False)
+        level = db.Column(db.Integer, nullable=False)
+        seconds = db.Column(db.Integer, nullable=False)
+        kind = db.Column(db.String(10), nullable=False, default='karta')   # karta (gra niewidoczna) / okno (tylko utrata fokusu)
+        created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+        user = db.relationship('User')
+        game = db.relationship('HlywGame')
+        question = db.relationship('HlywQuestion')
+
+    class HlywCheater(db.Model):
+        """Gracz oznaczony przez admina jako oszust - 🤖 przy nicku (crown) do `until`."""
+        user_id = db.Column(db.Integer, db.ForeignKey('user.id'), primary_key=True)
+        until = db.Column(db.DateTime, nullable=False)
+        marked_at = db.Column(db.DateTime, default=datetime.utcnow)
+        marked_by = db.Column(db.Integer, nullable=True)
 
     # Tworzenie tabel w bazie danych przy starcie aplikacji
     # Kilka workerów (gunicorn) startuje naraz i każdy woła create_all - gdy dwa jednocześnie
@@ -6358,6 +6382,10 @@ def create_app():
         """Korona przy nicku dla TOP 1-3 rankingu ogólnego Hall of Fame (zgłoszenie #20) i kupiona ikonka (/bajery)."""
         icon = active_perks(user_id).get('ikona')
         icon = Markup('<span class="hl-perk-icon" title="{}">{}</span>').format(PERKS[icon.perk][1], PERKS[icon.perk][3]) if icon else Markup('')
+        until = hlyw_cheaters_now().get(str(user_id))
+        if until:
+            icon += Markup('<span class="hl-perk-icon" title="Oszust w Hlywionerach - oznaczenie do {}">🤖</span>') \
+                .format(to_local(until).strftime('%d.%m.%Y'))
         try:
             place = standings().get(int(user_id), {}).get('place')
         except (TypeError, ValueError):
@@ -9799,7 +9827,9 @@ def create_app():
         return render_template('hlywionerzy.html', game=hlyw_view(game) if game and game.status == 'gra' else None,
                                last=hlyw_view(last) if last else None, best=best, amounts=HLYW_AMOUNTS,
                                guaranteed=sorted(HLYW_GUARANTEED), pool=sum(hlyw_pool_counts().values()),
-                               cash_left=hlyw_cash_games_left(current_user.id), divisor=max(1, s['hlyw_cash_divisor']))
+                               cash_left=hlyw_cash_games_left(current_user.id), divisor=max(1, s['hlyw_cash_divisor']),
+                               watch=max(1, s['hlyw_leave_seconds']) if s['hlyw_watch'] else 0,
+                               cheater_until=hlyw_cheaters_now().get(str(current_user.id)))
 
     def hlyw_cash_games_left(user_id):
         """Ile dziś jeszcze gier da kasę $ (None = bez limitu)."""
@@ -9939,6 +9969,92 @@ def create_app():
         state['picked'] = None
         hlyw_finish(game, state, 'rezygnacja', HLYW_AMOUNTS[game.level - 1] if game.level > 0 else 0)
         return jsonify({'ok': True, 'game': hlyw_view(game)})
+
+    # --- rejestr oszustw: wyjścia z gry w trakcie pytania ---
+
+    def hlyw_cheaters_now():
+        """{id gracza (str): do kiedy} oznaczonych teraz oszustów; jedno zapytanie na żądanie."""
+        if 'hlyw_cheaters' not in request_cache:
+            request_cache.hlyw_cheaters = {str(c.user_id): c.until for c in
+                                           HlywCheater.query.filter(HlywCheater.until > datetime.utcnow())}
+        return request_cache.hlyw_cheaters
+
+    @app.route('/hlywionerzy/wyjscie', methods=['POST'])
+    @login_required
+    def hlyw_leave():
+        """Przeglądarka zgłasza po powrocie, że gracz był poza grą w trakcie pytania. Sam wpis nic nie zabiera."""
+        s = site_settings()
+        data = request.get_json(silent=True) or {}
+        try:
+            game_id, level, seconds = int(data.get('game')), int(data.get('level')), int(data.get('seconds'))
+        except (TypeError, ValueError, OverflowError):
+            return jsonify({'ok': False}), 400
+        if not s['hlyw_watch'] or seconds < max(1, s['hlyw_leave_seconds']):
+            return jsonify({'ok': True, 'saved': False})
+        game = HlywGame.query.filter(HlywGame.id == game_id, HlywGame.user_id == current_user.id,
+                                     HlywGame.created_at > datetime.utcnow() - timedelta(days=1)).first()
+        questions = json.loads(game.state or '{}').get('q', []) if game else []
+        if not 0 <= level < len(questions) or HlywLeave.query.filter_by(game_id=game_id, level=level).count() >= 10:
+            return jsonify({'ok': True, 'saved': False})
+        seconds = min(seconds, s['hlyw_seconds'] if s['hlyw_seconds'] > 0 else 600)
+        db.session.add(HlywLeave(game_id=game.id, user_id=current_user.id, question_id=questions[level], level=level,
+                                 seconds=seconds, kind='okno' if data.get('kind') == 'okno' else 'karta'))
+        db.session.commit()
+        count = HlywLeave.query.filter(HlywLeave.user_id == current_user.id,
+                                       HlywLeave.created_at > datetime.utcnow() - timedelta(days=7)).count()
+        return jsonify({'ok': True, 'saved': True, 'seconds': seconds, 'count': count})
+
+    def hlyw_leave_result(leave):
+        """Co było po wyjściu: dobra / zla / czas / rezygnacja / trwa."""
+        game = leave.game
+        if not game:
+            return ''
+        if game.level > leave.level or game.ending == 'wygrana':
+            return 'dobra'
+        return game.ending or 'trwa'
+
+    @app.route('/hlywionerzy/oszusci', methods=['GET', 'POST'])
+    @login_required
+    def hlyw_cheaters():
+        if current_user.is_admin == "0":
+            abort(404)
+        days = max(1, site_settings()['hlyw_cheater_days'])
+        if request.method == 'POST':
+            action = request.form.get('action')
+            if action == 'usun':
+                HlywLeave.query.filter_by(id=request.form.get('id', type=int)).delete()
+                flash('Wpis usunięty.', 'success')
+            elif action in ('oznacz', 'zdejmij'):
+                user = User.query.get_or_404(request.form.get('user_id', type=int) or 0)
+                if action == 'oznacz':
+                    db.session.merge(HlywCheater(user_id=user.id, until=datetime.utcnow() + timedelta(days=days),
+                                                 marked_at=datetime.utcnow(), marked_by=current_user.id))
+                    flash(f'{user.username} ma teraz 🤖 przy nicku - zniknie samo po {plural(days, "dniu", "dniach", "dniach")}.', 'success')
+                else:
+                    HlywCheater.query.filter_by(user_id=user.id).delete()
+                    flash(f'Oznaczenie zdjęte: {user.username}.', 'success')
+            db.session.commit()
+            return redirect(url_for('hlyw_cheaters'))
+        week = datetime.utcnow() - timedelta(days=7)
+        players = {}
+        for leave in HlywLeave.query.order_by(HlywLeave.id.desc()).limit(1000):
+            if not leave.user:
+                continue
+            p = players.setdefault(leave.user_id, {'user': leave.user, 'week': 0, 'total': 0, 'right': 0, 'leaves': []})
+            result = hlyw_leave_result(leave)
+            p['total'] += 1
+            p['week'] += leave.created_at > week
+            p['right'] += result == 'dobra'
+            if len(p['leaves']) < 40:
+                p['leaves'].append((leave, result))
+        marked = hlyw_cheaters_now()
+        for uid in marked:       # oznaczony bez żadnego wpisu też musi być widoczny, żeby dało się go odznaczyć
+            user = db.session.get(User, int(uid))
+            if user:
+                players.setdefault(user.id, {'user': user, 'week': 0, 'total': 0, 'right': 0, 'leaves': []})
+        gamers = User.query.filter(User.id.in_(select(HlywGame.user_id).distinct())).order_by(User.username).all()
+        return render_template('hlywionerzy_oszusci.html', days=days, marked=marked, gamers=gamers,
+                               players=sorted(players.values(), key=lambda p: (-p['week'], -p['total'])))
 
     @app.route('/hlywionerzy/zglos', methods=['POST'])
     @login_required

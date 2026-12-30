@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% set results = {'dobra': ('dobra odpowiedź', 'text-warning'), 'zla': ('zła odpowiedź', 'text-muted'), 'czas': ('czas minął', 'text-muted'),
+                  'rezygnacja': ('rezygnacja', 'text-muted'), 'trwa': ('gra trwa', 'text-muted')} %}
+<div class="container mt-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between hl-gap mb-3">
+        <h2 class="mb-0">🤖 Rejestr oszustw</h2>
+        <div>
+            <a href="{{ url_for('hlywionerzy') }}" class="btn btn-outline-secondary btn-sm">Gra</a>
+            <a href="{{ url_for('hlyw_admin') }}" class="btn btn-outline-secondary btn-sm">Pytania</a>
+            <a href="{{ url_for('control_panel') }}" class="btn btn-outline-secondary btn-sm">Ustawienia w /panel</a>
+        </div>
+    </div>
+    <p class="text-muted small">Wyjścia z Hlywionerów w trakcie pytania. To poszlaka, nie dowód - ktoś mógł odebrać telefon.
+        „Inna karta” = gra zniknęła z ekranu, „inne okno” = gra była widoczna, ale gracz klikał gdzie indziej.
+        Rejestr widzi tylko admin, 🤖 przy nicku widzą wszyscy przez {{ days|plural('dzień', 'dni', 'dni') }}.</p>
+
+    <form method="post" class="form-inline mb-4">
+        <select name="user_id" class="form-control form-control-sm mr-2" aria-label="Gracz">
+            {% for u in gamers %}<option value="{{ u.id }}">{{ u.username }}</option>{% endfor %}
+        </select>
+        <button name="action" value="oznacz" class="btn btn-sm btn-outline-danger">Oznacz jako oszusta</button>
+    </form>
+
+    {% for p in players %}
+    {% set until = marked.get(p.user.id|string) %}
+    <div class="card mb-2{{ ' border-danger' if until }}">
+        <div class="card-body py-2">
+            <div class="d-flex justify-content-between align-items-center flex-wrap hl-gap">
+                <div>
+                    <a href="{{ url_for('profil', user_id=p.user.id) }}"><b>{{ nick(p.user.id, p.user.username) }}</b></a>{{ crown(p.user.id) }}
+                    <div class="small text-muted">wyjścia: <b>{{ p.week }}</b> w ostatnich 7 dniach, {{ p.total }} łącznie
+                        {% if p.total %}· po wyjściu dobra odpowiedź: {{ p.right }} z {{ p.total }}{% endif %}
+                        {% if until %}· <span class="text-danger">oznaczenie do {{ until|when }}</span>{% endif %}</div>
+                </div>
+                <div class="text-nowrap">
+                    {% if p.leaves %}<button class="btn btn-sm btn-outline-secondary" data-toggle="collapse" data-target="#w{{ p.user.id }}">Szczegóły</button>{% endif %}
+                    <form method="post" class="d-inline"><input type="hidden" name="user_id" value="{{ p.user.id }}">
+                        {% if until %}<button name="action" value="zdejmij" class="btn btn-sm btn-outline-success">Zdejmij oznaczenie</button>
+                        {% else %}<button name="action" value="oznacz" class="btn btn-sm btn-outline-danger">Oznacz jako oszusta</button>{% endif %}
+                    </form>
+                </div>
+            </div>
+            {% if p.leaves %}
+            <div class="collapse mt-2" id="w{{ p.user.id }}">
+                <div class="table-responsive"><table class="table table-sm mb-0 small">
+                    <thead><tr><th>Kiedy</th><th>Pytanie</th><th>Poza grą</th><th>Potem</th><th></th></tr></thead>
+                    <tbody>
+                        {% for leave, result in p.leaves %}
+                        <tr>
+                            <td class="text-nowrap">{{ leave.created_at|when }}</td>
+                            <td><b>{{ leave.level + 1 }}.</b> {{ leave.question.text if leave.question else '(usunięte)' }}</td>
+                            <td class="text-nowrap">{{ leave.seconds }} s, {{ 'inne okno' if leave.kind == 'okno' else 'inna karta' }}</td>
+                            <td class="{{ results.get(result, ('', ''))[1] }}">{{ results.get(result, ('?', ''))[0] }}</td>
+                            <td><form method="post"><input type="hidden" name="id" value="{{ leave.id }}">
+                                <button name="action" value="usun" class="btn btn-link btn-sm p-0" title="Usuń wpis" aria-label="Usuń wpis">✕</button></form></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table></div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <p class="text-muted">Na razie nikt nie wyszedł z gry w trakcie pytania.</p>
+    {% endfor %}
+</div>
+{% endblock %}
