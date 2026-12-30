@@ -156,7 +156,7 @@
     function preview() {
         clearTimeout(timer);
         if (modeInput.value === 'html') {
-            var html = body.value.split('{nick}').join(esc(nick)).split('{gwiazdki}').join({{ ('★' * my_stars + '☆' * (5 - my_stars))|tojson }}).split('{link_ustawienia}').join('#');
+            var html = {{ 'body.value' if my_stars else "body.value.replace(/<!--gwiazdki-->[\\s\\S]*?<!--\\/gwiazdki-->/g, '')"|safe }}.split('{nick}').join(esc(nick)).split('{gwiazdki}').join({{ ('★' * my_stars + '☆' * (5 - my_stars))|tojson }}).split('{link_ustawienia}').join('#');
             Object.keys(links).forEach(function (k) { html = html.split(k).join(links[k]); });
             frame.srcdoc = html;
             return;
@@ -213,7 +213,7 @@
         var t = templates[sel.value];
         if (!t) return;
         subj.value = t.subject; body.value = t.body; setCategory(t.category || 'other'); preview();
-        if (t.stars) pick('stars');      // szablon tylko dla osób z gwiazdkami (serwer też tego pilnuje)
+        if (t.stars) pick('stars');      // na start osoby z gwiazdkami, resztę można dobrać
     });
 
     // rodzaj maila: kto go wyłączył - wyszarzony i odznaczony (serwer i tak go pominie)
