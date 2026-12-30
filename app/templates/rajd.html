@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/rajd.css', v=css_v) }}">
+{# moduły gry z wersją w adresie - po wdrożeniu nikt nie dostanie starego pliku z pamięci przeglądarki #}
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  {%- for name, url in modules.items() %}, {{ url_for('static', filename='js/rajd/' ~ name ~ '.js')|tojson }}: {{ url|tojson }}{% endfor %} } }
+</script>
+
+<div class="rj-wrap" id="rajd" data-admin="{{ 1 if is_admin else 0 }}" data-pilot='{{ voices|tojson }}'>
+  <div class="rj-glowa">
+    <h2>Rajd</h2>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('ranking_rajd') }}">🏆 Ranking</a>
+  </div>
+  <div class="rj-zakladki" role="tablist">
+    <button type="button" data-zakladka="jazda" class="active">Jedź</button>
+    <button type="button" data-zakladka="edytor">Zbuduj trasę</button>
+    <button type="button" data-zakladka="ustawienia">Ustawienia</button>
+  </div>
+  <div class="rj-blad alert alert-danger" role="alert" hidden></div>
+
+  <section data-widok="jazda">
+    <div class="rj-uklad">
+      <div class="rj-listy"><p class="text-muted">Wczytuję trasy…</p></div>
+      <aside class="rj-szczegoly" hidden></aside>
+    </div>
+  </section>
+
+  <section data-widok="edytor" hidden>
+    <div class="rj-ed" id="rj-edytor">
+      <div class="rj-ed-gora">
+        <select class="form-control form-control-sm" id="rj-szkic" aria-label="Szkic trasy"></select>
+        <input class="form-control form-control-sm" id="rj-nazwa" maxlength="60" placeholder="Nazwa trasy" aria-label="Nazwa trasy">
+        <select class="form-control form-control-sm" id="rj-env" aria-label="Okolica">{% for k, n in envs.items() %}<option value="{{ k }}">{{ n }}</option>{% endfor %}</select>
+        <select class="form-control form-control-sm" id="rj-pora" aria-label="Pora dnia">{% for k, n in times.items() %}<option value="{{ k }}">{{ n }}</option>{% endfor %}</select>
+      </div>
+      <div class="rj-ed-srodek">
+        <div class="rj-ed-mapa">
+          <canvas></canvas>
+          <div class="rj-ed-tryb"><button type="button" data-ed="tryb" data-v="klocki" class="active">🧱 Klocki</button><button type="button" data-ed="tryb" data-v="rysuj">✏️ Rysuj linię</button></div>
+          <div class="rj-ed-zoom"><button type="button" data-ed="zoom" data-v="1.3" aria-label="Przybliż">+</button><button type="button" data-ed="zoom" data-v="0.77" aria-label="Oddal">−</button><button type="button" data-ed="dopasuj" aria-label="Pokaż całą trasę">⤢</button></div>
+          <div class="rj-ed-podp">Narysuj drogę palcem albo myszką. Kolejna linia dokleja się do końca trasy.</div>
+        </div>
+        <div class="rj-ed-bok">
+          <div class="rj-ed-paleta">
+            <span>Dodaj po zaznaczonym:</span>
+            <button type="button" data-ed="dodaj" data-v='{"k":"s","l":60}'>Prosta</button>
+            {% for g in range(1, 7) %}<button type="button" data-ed="dodaj" data-v='{"k":"t","g":{{ g }},"d":1,"a":{{ [90, 90, 60, 60, 45, 45][g - 1] }}}'>↰ L{{ g }}</button><button type="button" data-ed="dodaj" data-v='{"k":"t","g":{{ g }},"d":-1,"a":{{ [90, 90, 60, 60, 45, 45][g - 1] }}}'>P{{ g }} ↱</button>{% endfor %}
+            <button type="button" data-ed="dodaj" data-v='{"k":"t","g":1,"d":1,"a":180}'>⮌ Nawrót L</button><button type="button" data-ed="dodaj" data-v='{"k":"t","g":1,"d":-1,"a":180}'>Nawrót P ⮎</button>
+            <button type="button" data-ed="dodaj" data-v='{"k":"s","l":100,"f":"jump"}'>⤴ Hopa</button><button type="button" data-ed="dodaj" data-v='{"k":"s","l":60,"f":"boost"}'>» Przyspieszacz</button><button type="button" data-ed="dodaj" data-v='{"k":"s","l":60,"f":"water"}'>≈ Woda</button>
+          </div>
+          <div class="rj-ed-panel"></div>
+          <div class="rj-grupa"><button type="button" data-ed="kopiuj">Powiel</button><button type="button" data-ed="usun">Usuń klocek</button><button type="button" data-ed="cofnij" title="Ctrl+Z">↶ Cofnij</button><button type="button" data-ed="ponow" title="Ctrl+Y">↷ Ponów</button><button type="button" data-ed="odbij">Lustro</button><button type="button" data-ed="wyczysc">Wyczyść</button></div>
+        </div>
+      </div>
+      <canvas class="rj-ed-profil" height="46"></canvas>
+      <p class="rj-ed-info"></p>
+      <p class="rj-ed-uwaga"></p>
+      <div class="rj-ed-dol">
+        <button type="button" class="btn btn-primary" id="rj-testuj">▶ Zapisz i przejedź</button>
+        <button type="button" class="btn btn-outline-secondary" id="rj-zapisz">Zapisz szkic</button>
+        <button type="button" class="btn btn-success" id="rj-publikuj">Opublikuj</button>
+        <button type="button" class="btn btn-outline-danger" id="rj-usun-szkic">Usuń szkic</button>
+        <span id="rj-stan-szkicu" class="text-muted"></span>
+      </div>
+    </div>
+  </section>
+
+  <section data-widok="ustawienia" hidden>
+    <div class="rj-ust">
+      <label>Jakość grafiki <select class="form-control" data-ust="jakosc"><option value="auto">Automatyczna</option><option value="niska">Niska (słaby telefon)</option><option value="srednia">Średnia</option><option value="wysoka">Wysoka</option></select></label>
+      <label>Kamera <select class="form-control" data-ust="kamera"><option value="0">Za autem</option><option value="1">Za autem, dalej</option><option value="2">Zza kierownicy</option><option value="3">Zderzak</option></select></label>
+      <label>Silnik i efekty <input type="range" min="0" max="100" data-ust="dzwiek"></label>
+      <label>Pilot <select class="form-control" data-ust="glos"><option value="ekipa">PREZES</option><option value="ala">Ala</option><option value="gosia">Gosia</option><option value="darek">Darek</option></select></label>
+      <label>Głośność pilota <input type="range" min="0" max="100" data-ust="pilot"></label>
+      <button type="button" class="btn btn-outline-secondary btn-sm" id="rj-posluchaj">🔊 Posłuchaj pilota</button>
+      <label class="rj-check"><input type="checkbox" data-ust="autogaz"> Na telefonie gaz wciśnięty sam (hamulec go wyłącza)</label>
+      <div class="rj-klawisze">
+        <b>Klawiatura</b>
+        <span><kbd>↑ ↓ ← →</kbd> albo <kbd>W S A D</kbd> jazda</span><span><kbd>Spacja</kbd> ręczny</span><span><kbd>R</kbd> cofnij do checkpointu</span>
+        <span><kbd>N</kbd> albo <kbd>Backspace</kbd> od nowa</span><span><kbd>C</kbd> kamera</span><span><kbd>Esc</kbd> wyjście</span><span>Działa też pad.</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="rj-gra" id="rj-gra" hidden>
+  <canvas class="rj-3d"></canvas>
+  <div class="rj-vhs"><b>◀◀ COFANIE</b></div>
+  <div class="rj-gora">
+    <div class="rj-lewo"><div class="rj-czas">0:00.000</div><div class="rj-trasa"></div><div class="rj-split"></div></div>
+    <div class="rj-nota daleko"><div class="rj-nota-ikona"></div><div class="rj-nota-nr"></div><div class="rj-nota-m"></div><div class="rj-nota-tekst"></div><div class="rj-nota-dalej"></div></div>
+    <div class="rj-prawo"><canvas class="rj-mapa" width="200" height="200"></canvas></div>
+  </div>
+  <div class="rj-komunikat" aria-live="polite"></div>
+  <div class="rj-licznik">
+    <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="53" class="rj-luk-tlo"/><circle cx="60" cy="60" r="53" class="rj-luk"/></svg>
+    <div class="rj-km">0</div><small>km/h</small><div class="rj-bieg">N</div><div class="rj-naw"></div>
+  </div>
+  <div class="rj-postep"><i></i></div>
+  <div class="rj-menu-gra">
+    <button type="button" data-gra="wyjdz" aria-label="Wyjdź">✕</button><button type="button" data-gra="nowy" aria-label="Od nowa">↻</button>
+    <button type="button" data-gra="cofnij" aria-label="Cofnij do checkpointu">⚑</button><button type="button" data-gra="kamera" aria-label="Zmień kamerę">🎥</button>
+  </div>
+  <div class="rj-pady">
+    <div><button type="button" data-dotyk="l" aria-label="W lewo">◀</button><button type="button" data-dotyk="p" aria-label="W prawo">▶</button></div>
+    <div><button type="button" data-dotyk="reczny" class="rj-maly">RĘCZNY</button><button type="button" data-dotyk="ham" class="rj-ham">HAM</button><button type="button" data-dotyk="gaz" class="rj-gaz">GAZ</button></div>
+  </div>
+  <div class="rj-wynik" hidden></div>
+  <div class="rj-ladowanie"><span>Buduję trasę…</span></div>
+</div>
+
+<script type="module">
+  import("{{ url_for('static', filename='js/rajd/strona.js') }}").catch(function (e) {
+      console.error(e);
+      var b = document.querySelector('.rj-blad'); b.hidden = false; b.textContent = 'Nie udało się wczytać gry - odśwież stronę. Gra potrzebuje w miarę nowej przeglądarki.';
+  });
+</script>
+{% endblock %}

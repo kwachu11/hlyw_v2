@@ -27,6 +27,7 @@ from .forms import LoginForm, RegistrationForm
 from itsdangerous import URLSafeTimedSerializer, URLSafeSerializer, BadSignature
 
 from app.fifa_teams import FIFA_LEAGUES, FIFA_OTHER, FIFA_CLUB_MAX, club_league, resolve_club
+from app import rajd as rajd_lib
 from app.forms import AlbumForm, ImageForm, NewsForm, CalendarForm, UserSettingsForm, ReportForm, CommentForm, TestEmail, \
     ForgotPasswordForm, ResetPasswordForm, ChangePasswordForm, UpgradeForm, PrintRequestForm, PrintStatusForm, \
     PrintDeleteForm, PRINT_EXTENSIONS, PRINT_MAX_MB, PRINT_QUALITIES, PRINT_COLORS, PRINT_STATUSES
@@ -336,7 +337,7 @@ MENU_ITEMS = {
     'albums': ('Galeria', 'albums', ('/album', '/add_album', '/add_image'), None),
     'news': ('Breaking News', 'news', ('/news', '/add_new'), None),
     'games': ('🎮 Gry', 'games', ('/games', '/ranking_', '/snake', '/tetris', '/dino', '/ice_tower', '/kolko_krzyzyk',
-                                 '/formula', '/gorka', '/skok', '/skocznia', '/hlywionerzy'), None),
+                                 '/formula', '/gorka', '/skok', '/skocznia', '/rajd', '/hlywionerzy'), None),
     'ai': ('🤖 Hlyw AI', 'ai_chat', ('/ai',), None),
     'camera': ('Kamera', 'camera', ('/camera',), None),
     'calendar': ('Kalendarz', 'calendar', ('/calendar', '/add_entry', '/event'), None),
@@ -360,6 +361,7 @@ USER_PERMISSIONS = [
      {'snake', 'tetris', 'dino', 'ice_tower', 'kolko_krzyzyk', 'formula', 'gorka', 'skok', 'skocznia', 'game_run_start',
       'save_score', 'save_score_tetris', 'save_score_dino', 'save_score_ice_tower', 'save_score_kolko_krzyzyk',
       'save_score_formula', 'save_score_gorka', 'save_score_skok', 'save_score_skocznia', 'skok_ghosts', 'skok_profile_save', 'skok_races',
+      'rajd', 'rajd_tracks', 'rajd_track', 'rajd_ghost', 'save_score_rajd', 'rajd_save_track', 'rajd_publish', 'rajd_delete',
       'skok_race_create', 'skok_race_join', 'skok_race_leave', 'skok_race_start', 'skok_race_sync',
       'hlywionerzy', 'hlyw_start', 'hlyw_answer', 'hlyw_lifeline', 'hlyw_quit', 'hlyw_report', 'hlyw_leave'}, set()),
     ('ai', '🤖 Czat Hlyw AI', 'rozmowy z lokalnym AI', {'ai_chat', 'ai_send', 'ai_state', 'ai_stop', 'ai_delete'}, set()),
@@ -715,6 +717,7 @@ GAME_SCORE_LIMITS = {          # gra: (zapas, punktów na sekundę)
     'formula': (10, 20),
     'gorka': (50, 25),         # wynik = dystans w metrach; maks. prędkość ~18 m/s
     'skok': (0, 0),            # Turbo Skok sprawdza czas przejazdu osobno (SKOK_TRACKS), punkty liczy serwer
+    'rajd': (0, 0),            # Rajd: czas i ślad przejazdu sprawdza app/rajd.py (check_run), punkty liczy serwer
     'skocznia': (60, 20),      # nota jak w skokach (60 za punkt K + odległość + styl), skok trwa kilka sekund
 }
 SKOCZNIA_MAX_POINTS = 260      # więcej się nie da (HS z wiatrem + komplet not) - wyższe wyniki odrzucamy
@@ -736,6 +739,7 @@ GAME_CASH_GOOD = {
     'formula': 100,            # wyprzedzone auta
     'skok': 1500,              # przejazd 1,5x szybciej niż czas wzorcowy (1000 pkt = wzorcowy)
     'gorka': 1000,
+    'rajd': 1100,              # przejazd trochę szybszy niż czas wzorcowy (1000 pkt = wzorcowy)
     'skocznia': 130,           # skok za punkt K z dobrymi notami za styl
 }
 # ===== Hlywionerzy - teleturniej z pytaniami wymyślanymi przez Hlyw AI =====
@@ -1516,6 +1520,35 @@ def create_app():
         time_ms = db.Column(db.Integer, nullable=False)
         ghost = db.Column(db.Text)
 
+    class RajdTrack(db.Model):
+        """Trasa w grze Rajd: oficjalna (key != None, z app/rajd.py), zatwierdzona przez admina albo zwykła trasa gracza.
+        Punkty i kasę dają tylko trasy z official=True. Opublikowanej trasy nie da się zmienić (czasy straciłyby sens)."""
+        id = db.Column(db.Integer, primary_key=True)
+        key = db.Column(db.String(30), unique=True)
+        name = db.Column(db.String(60), nullable=False)
+        data = db.Column(db.Text, nullable=False)             # JSON, patrz rajd.clean_track()
+        status = db.Column(db.String(12), nullable=False, default='szkic')   # szkic / publiczna / usunieta
+        official = db.Column(db.Boolean, nullable=False, default=False)
+        length = db.Column(db.Integer, nullable=False)
+        par_ms = db.Column(db.Integer, nullable=False)
+        author_run = db.Column(db.Text)                       # JSON przejazdu autora na szkicu - bez niego nie można publikować
+        created_by = db.Column(db.String(500))
+        created_at = db.Column(db.DateTime, default=datetime.utcnow)
+        published_at = db.Column(db.DateTime)
+
+    class Rajd(db.Model):
+        """Przejazd w grze Rajd. points = None na trasach nieoficjalnych (nie liczą się do rankingu i kasy).
+        Duch (ghost) zostaje tylko przy najlepszym przejeździe gracza na trasie."""
+        id = db.Column(db.Integer, primary_key=True)
+        points = db.Column(db.Integer)
+        created_at = db.Column(db.DateTime, default=datetime.utcnow)
+        created_by = db.Column(db.String(500))
+        track_id = db.Column(db.Integer, db.ForeignKey('rajd_track.id'), nullable=False, index=True)
+        time_ms = db.Column(db.Integer, nullable=False)
+        car = db.Column(db.String(12), nullable=False)
+        splits = db.Column(db.Text)
+        ghost = db.Column(db.Text)
+
     class SkokProfile(db.Model):
         """Postać w Turbo Skoku: statystyki (suma najwyżej SKOK_STAT_POINTS) i kolor."""
         user_id = db.Column(db.Integer, db.ForeignKey('user.id'), primary_key=True)
@@ -1993,6 +2026,21 @@ def create_app():
             except IntegrityError:
                 db.session.rollback()
 
+        # Rajd: oficjalne trasy z app/rajd.py; poprawiona trasa podmienia się tylko, dopóki nikt na niej nie jechał
+        for key, name, track_data in rajd_lib.builtin_tracks():
+            row = RajdTrack.query.filter_by(key=key).first()
+            packed = json.dumps(track_data, separators=(',', ':'))
+            if row and ((row.data == packed and row.par_ms == rajd_lib.par_ms(track_data)) or Rajd.query.filter_by(track_id=row.id).first()):
+                continue
+            row = row or RajdTrack(key=key, status='publiczna', official=True, published_at=datetime.utcnow())
+            row.name, row.data = name, packed
+            row.length, row.par_ms = round(rajd_lib.track_length(track_data)), rajd_lib.par_ms(track_data)
+            try:
+                db.session.add(row)
+                db.session.commit()
+            except IntegrityError:      # inny worker zdążył pierwszy
+                db.session.rollback()
+
         # Karuzela była wpisana na sztywno w kodzie - raz przenosimy te zdjęcia do bazy.
         # Flaga w site_setting (klucz główny) pilnuje, żeby zrobił to tylko jeden worker i tylko raz,
         # więc usunięcie wszystkich zdjęć w panelu nie przywróci ich przy restarcie.
@@ -2428,7 +2476,8 @@ def create_app():
         'participant': 'zapisy', 'fifa_participant': 'FIFA', 'report': 'zgłoszenia', 'comment': 'komentarze',
         'print_request': 'druk 3D', 'print_photo': 'zdjęcia wydruków', 'print_photo_like': 'lajki wydruków',
         'snake': 'Snake', 'tetris': 'Tetris', 'dino': 'Dino', 'ice_tower': 'Ice Tower', 'kolko_krzyzyk': 'Kółko i krzyżyk',
-        'formula': 'Formuła', 'gorka': 'Górka', 'skok': 'Turbo Skok', 'skocznia': 'Skocznia', 'quiz_response': 'quiz', 'tm_time': 'Trackmania',
+        'formula': 'Formuła', 'gorka': 'Górka', 'skok': 'Turbo Skok', 'skocznia': 'Skocznia', 'rajd': 'Rajd',
+        'rajd_track': 'trasy Rajdu', 'quiz_response': 'quiz', 'tm_time': 'Trackmania',
         'casino_bet': 'kasyno', 'roulette_bet': 'ruletka', 'tournament_match': 'mecze', 'upgrade': 'ulepszenia',
         'carousel_image': 'karuzela', 'site_setting': 'ustawienia', 'filament': 'filamenty'}
 
@@ -4885,6 +4934,9 @@ def create_app():
         skocznia_leader = Skocznia.query.order_by(Skocznia.points.desc(), Skocznia.id).first()
         user9 = User.query.filter_by(id=skocznia_leader.created_by).first() if skocznia_leader else None
         games.append(['Skocznia', 'static/images/skocznia.svg', skocznia_leader, user9, 'skocznia', 'ranking_skocznia'])
+        rajd_leader = Rajd.query.filter(Rajd.points.isnot(None)).order_by(Rajd.points.desc(), Rajd.id).first()
+        user10 = User.query.filter_by(id=rajd_leader.created_by).first() if rajd_leader else None
+        games.insert(0, ['Rajd', 'static/images/rajd.svg', rajd_leader, user10, 'rajd', 'ranking_rajd'])
         # games.append(['Pod Górkę', 'static/images/gorka.svg', gorka_leader, user7, 'gorka', 'ranking_gorka'])
         casino_leader = None
         if site_settings()['casino_on']:
@@ -5015,9 +5067,12 @@ def create_app():
             ('Formuła', Formula, 'formula', False),
             ('Turbo Skok', Skok, 'skok', False),
             ('Skocznia', Skocznia, 'skocznia', False),
+            ('Rajd', Rajd, 'rajd', False),
             # ('Pod Górkę', Gorka, 'gorka', False),  # ukryta
         ]:
             current, previous = edition(model) if has_editions else (true(), None)
+            if model is Rajd:       # trasy graczy bez zatwierdzenia nie dają punktów
+                current = Rajd.points.isnot(None)
             games.append({'name': name, 'model': model, 'slug': slug, 'ranking': 'ranking_' + slug,
                           'icon': 'images/' + slug + '.svg', 'current': current, 'previous': previous})
         # Hlywionerzy: wynik = wygrana w $, liczą się tylko skończone gry; w „Co się dzieje” mają własny wpis (feed=False)
@@ -7519,7 +7574,7 @@ def create_app():
                 model = game['model']
                 top = db.session.query(func.max(model.points)).filter(game['current']).scalar()
                 rows = db.session.query(model.created_by, func.count(), func.max(model.points), func.max(model.created_at)) \
-                    .filter(model.created_at > since).group_by(model.created_by).all()
+                    .filter(model.created_at > since, game['current']).group_by(model.created_by).all()
                 for user_id, count, best, at in rows:
                     games_text = plural(count, 'gra', 'gry', 'gier')
                     if best and top and best >= top:
@@ -7527,6 +7582,8 @@ def create_app():
                     else:
                         text, icon = f'{game["name"]}: {games_text}, najlepiej {best or 0} pkt', '🎮'
                     add('game', icon, user_id, text, url_for(game['ranking']), at)
+            for t in RajdTrack.query.filter(RajdTrack.published_at > since, RajdTrack.status == 'publiczna', RajdTrack.key.is_(None)).all():
+                add('game', '🏁', t.created_by, f'nowa trasa w grze Rajd: {t.name}', url_for('rajd', trasa=t.id), t.published_at)
         if want('news'):
             for n in News.query.filter(News.created_at > since).all():
                 add('news', '📰', n.created_by, 'nowy news: ' + n.title, url_for('news'), n.created_at)
@@ -8819,6 +8876,221 @@ def create_app():
     def ranking_formula():
         ranking_data, rozegranych_gier = game_ranking(Formula, true())
         return render_template('ranking_formula.html', ranking_data=ranking_data, rozegranych_gier=rozegranych_gier)
+
+    # ===================== Rajd (rajdówka 3D z edytorem tras) =====================
+    # Gra: static/js/rajd/*.js. Trasy, czas wzorcowy i sprawdzanie przejazdów: app/rajd.py.
+
+    def rajd_best_runs(track_id=None):
+        """Najlepszy przejazd każdego gracza na trasie, od najszybszego: {track_id: [(user, id przejazdu, czas ms, auto)]}.
+        Remis: wyżej ten, kto pierwszy pojechał ten czas."""
+        query = db.session.query(Rajd.track_id, Rajd.created_by, Rajd.time_ms, Rajd.id, Rajd.car).order_by(Rajd.time_ms, Rajd.id)
+        if track_id:
+            query = query.filter(Rajd.track_id == track_id)
+        best, seen = {}, set()
+        for tid, uid, time_ms, run_id, car in query:
+            if (tid, uid) not in seen:
+                seen.add((tid, uid))
+                best.setdefault(tid, []).append((uid, run_id, time_ms, car))
+        ids = {int(uid) for _, uid in seen if str(uid).isdigit()}
+        users = {str(u.id): u for u in User.query.filter(User.id.in_(ids))} if ids else {}
+        return {tid: [(users[uid], run_id, time_ms, car) for uid, run_id, time_ms, car in rows if uid in users]
+                for tid, rows in best.items()}
+
+    def rajd_rev(track):
+        """Odcisk układu trasy - przejazd testowy liczy się tylko dla tej wersji szkicu, którą gracz jechał."""
+        return hashlib.sha1(track.data.encode()).hexdigest()[:12]
+
+    def rajd_track_view(track, best, full=False):
+        data = json.loads(track.data)
+        mine = next((r for r in best if r[0].id == current_user.id), None)
+        author = User.query.get(int(track.created_by)) if (track.created_by or '').isdigit() else None
+        view = {'id': track.id, 'name': track.name, 'env': data['env'], 'time': data['time'], 'length': track.length, 'par': track.par_ms,
+                'official': track.official, 'builtin': track.key is not None, 'status': track.status, 'author': author.username if author else None,
+                'mine': track.created_by == str(current_user.id), 'driven': bool(track.author_run), 'players': len(best),
+                'best': mine[2] if mine else None, 'record': {'user': best[0][0].username, 'time': best[0][2]} if best else None,
+                'surfaces': sorted({p['m'] for p in data['pieces']}),
+                'map': [[round(x), round(z)] for x, z, _ in rajd_lib.track_axis(data, 14)[0]]}
+        if full:
+            view.update(data=data, rev=rajd_rev(track), times=[
+                {'run': run_id, 'user': u.username, 'uid': u.id, 'me': u.id == current_user.id, 'time': time_ms, 'car': rajd_lib.CARS.get(car, car)}
+                for u, run_id, time_ms, car in best[:30]])
+        return view
+
+    def rajd_visible(track_id):
+        track = db.session.get(RajdTrack, track_id)
+        if track is None or track.status == 'usunieta' or (track.status == 'szkic' and track.created_by != str(current_user.id)):
+            abort(404)
+        return track
+
+    @app.route('/rajd')
+    @login_required
+    def rajd():
+        files = sorted(glob.glob(os.path.join(app.static_folder, 'js', 'rajd', '*.js')))
+        modules = {os.path.basename(f)[:-3]: url_for('static', filename='js/rajd/' + os.path.basename(f), v=int(os.path.getmtime(f))) for f in files}
+        css_v = int(os.path.getmtime(os.path.join(app.static_folder, 'css', 'rajd.css')))
+        voices = {os.path.basename(f)[:-4]: url_for('static', filename='audio/rajd/' + os.path.basename(f), v=int(os.path.getmtime(f)))
+                  for f in glob.glob(os.path.join(app.static_folder, 'audio', 'rajd', '*.mp3'))}
+        return render_template('rajd.html', modules=modules, voices=voices, css_v=css_v, envs=rajd_lib.ENVS, times=rajd_lib.TIMES, is_admin=current_user.is_admin != "0")
+
+    @app.route('/rajd/trasy')
+    @login_required
+    def rajd_tracks():
+        me, best = str(current_user.id), rajd_best_runs()
+        tracks = RajdTrack.query.filter(db.or_(RajdTrack.status == 'publiczna', db.and_(RajdTrack.status == 'szkic', RajdTrack.created_by == me))) \
+            .order_by(RajdTrack.official.desc(), RajdTrack.key.is_(None), RajdTrack.id).all()
+        return jsonify({'ok': True, 'tracks': [rajd_track_view(t, best.get(t.id, [])) for t in tracks]})
+
+    @app.route('/rajd/trasa/<int:track_id>')
+    @login_required
+    def rajd_track(track_id):
+        track = rajd_visible(track_id)
+        return jsonify({'ok': True, 'track': rajd_track_view(track, rajd_best_runs(track.id).get(track.id, []), full=True)})
+
+    @app.route('/rajd/duch/<int:run_id>')
+    @login_required
+    def rajd_ghost(run_id):
+        run = Rajd.query.get_or_404(run_id)
+        rajd_visible(run.track_id)
+        user = User.query.get(int(run.created_by)) if (run.created_by or '').isdigit() else None
+        if not run.ghost or not user:
+            abort(404)
+        return jsonify({'ok': True, 'name': user.username, 'time': run.time_ms, 'car': run.car,
+                        'splits': json.loads(run.splits or '[]'), 'path': json.loads(run.ghost)})
+
+    @app.route('/rajd/save_score', methods=['POST'])
+    @login_required
+    def save_score_rajd():
+        data = request.get_json(silent=True) or {}
+        time_ms, track_id, splits, ghost = data.get('time'), data.get('track'), data.get('splits'), data.get('ghost')
+        if type(time_ms) is not int or type(track_id) is not int or data.get('car') not in rajd_lib.CARS:
+            return jsonify({'ok': False, 'error': 'Zły zapis przejazdu.'}), 400
+        track = rajd_visible(track_id)
+        run = GameRun.query.get(str(data.get('run') or ''))
+        started = run.started_at if run else None
+        error = check_game_run('rajd', 0, data)
+        if error:
+            return jsonify({'ok': False, 'error': error}), 400
+        if data.get('rev') != rajd_rev(track):
+            return jsonify({'ok': False, 'error': 'Trasa zmieniła się w trakcie przejazdu - przejedź ją jeszcze raz.'}), 409
+        layout = json.loads(track.data)
+        elapsed_ms = (datetime.utcnow() - started).total_seconds() * 1000
+        gates = sum(1 for p in layout['pieces'][1:] if p.get('c'))
+        reason = rajd_lib.check_run(layout, time_ms, ghost)
+        if not elapsed_ms - 6000 <= time_ms <= elapsed_ms + 3000:
+            reason = f'zegar (realnie {elapsed_ms:.0f} ms)'
+        elif not isinstance(splits, list) or len(splits) != gates or not all(type(t) is int for t in splits) \
+                or splits != sorted(splits) or (splits and not 0 < splits[0] <= splits[-1] <= time_ms):
+            reason = 'międzyczasy'
+        if reason:
+            app.logger.warning('Odrzucony przejazd rajd: user=%s trasa=%s czas=%s powód=%s', current_user.id, track.id, time_ms, reason)
+            return jsonify({'ok': False, 'error': 'Ten przejazd wygląda na niemożliwy - nie został zapisany.'}), 400
+        packed = json.dumps(ghost, separators=(',', ':'))
+        me = str(current_user.id)
+        if track.status == 'szkic':      # autor sprawdza swoją trasę - przejazd wejdzie do tabeli przy publikacji
+            old = json.loads(track.author_run) if track.author_run else None
+            if old is None or time_ms < old['time']:
+                track.author_run = json.dumps({'time': time_ms, 'car': data['car'], 'splits': splits, 'ghost': packed})
+                db.session.commit()
+            return jsonify({'ok': True, 'draft': True, 'best': min(time_ms, old['time']) if old else time_ms})
+        previous = db.session.query(func.min(Rajd.time_ms)).filter(Rajd.track_id == track.id, Rajd.created_by == me).scalar()
+        new_best = previous is None or time_ms < previous
+        if new_best:
+            Rajd.query.filter(Rajd.track_id == track.id, Rajd.created_by == me, Rajd.ghost.isnot(None)) \
+                .update({Rajd.ghost: None}, synchronize_session=False)
+        points = rajd_lib.points_for(track.par_ms, time_ms) if track.official else None
+        db.session.add(Rajd(points=points, created_by=me, track_id=track.id, time_ms=time_ms, car=data['car'],
+                            splits=json.dumps(splits) if new_best else None, ghost=packed if new_best else None))
+        db.session.commit()
+        times = rajd_best_runs(track.id).get(track.id, [])
+        place = next((i for i, row in enumerate(times, 1) if row[0].id == current_user.id), None)
+        return jsonify({'ok': True, 'best': time_ms if new_best else previous, 'previous': previous, 'new_best': new_best, 'points': points,
+                        'place': place, 'players': len(times), 'record': {'user': times[0][0].username, 'time': times[0][2]} if times else None})
+
+    @app.route('/rajd/trasa', methods=['POST'])
+    @login_required
+    def rajd_save_track():
+        """Zapis szkicu trasy z edytora (nowy albo istniejący)."""
+        body = request.get_json(silent=True) or {}
+        name = ' '.join(str(body.get('name') or '').split())[:60]
+        if len(name) < 3:
+            return jsonify({'ok': False, 'error': 'Podaj nazwę trasy (co najmniej 3 znaki).'}), 400
+        data, error = rajd_lib.clean_track(body.get('data'))
+        if error:
+            return jsonify({'ok': False, 'error': error}), 400
+        length = rajd_lib.track_length(data)
+        if not rajd_lib.MIN_LENGTH <= length <= rajd_lib.MAX_LENGTH:
+            return jsonify({'ok': False, 'error': f'Trasa ma {length:.0f} m, a może mieć od {rajd_lib.MIN_LENGTH} do {rajd_lib.MAX_LENGTH} m.'}), 400
+        me = str(current_user.id)
+        if body.get('id'):
+            track = RajdTrack.query.filter_by(id=body['id'], created_by=me, status='szkic').first() if type(body['id']) is int else None
+            if not track:
+                return jsonify({'ok': False, 'error': 'Tej trasy nie można już zmieniać.'}), 400
+        else:
+            if RajdTrack.query.filter_by(created_by=me, status='szkic').count() >= rajd_lib.MAX_DRAFTS:
+                return jsonify({'ok': False, 'error': f'Masz już {rajd_lib.MAX_DRAFTS} szkiców - usuń któryś albo opublikuj.'}), 400
+            track = RajdTrack(created_by=me)
+        packed = json.dumps(data, separators=(',', ':'))
+        if track.data != packed:
+            track.author_run = None      # zmieniona trasa = trzeba ją znowu przejechać
+        track.name, track.data, track.length, track.par_ms = name, packed, round(length), rajd_lib.par_ms(data)
+        db.session.add(track)
+        db.session.commit()
+        return jsonify({'ok': True, 'id': track.id, 'rev': rajd_rev(track), 'driven': bool(track.author_run)})
+
+    @app.route('/rajd/trasa/<int:track_id>/publikuj', methods=['POST'])
+    @login_required
+    def rajd_publish(track_id):
+        me = str(current_user.id)
+        track = RajdTrack.query.filter_by(id=track_id, created_by=me, status='szkic').first_or_404()
+        if not track.author_run:
+            return jsonify({'ok': False, 'error': 'Najpierw przejedź swoją trasę od startu do mety.'}), 400
+        if RajdTrack.query.filter_by(created_by=me, status='publiczna').count() >= rajd_lib.MAX_PUBLISHED:
+            return jsonify({'ok': False, 'error': f'Masz już {rajd_lib.MAX_PUBLISHED} opublikowanych tras.'}), 400
+        run = json.loads(track.author_run)
+        # warunek na status w UPDATE - podwójne kliknięcie nie doda przejazdu dwa razy
+        changed = RajdTrack.query.filter_by(id=track.id, status='szkic').update({'status': 'publiczna', 'published_at': datetime.utcnow(), 'author_run': None})
+        if changed:
+            db.session.add(Rajd(points=None, created_by=me, track_id=track.id, time_ms=run['time'], car=run['car'],
+                                splits=json.dumps(run['splits']), ghost=run['ghost']))
+        db.session.commit()
+        return jsonify({'ok': True})
+
+    @app.route('/rajd/trasa/<int:track_id>/usun', methods=['POST'])
+    @login_required
+    def rajd_delete(track_id):
+        """Szkic znika na dobre; opublikowana trasa jest tylko chowana (przejazdy i zarobiona kasa zostają)."""
+        track = rajd_visible(track_id)
+        admin = current_user.is_admin != "0"
+        if track.key or not (admin or (track.created_by == str(current_user.id) and not track.official)):
+            return jsonify({'ok': False, 'error': 'Tej trasy nie możesz usunąć.'}), 403
+        if track.status == 'szkic':
+            db.session.delete(track)
+        else:
+            track.status = 'usunieta'
+        db.session.commit()
+        return jsonify({'ok': True})
+
+    @app.route('/rajd/trasa/<int:track_id>/oficjalna', methods=['POST'])
+    @login_required
+    def rajd_official(track_id):
+        """Admin zatwierdza trasę gracza - od tej chwili nowe przejazdy dają punkty i kasę (albo cofa zatwierdzenie)."""
+        if current_user.is_admin == "0":
+            abort(403)
+        track = rajd_visible(track_id)
+        if track.key or track.status != 'publiczna':
+            return jsonify({'ok': False, 'error': 'Tej trasy nie da się przełączyć.'}), 400
+        track.official = not track.official
+        db.session.commit()
+        return jsonify({'ok': True, 'official': track.official})
+
+    @app.route('/ranking_rajd')
+    @login_required
+    def ranking_rajd():
+        ranking_data, rozegranych_gier = game_ranking(Rajd, Rajd.points.isnot(None))
+        best = rajd_best_runs()
+        tracks = [{'id': t.id, 'name': t.name, 'par': t.par_ms, 'times': [(u, ms, rajd_lib.CARS.get(car, car)) for u, _, ms, car in best.get(t.id, [])[:10]]}
+                  for t in RajdTrack.query.filter_by(status='publiczna', official=True).order_by(RajdTrack.key.is_(None), RajdTrack.id)]
+        return render_template('ranking_rajd.html', ranking_data=ranking_data, rozegranych_gier=rozegranych_gier, tracks=tracks)
 
     # ===================== Turbo Skok (wyścig platformowy na czas) =====================
 
