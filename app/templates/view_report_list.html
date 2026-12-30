@@ -14,7 +14,7 @@
             <span class="badge {{ badge }} badge-pill">{{ label }}</span>
         </div>
         <small class="text-muted">
-            {{ report.user.username }} · {{ report.created_at.strftime('%d.%m.%Y') }}
+            {{ report.user.username }} · {{ report.created_at|when }}
             {% if comment_counts.get(report.id) %} · 💬 {{ comment_counts[report.id] }}{% endif %}
         </small>
     </a>
