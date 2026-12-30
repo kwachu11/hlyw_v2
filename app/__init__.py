@@ -864,6 +864,7 @@ REPORT_STATUSES = {
     'zrobione': ('Zrobione', 'badge-success'),
     'odrzucone': ('Odrzucone', 'badge-secondary'),
 }
+REPORT_STATUS_ICONS = {'nowe': '🛠️', 'w_trakcie': '🔧', 'zrobione': '✅', 'odrzucone': '❌'}   # w ostatnich aktywnościach
 
 
 def parse_tm_time(text):
@@ -1368,6 +1369,8 @@ def create_app():
         description = db.Column(db.Text, nullable=False)
         created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
         status = db.Column(db.String(20), nullable=False, default='nowe', server_default='nowe')
+        status_at = db.Column(db.DateTime)      # ostatnia zmiana statusu (do ostatnich aktywności) i kto ją zrobił
+        status_by = db.Column(db.Integer)
 
         # Powiązanie z użytkownikiem - klucz obcy
         user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
@@ -1915,6 +1918,8 @@ def create_app():
         # "duplicate column" = inny worker zdążył pierwszy, wtedy nic nie robimy.
         for table, column, ddl in ([
             ('report', 'status', "VARCHAR(20) NOT NULL DEFAULT 'nowe'"),
+            ('report', 'status_at', "DATETIME"),
+            ('report', 'status_by', "INTEGER"),
             ('tournament', 'advance', "INTEGER NOT NULL DEFAULT 2"),
             ('tournament', 'legs', "INTEGER NOT NULL DEFAULT 1"),
             ('participant', 'created_at', "DATETIME"),
@@ -3586,8 +3591,9 @@ def create_app():
         elif status not in REPORT_STATUSES:
             flash('Nieznany status.', 'danger')
         else:
-            report.status = status
-            db.session.commit()
+            if status != report.status:      # ponowny zapis tego samego statusu to nie aktywność
+                report.status, report.status_at, report.status_by = status, datetime.utcnow(), current_user.id
+                db.session.commit()
             flash(f'Status zmieniony na: {REPORT_STATUSES[status][0]}.', 'success')
         return redirect(url_for('view_report', report_id=report.id))
 
@@ -7563,6 +7569,10 @@ def create_app():
         if want('report'):
             for r in Report.query.filter(Report.created_at > since).all():
                 add('report', '🛠️', r.user_id, 'nowe zgłoszenie: ' + r.title, url_for('view_report', report_id=r.id), r.created_at)
+            for r in Report.query.filter(Report.status_at > since).all():
+                add('report', REPORT_STATUS_ICONS.get(r.status, '🛠️'), r.status_by,
+                    f'zgłoszenie „{r.title}”: {REPORT_STATUSES.get(r.status, (r.status,))[0]}',
+                    url_for('view_report', report_id=r.id), r.status_at)
             for c in Comment.query.filter(Comment.created_at > since).all():
                 report = Report.query.get(c.report_id)
                 add('report', '💭', c.user_id, 'komentarz do zgłoszenia: ' + (report.title if report else ''),
