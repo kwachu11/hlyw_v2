@@ -33,7 +33,7 @@ from app.forms import AlbumForm, ImageForm, NewsForm, CalendarForm, UserSettings
 
 from datetime import datetime, timedelta
 import calendar as callendar
-from datetime import date
+from datetime import date, timezone
 
 MONTH_NAMES_PL = ['', 'Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec',
                   'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień']
@@ -888,8 +888,9 @@ def format_tm_time(ms):
 
 
 def to_local(dt):
-    """Daty w bazie są w UTC (datetime.utcnow) - zamiana na czas serwera."""
-    return dt + (datetime.now() - datetime.utcnow())
+    """Daty w bazie są w UTC (datetime.utcnow) - zamiana na czas serwera.
+    Przesunięcie z dnia `dt`, nie dzisiejsze: letnia data oglądana zimą ma +2 h, nie +1 h."""
+    return dt.replace(tzinfo=timezone.utc).astimezone().replace(tzinfo=None)
 
 
 def when_label(dt):
@@ -6226,7 +6227,7 @@ def create_app():
                 flash(error, 'warning')
             else:
                 bet = Bet(title=form['title'], description=form['description'] or None, kind='wlasny',
-                          created_by=current_user.id, closes_at=closes_local - (datetime.now() - datetime.utcnow()))
+                          created_by=current_user.id, closes_at=closes_local.astimezone(timezone.utc).replace(tzinfo=None))
                 bet.options = [BetOption(label=o, position=i) for i, o in enumerate(form['options'])]
                 db.session.add(bet)
                 db.session.commit()
@@ -8096,7 +8097,7 @@ def create_app():
             flash('Email wysłano - zobacz spam', 'success')
             return render_template('test_email.html', form=form)
         else:
-            form.email.data = 'kwasek18@gmail.com'
+            form.email.data = os.getenv('TEST_MAIL_TO', '')      # domyślny adres testowy z .env
             form.content.data = 'test'
             form.subject.data = "Test subject"
         return render_template('test_email.html', form=form)

@@ -16,7 +16,7 @@ python run.py                    # dev server on 0.0.0.0:5000, debug on
 
 Production (Ubuntu 24.04, Python 3.12) runs as the systemd service `hlyw` (gunicorn on port 8000 from `/opt/hlyw-venv`; reload code with `systemctl reload hlyw`) behind nginx (`hlyw` file = nginx config, git-ignored). There are no tests, linter or build step.
 
-A `.env` file is **required** — `_load_env()` in `app/__init__.py` looks for `.env` / `.env.bak` in `app/` and the project root and raises if `SECRET_KEY` is missing. Other vars: `DATABASE_URI` (default `sqlite:///<root>/baza.db`; the local `app/.env` points it at **`instance/baza.db`** — that is the live dev DB, the root `baza.db` is an old copy), `SECURITY_PASSWORD_SALT`, `MAIL_*`, `LOGIN_MESSAGE*`, `SPOTIPY_*`. `config.py` is mostly vestigial (only applied in `run.py` after app creation).
+A `.env` file is **required** — `_load_env()` in `app/__init__.py` looks for `.env` / `.env.bak` in `app/` and the project root and raises if `SECRET_KEY` is missing. Other vars: `DATABASE_URI` (default `sqlite:///<root>/baza.db`; the local `app/.env` points it at **`instance/baza.db`** — that is the live dev DB, the root `baza.db` is an old copy), `SECURITY_PASSWORD_SALT`, `MAIL_*`, `TEST_MAIL_TO` (default recipient on `/send_test_mail`), `LOGIN_MESSAGE*`, `SPOTIPY_*`. `config.py` is mostly vestigial (only applied in `run.py` after app creation).
 
 ## Architecture
 
