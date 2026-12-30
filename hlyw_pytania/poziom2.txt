@@ -225,3 +225,244 @@ Rozmaitości|Jaki dzień obchodzi się 8 marca?|Dzień Kobiet|Dzień Matki|Dzie�
 Rozmaitości|Jaka jest waluta Szwajcarii?|Frank|Euro|Korona|Funt
 Rozmaitości|Kto namalował „Gwiaździstą noc”?|Vincent van Gogh|Claude Monet|Pablo Picasso|Salvador Dalí
 Rozmaitości|Ile lat trwa jedna kadencja prezydenta Polski?|5|4|6|7
+# Dopisane 30.12.2026 (druga partia, do 2500 pytań)
+Geografia|Jaka jest stolica Węgier?|Budapeszt|Debreczyn|Bukareszt|Bratysława
+Geografia|Jaka jest stolica Słowacji?|Bratysława|Koszyce|Żylina|Praga
+Geografia|Jaka jest stolica Szwecji?|Sztokholm|Göteborg|Malmö|Oslo
+Geografia|Jaka jest stolica Irlandii?|Dublin|Belfast|Cork|Galway
+Geografia|Jaka jest stolica Belgii?|Bruksela|Antwerpia|Brugia|Gandawa
+Geografia|Jaka jest stolica Danii?|Kopenhaga|Aarhus|Odense|Malmö
+Geografia|Jaka jest stolica Litwy?|Wilno|Kowno|Ryga|Kłajpeda
+Geografia|Jaka rzeka przepływa przez Paryż?|Sekwana|Loara|Ren|Rodan
+Geografia|Jaka rzeka przepływa przez Kraków?|Wisła|Odra|Dunajec|San
+Geografia|Jaka rzeka przepływa przez Poznań?|Warta|Odra|Noteć|Wisła
+Geografia|W którym województwie leży Poznań?|Wielkopolskim|Lubuskim|Kujawsko-pomorskim|Dolnośląskim
+Geografia|W którym województwie leżą Katowice?|Śląskim|Opolskim|Małopolskim|Łódzkim
+Geografia|Stolicą jakiego państwa jest Pekin?|Chin|Japonii|Wietnamu|Korei Południowej
+Geografia|Które miasta tworzą Trójmiasto?|Gdańsk Gdynia Sopot|Gdańsk Hel Puck|Gdynia Tczew Reda|Sopot Rumia Malbork
+Geografia|Z którym z tych krajów Polska nie graniczy?|Węgry|Słowacja|Czechy|Litwa
+Geografia|W jakim kraju leży Dubaj?|W Zjednoczonych Emiratach Arabskich|W Arabii Saudyjskiej|W Katarze|W Egipcie
+Geografia|Na której półkuli Ziemi leży Australia?|Południowej|Północnej|Dokładnie na równiku|Na obu naraz
+Historia Polski|Kto był żoną Władysława Jagiełły i królem Polski?|Jadwiga Andegaweńska|Bona Sforza|Barbara Radziwiłłówna|Królowa Marysieńka
+Historia Polski|Jaka królowa według tradycji sprowadziła do Polski włoszczyznę?|Bona Sforza|Jadwiga Andegaweńska|Anna Jagiellonka|Maria Leszczyńska
+Historia Polski|Które państwa dokonały rozbiorów Polski?|Rosja Prusy Austria|Rosja Szwecja Turcja|Prusy Francja Anglia|Austria Węgry Czechy
+Historia Polski|Jak nazywała się królowa, żona Jana III Sobieskiego?|Marysieńka|Bona|Jadwiga|Dobrawa
+Historia Polski|Kto ogłosił stan wojenny w grudniu 1981 roku?|Wojciech Jaruzelski|Edward Gierek|Władysław Gomułka|Lech Wałęsa
+Historia Polski|W którym roku miał miejsce chrzest Polski?|966|1000|1025|1410
+Historia Polski|W którym roku rozegrała się bitwa pod Grunwaldem?|1410|1386|1466|1525
+Historia Polski|Który król jest na banknocie 200 złotych?|Zygmunt I Stary|Kazimierz Wielki|Zygmunt III Waza|Stefan Batory
+Historia Polski|Jakie państwo zaatakowało Polskę 17 września 1939 roku?|ZSRR|Niemcy|Litwa|Słowacja
+Historia Polski|Jak nazywał się największy niemiecki obóz zagłady na terenie okupowanej Polski?|Auschwitz-Birkenau|Dachau|Buchenwald|Mauthausen
+Historia Polski|Jak nazywał się podziemny ruch oporu harcerzy w czasie wojny?|Szare Szeregi|Zielone Szeregi|Czarna Dywizja|Bataliony Chłopskie
+Historia Polski|W którym mieście wybuchło w 1943 roku powstanie w getcie, najbardziej znane w Polsce?|W Warszawie|W Lublinie|W Radomiu|W Kielcach
+Historia Polski|Jaki port zbudowano od podstaw w Polsce w okresie międzywojennym?|Gdynia|Kołobrzeg|Szczecin|Świnoujście
+Historia Polski|Jak nazywały się kartki uprawniające w PRL do zakupu mięsa i cukru?|Kartki żywnościowe|Bony skarbowe|Karty kredytowe|Asygnaty królewskie
+Historia Polski|Jak nazywały się sklepy z zachodnimi towarami za dewizy w PRL?|Pewex|Społem|Cepelia|Ruch
+Historia Polski|Jaki budynek był darem ZSRR dla Warszawy?|Pałac Kultury i Nauki|Zamek Królewski|Pałac w Wilanowie|Stadion Narodowy
+Historia Polski|Który król zbudował pałac w Wilanowie?|Jan III Sobieski|August II Mocny|Zygmunt III Waza|Stefan Batory
+Historia świata|Kto był pierwszym czarnoskórym prezydentem USA?|Barack Obama|Martin Luther King|Nelson Mandela|Colin Powell
+Historia świata|Który prezydent USA zniósł niewolnictwo i zginął w teatrze?|Abraham Lincoln|George Washington|Thomas Jefferson|John F. Kennedy
+Historia świata|Kto napisał teorię ewolucji i podróżował statkiem Beagle?|Karol Darwin|Isaac Newton|Alexander Humboldt|Ludwik Pasteur
+Historia świata|Którzy bracia wykonali pierwszy lot samolotem z silnikiem?|Bracia Wright|Bracia Montgolfier|Bracia Lumière|Bracia Grimm
+Historia świata|Kto był przywódcą Wielkiej Brytanii przez większość II wojny światowej?|Winston Churchill|Neville Chamberlain|Margaret Thatcher|Tony Blair
+Historia świata|Kogo nazywano Żelazną Damą?|Margaret Thatcher|Angelę Merkel|Elżbietę II|Indirę Gandhi
+Historia świata|Które japońskie miasto poza Nagasaki zniszczyła bomba atomowa?|Hiroszima|Tokio|Osaka|Kioto
+Historia świata|Jaka choroba zabiła w XIV wieku jedną trzecią Europy?|Dżuma|Grypa|Malaria|Ospa
+Historia świata|Jaka elektrownia wybuchła w ZSRR w 1986 roku?|W Czarnobylu|W Fukushimie|W Smoleńsku|W Ignalinie
+Historia świata|Kto był przywódcą ruchu niepodległości Indii bez użycia przemocy?|Mahatma Gandhi|Jawaharlal Nehru|Dalajlama|Budda
+Historia świata|Kto walczył z apartheidem i został prezydentem RPA?|Nelson Mandela|Desmond Tutu|Kofi Annan|Robert Mugabe
+Historia świata|Kogo spalono na stosie w Rouen w 1431 roku?|Joannę d’Arc|Annę Boleyn|Marię Antoninę|Marię Stuart
+Historia świata|Które z tych warzyw przywieziono do Europy z Ameryki?|Ziemniaki|Marchew|Kapusta|Buraki
+Historia świata|Gdzie w starożytności odbywały się igrzyska na cześć Zeusa?|W Olimpii|W Sparcie|W Rzymie|W Troi
+Historia świata|Jakie miasto według legendy założyli Romulus i Remus?|Rzym|Ateny|Neapol|Kartaginę
+Historia świata|Jakie zwierzę według legendy wykarmiło Romulusa i Remusa?|Wilczyca|Niedźwiedzica|Lwica|Koza
+Historia świata|W którym dniu 2001 roku doszło do zamachów na World Trade Center?|11 września|4 lipca|1 września|7 grudnia
+Piłka nożna|Z jakiego kraju pochodził Pelé?|Z Brazylii|Z Argentyny|Z Portugalii|Z Urugwaju
+Piłka nożna|Z jakiego kraju pochodził Diego Maradona?|Z Argentyny|Z Brazylii|Z Kolumbii|Z Meksyku
+Piłka nożna|W jakim mieście gra klub Lech?|W Poznaniu|W Szczecinie|W Łodzi|W Gdańsku
+Piłka nożna|W jakim mieście gra klub Pogoń z Ekstraklasy?|W Szczecinie|W Gdyni|W Lublinie|W Kielcach
+Piłka nożna|W jakim mieście gra Śląsk?|We Wrocławiu|W Katowicach|W Opolu|W Chorzowie
+Piłka nożna|W jakim mieście gra klub Jagiellonia?|W Białymstoku|W Krakowie|W Olsztynie|W Radomiu
+Piłka nożna|Jaki angielski klub nazywany jest „Czerwonymi Diabłami”?|Manchester United|Liverpool|Arsenal|Chelsea
+Piłka nożna|W jakim mieście gra klub Chelsea?|W Londynie|W Manchesterze|W Liverpoolu|W Birmingham
+Piłka nożna|W jakim mieście grają AC Milan i Inter?|W Mediolanie|W Turynie|W Rzymie|W Neapolu
+Piłka nożna|W którym klubie Robert Lewandowski grał przed przejściem do Bayernu?|Borussia Dortmund|Schalke 04|VfL Wolfsburg|RB Lipsk
+Piłka nożna|Do jakiego klubu Lewandowski przeszedł w 2022 roku z Bayernu?|FC Barcelona|Real Madryt|Chelsea|Juventus
+Piłka nożna|Ile trwa cała dogrywka w meczu?|30 minut|15 minut|20 minut|45 minut
+Piłka nożna|Jak nazywa się powtórka wideo pomagająca sędziom?|VAR|GPS|LED|DVD
+Piłka nożna|W jakich koszulkach gra reprezentacja Brazylii?|Żółtych|Czerwonych|Pomarańczowych|Czarnych
+Piłka nożna|W jakich koszulkach tradycyjnie gra reprezentacja Holandii?|Pomarańczowych|Zielonych|Niebieskich|Białych
+Piłka nożna|Jaki trener prowadził Manchester United przez 27 lat do 2013 roku?|Alex Ferguson|Arsène Wenger|José Mourinho|Matt Busby
+Sport|Jak miała na imię Radwańska, finalistka Wimbledonu z 2012 roku?|Agnieszka|Urszula|Magda|Iga
+Sport|Z jakiego kraju pochodzi Novak Djoković?|Z Serbii|Z Chorwacji|Ze Słowenii|Z Bułgarii
+Sport|W jakiej lidze koszykarskiej grał Marcin Gortat?|NBA|NHL|NFL|MLB
+Sport|Na jakim dystansie rywalizuje się w najkrótszym biegu na otwartym stadionie igrzysk?|100 m|200 m|400 m|60 m
+Sport|W jakim sporcie walczył Andrzej Gołota?|W boksie|W judo|W zapasach|W szermierce
+Sport|W jakiej dyscyplinie zasłynął Mariusz Pudzianowski jako pięciokrotny mistrz świata?|Strongman|Rzut oszczepem|Hokej|Pływanie
+Sport|W jakim sporcie walczy się w stylu klasycznym i wolnym na macie?|Zapasy|Szermierka|Boks|Karate
+Sport|W jakim kraju narodziło się judo?|W Japonii|W Chinach|W Korei|W Tajlandii
+Sport|W jakim sporcie używa się szczotek i kamieni na lodzie?|Curling|Hokej|Łyżwiarstwo|Bobsleje
+Sport|Co łączy biathlon?|Biegi narciarskie i strzelanie|Skoki i biegi|Pływanie i bieg|Narty i łyżwy
+Sport|Z jakich trzech dyscyplin składa się triathlon?|Pływanie rower bieg|Bieg skok rzut|Narty rower bieg|Pływanie wiosła bieg
+Sport|Ile dołków ma pełne pole golfowe?|18|9|12|24
+Sport|Jakiego koloru koszulkę nosi lider Tour de France?|Żółtą|Zieloną|Różową|Białą
+Sport|Jaki zawodnik w szachach musi zostać zamatowany, żeby zakończyć grę?|Król|Hetman|Wieża|Goniec
+Muzyka|Która wokalistka śpiewa „Małgośka”?|Maryla Rodowicz|Edyta Górniak|Beata Kozidrak|Doda
+Muzyka|Kto śpiewa w zespole Bajm?|Beata Kozidrak|Kora|Kayah|Anita Lipnicka
+Muzyka|Kto był wokalistką zespołu Maanam?|Kora|Beata Kozidrak|Urszula|Małgorzata Ostrowska
+Muzyka|Który polski zespół śpiewa „Autobiografię”?|Perfect|Lady Pank|Oddział Zamknięty|TSA
+Muzyka|Który zespół disco polo śpiewa „Jesteś szalona”?|Boys|Akcent|Weekend|Bayer Full
+Muzyka|Który zespół śpiewa „Ona tańczy dla mnie”?|Weekend|Boys|Akcent|Milano
+Muzyka|Kto śpiewa „Przez twe oczy zielone”?|Akcent|Boys|Weekend|Classic
+Muzyka|Który Brytyjczyk śpiewał „Rocket Man” i „Your Song”?|Elton John|David Bowie|George Michael|Phil Collins
+Muzyka|Kto śpiewał „Like a Virgin”?|Madonna|Cher|Whitney Houston|Cyndi Lauper
+Muzyka|Która artystka śpiewała „Rolling in the Deep”?|Adele|Rihanna|Beyoncé|Amy Winehouse
+Muzyka|Który raper nagrał „Lose Yourself”?|Eminem|50 Cent|Snoop Dogg|Jay-Z
+Muzyka|Z jakiego kraju pochodzi zespół U2?|Z Irlandii|Z Anglii|Ze Szkocji|Z USA
+Muzyka|Z jakiego kraju pochodzi zespół AC/DC?|Z Australii|Z Anglii|Z USA|Z Kanady
+Muzyka|Z jakiego kraju pochodzi Shakira?|Z Kolumbii|Z Meksyku|Z Hiszpanii|Z Brazylii
+Muzyka|Jaki taniec i muzyka pochodzą z Argentyny?|Tango|Walc|Polka|Flamenco
+Film i seriale|Kto zagrał Jacka Sparrowa?|Johnny Depp|Orlando Bloom|Brad Pitt|Tom Cruise
+Film i seriale|Kto zagrał Rocky’ego Balboę?|Sylvester Stallone|Arnold Schwarzenegger|Bruce Willis|Mel Gibson
+Film i seriale|Kto zagrał Terminatora T-800?|Arnold Schwarzenegger|Sylvester Stallone|Dolph Lundgren|Jean-Claude Van Damme
+Film i seriale|Jak ma na imię chłopiec, którego rodzina zostawiła samego w domu na święta?|Kevin|Harry|Marv|Buzz
+Film i seriale|Jak nazywał się pies z „Czterech pancernych”?|Szarik|Cywil|Reksio|Azor
+Film i seriale|Jaki numer nosił czołg Rudy z „Czterech pancernych”?|102|101|202|34
+Film i seriale|Kto zagrał Hansa Klossa w „Stawce większej niż życie”?|Stanisław Mikulski|Janusz Gajos|Roman Wilhelmi|Emil Karewicz
+Film i seriale|Kto zagrał Janka Kosa w „Czterech pancernych”?|Janusz Gajos|Franciszek Pieczka|Włodzimierz Press|Stanisław Mikulski
+Film i seriale|Jak nazywał się bohater „Świata według Kiepskich” grany przez Andrzeja Grabowskiego?|Ferdynand Kiepski|Waldemar Kiepski|Marian Paździoch|Arnold Boczek
+Film i seriale|Kto grał Mariana Paździocha w „Świecie według Kiepskich”?|Ryszard Kotys|Dariusz Gnatowski|Andrzej Grabowski|Bartosz Żukowski
+Film i seriale|Jak ma na nazwisko Luke z „Gwiezdnych wojen”?|Skywalker|Solo|Kenobi|Vader
+Film i seriale|Jaką bronią walczą Jedi?|Mieczem świetlnym|Kuszą|Toporem|Rewolwerem
+Film i seriale|Jak nazywa się dom Harry’ego Pottera w Hogwarcie?|Gryffindor|Slytherin|Hufflepuff|Ravenclaw
+Film i seriale|Kto zagrał główną rolę w „Mission: Impossible”?|Tom Cruise|Matt Damon|Brad Pitt|Nicolas Cage
+Film i seriale|W jakim serialu rodzina Mostowiaków mieszka w Grabinie?|M jak miłość|Klan|Na Wspólnej|Barwy szczęścia
+Film i seriale|Jaki serial opowiada o wsi z ławeczką i bliźniakami wójtem i proboszczem?|Ranczo|Plebania|Złotopolscy|Klan
+Film i seriale|Jak nazywa się policyjny pies z austriackiego serialu?|Rex|Lassie|Beethoven|Szarik
+Gry komputerowe|Jaka gra polega na szukaniu oszusta na statku kosmicznym?|Among Us|Fall Guys|Portal|Stardew Valley
+Gry komputerowe|Jaka gra studia Supercell polega na rozbudowie wioski i atakowaniu innych graczy?|Clash of Clans|Travian|Tibia|Candy Crush
+Gry komputerowe|W jakiej grze łączy się trzy cukierki?|Candy Crush|Angry Birds|Temple Run|Subway Surfers
+Gry komputerowe|Jaka seria gier Activision to strzelanka wojenna znana w skrócie jako CoD?|Call of Duty|Battlefield|Medal of Honor|Halo
+Gry komputerowe|Jaka gra Blizzarda to najsłynniejsze MMORPG w świecie Azeroth?|World of Warcraft|Lineage II|Guild Wars|Tibia
+Gry komputerowe|Jak nazywa się seria wyścigów EA z nielegalnymi wyścigami i tuningiem?|Need for Speed|Gran Turismo|Forza|Colin McRae
+Gry komputerowe|Jakie nazwisko nosi Lara, bohaterka „Tomb Raidera”?|Croft|Craft|Jones|Drake
+Gry komputerowe|Jak nazywa się ekskluzywna dla PlayStation seria realistycznych wyścigów?|Gran Turismo|Forza Motorsport|Need for Speed|Burnout
+Gry komputerowe|Jaką grę piłkarską wydawało Konami jako rywala FIFY?|Pro Evolution Soccer|Sensible Soccer|Football Manager|Rocket League
+Gry komputerowe|W jakiej grze jeździ się autkami z rakietami i gra w piłkę?|Rocket League|Trackmania|Burnout|Twisted Metal
+Gry komputerowe|Która seria Ubisoftu opowiada o asasynach?|Assassin’s Creed|Prince of Persia|Far Cry|Watch Dogs
+Gry komputerowe|W której grze zarządza się klubem piłkarskim jako menedżer?|Football Manager|FIFA Street|Rocket League|Goal 3D
+Gry komputerowe|Jaka karcianka występuje w „Wiedźminie 3”?|Gwint|Pazaak|Hearthstone|Makao
+Gry komputerowe|Jaki kolor włosów ma Triss Merigold z gier „Wiedźmin”?|Rude|Czarne|Białe|Blond
+Gry komputerowe|Jaką kobietą-czarodziejką o czarnych włosach interesuje się Geralt?|Yennefer|Triss|Ciri|Keira
+Gry komputerowe|Jaka mityczna rasa niewysokich brodaczy mieszka w Mahakamie u Sapkowskiego?|Krasnoludy|Elfy|Orkowie|Gobliny
+Nauka|Ile sekund ma godzina?|3600|60|1200|6000
+Nauka|Ile wynosi 12 razy 12?|144|124|148|132
+Nauka|Ile stopni ma kąt prosty?|90|45|180|60
+Nauka|Ile zębów ma dorosły człowiek razem z zębami mądrości?|32|28|30|36
+Nauka|Jaka część krwi walczy z infekcjami?|Białe krwinki|Czerwone krwinki|Płytki krwi|Osocze
+Nauka|Jaki narząd produkuje żółć?|Wątroba|Nerka|Śledziona|Płuco
+Nauka|Jaka planeta jest trzecia od Słońca?|Ziemia|Wenus|Mars|Merkury
+Nauka|Jak nazywa się zjawisko zasłonięcia Słońca przez Księżyc?|Zaćmienie Słońca|Zorza polarna|Pełnia|Przesilenie
+Nauka|Jaki przyrząd służy do oglądania gwiazd?|Teleskop|Mikroskop|Peryskop|Stetoskop
+Nauka|Jaki przyrząd służy do oglądania bakterii?|Mikroskop|Teleskop|Lornetka|Lupa
+Nauka|Czym jest tak zwany suchy lód?|Zestalony dwutlenek węgla|Zamrożona woda bez soli|Zestalony azot|Zmrożony alkohol
+Nauka|Jaka witamina powstaje w skórze pod wpływem słońca?|D|C|A|B12
+Nauka|Jakiej witaminy dużo jest w cytrusach?|C|D|K|B12
+Nauka|Jaki gaz wydychamy w większej ilości, niż wdychamy?|Dwutlenek węgla|Tlen|Azot|Hel
+Nauka|Jakim gazem napełnia się balony, żeby unosiły się w górę?|Helem|Tlenem|Azotem|Dwutlenkiem węgla
+Nauka|Jak nazywa się wynik dodawania?|Suma|Różnica|Iloczyn|Iloraz
+Nauka|Jak nazywa się wynik mnożenia?|Iloczyn|Iloraz|Suma|Różnica
+Przyroda|Jak nazywa się samiec kury?|Kogut|Indor|Gąsior|Kaczor
+Przyroda|Jak nazywa się samica psa?|Suka|Lisica|Klacz|Kotka
+Przyroda|Jak nazywa się samica konia?|Klacz|Łania|Locha|Maciora
+Przyroda|Jak nazywa się samiec krowy?|Byk|Knur|Baran|Ogier
+Przyroda|Jak nazywa się samiec świni?|Knur|Byk|Baran|Cap
+Przyroda|Jak nazywa się samiec owcy?|Baran|Kozioł|Byk|Knur
+Przyroda|Które zwierzę jest największym ssakiem lądowym?|Słoń afrykański|Nosorożec biały|Hipopotam|Żyrafa
+Przyroda|Jakie zwierzę żyje w Arktyce i ma białe futro?|Niedźwiedź polarny|Pingwin|Panda|Tygrys
+Przyroda|Jaki ptak podrzuca jaja do cudzych gniazd?|Kukułka|Bocian|Jaskółka|Szpak
+Przyroda|Jaki ptak puka dziobem w drzewa?|Dzięcioł|Sikorka|Wrona|Sroka
+Przyroda|Jaki ptak znany jest z kradzieży błyszczących rzeczy?|Sroka|Wróbel|Gołąb|Bocian
+Przyroda|Jakie drzewo iglaste gubi igły na zimę?|Modrzew|Świerk|Sosna|Jodła
+Przyroda|Jakie drzewo daje kasztany?|Kasztanowiec|Klon|Lipa|Buk
+Przyroda|Jak nazywa się grupa wilków?|Wataha|Stado|Ławica|Kolonia
+Przyroda|Jak nazywa się grupa ryb pływających razem?|Ławica|Wataha|Rój|Klucz
+Przyroda|Jaki owad gryzie nas latem i pije krew?|Komar|Motyl|Biedronka|Świerszcz
+Przyroda|Które stworzenie przenosi boreliozę?|Kleszcz|Komar|Pszczoła|Mucha
+Język polski|Kto stworzył Pana Kleksa?|Jan Brzechwa|Julian Tuwim|Kornel Makuszyński|Henryk Sienkiewicz
+Język polski|Kto napisał książkę o Koziołku Matołku?|Kornel Makuszyński|Jan Brzechwa|Julian Tuwim|Janusz Korczak
+Język polski|Dokąd wędrował Koziołek Matołek?|Do Pacanowa|Do Krakowa|Do Warszawy|Do Kielc
+Język polski|Kto jest autorem „Króla Maciusia Pierwszego”?|Janusz Korczak|Jan Brzechwa|Kornel Makuszyński|Bolesław Prus
+Język polski|Kto napisał „Małego Księcia”?|Antoine de Saint-Exupéry|Juliusz Verne|Aleksander Dumas|Wiktor Hugo
+Język polski|Kto napisał „Romea i Julię”?|William Szekspir|Molier|Charles Dickens|Homer
+Język polski|Kto napisał „Harry’ego Pottera”?|J.K. Rowling|J.R.R. Tolkien|C.S. Lewis|Agatha Christie
+Język polski|Kto napisał „Władcę Pierścieni”?|J.R.R. Tolkien|C.S. Lewis|Andrzej Sapkowski|George R.R. Martin
+Język polski|Co znaczy „mieć dwie lewe ręce”?|Być niezdarnym|Być leworęcznym|Być silnym|Być bogatym
+Język polski|Co znaczy „kupić kota w worku”?|Kupić coś w ciemno|Kupić zwierzę|Zrobić dobry interes|Oszukać sprzedawcę
+Język polski|Co znaczy „rzucać grochem o ścianę”?|Mówić bez skutku|Bałaganić|Gotować zupę|Robić hałas
+Język polski|Co znaczy „spiec raka”?|Zaczerwienić się|Przypalić obiad|Zachorować|Opalić się na plaży
+Język polski|Co znaczy „nie mieć zielonego pojęcia”?|Nic nie wiedzieć|Nie znać kolorów|Nie lubić lasu|Być chorym
+Język polski|Jak kończy się przysłowie „Prawdziwych przyjaciół poznaje się w...”?|Biedzie|Szkole|Podróży|Nocy
+Język polski|Jak kończy się przysłowie „Gdzie drwa rąbią, tam...”?|Wióry lecą|Drzewa rosną|Ogień płonie|Ludzie marzną
+Język polski|Ile przypadków ma język polski?|7|6|5|8
+Język polski|Jak nazywa się przypadek odpowiadający na pytanie „kto, co”?|Mianownik|Dopełniacz|Celownik|Wołacz
+Kuchnia|Z czego robi się keczup?|Z pomidorów|Z papryki|Z buraków|Z marchwi
+Kuchnia|Z czego robi się mąkę?|Ze zboża|Z ziemi|Z mleka|Z cukru
+Kuchnia|Jaka zupa powstaje z rosołu i pomidorów?|Pomidorowa|Ogórkowa|Żurek|Grzybowa
+Kuchnia|Ile potraw tradycyjnie podaje się na Wigilię?|12|7|10|13
+Kuchnia|Jakie małe pierożki podaje się do barszczu wigilijnego?|Uszka|Kopytka|Knedle|Leniwe
+Kuchnia|Czym dzielą się Polacy przed kolacją wigilijną?|Opłatkiem|Chlebem|Jajkiem|Jabłkiem
+Kuchnia|Co jest głównym składnikiem mizerii?|Ogórek|Pomidor|Kapusta|Burak
+Kuchnia|Co jest głównym składnikiem placka zwanego sernikiem?|Twaróg|Śmietana|Kakao|Mak
+Kuchnia|Z czego robi się leniwe pierogi?|Z twarogu|Z mięsa|Z kapusty|Z grzybów
+Kuchnia|Jaka kawa składa się z espresso i dużej ilości spienionego mleka z pianką?|Cappuccino|Ristretto|Americano|Espresso doppio
+Kuchnia|Z jakiego kraju pochodzi feta?|Z Grecji|Z Włoch|Z Bułgarii|Z Hiszpanii
+Kuchnia|Z jakiego kraju pochodzi kebab?|Z Turcji|Z Indii|Z Meksyku|Z Francji
+Kuchnia|Z jakiego kraju pochodzą tacos?|Z Meksyku|Z Hiszpanii|Z Brazylii|Z Włoch
+Kuchnia|Jaki orzech jest głównym składnikiem Nutelli?|Laskowy|Włoski|Ziemny|Nerkowiec
+Kuchnia|Z jakiego mięsa robi się rosół najczęściej?|Z kury|Z królika|Z kaczki|Z baraniny
+Kuchnia|Jaki alkohol jest najsłynniejszym polskim mocnym trunkiem?|Wódka|Rum|Whisky|Gin
+Motoryzacja|Z jakiego kraju pochodzi marka Ford?|Z USA|Z Niemiec|Z Anglii|Z Kanady
+Motoryzacja|Od ilu lat można w Polsce samodzielnie jeździć autem osobowym?|18|14|21|25
+Motoryzacja|Jaka kategoria prawa jazdy uprawnia do jazdy autem osobowym?|B|A|C|D
+Motoryzacja|Jaka kategoria prawa jazdy uprawnia do prowadzenia autobusu?|D|B|A|T
+Motoryzacja|Jaki kształt mają w Polsce znaki ostrzegawcze?|Trójkąta|Koła|Kwadratu|Ośmiokąta
+Motoryzacja|Jaki kolor tła mają polskie znaki ostrzegawcze?|Żółty|Niebieski|Biały|Zielony
+Motoryzacja|Co mierzy prędkościomierz?|Szybkość jazdy|Zużycie paliwa|Obroty silnika|Temperaturę
+Motoryzacja|Jaki płyn chłodzi silnik i jest odporny na mróz?|Płyn chłodniczy|Płyn hamulcowy|Olej silnikowy|Benzyna
+Motoryzacja|Ile wynosi ograniczenie prędkości na autostradzie w Polsce dla aut osobowych?|140 km na godzinę|120 km na godzinę|130 km na godzinę|160 km na godzinę
+Motoryzacja|Jakie opony zakłada się na śnieg?|Zimowe|Letnie|Slicki|Terenowe
+Technologia|Jaki klawisz wciśnięty razem z Ctrl wkleja tekst w Windows?|V|C|Z|P
+Technologia|Jaki klawisz wciśnięty razem z Ctrl cofa ostatnią operację w Windows?|Z|C|S|A
+Technologia|Jaki klawisz wciśnięty razem z Ctrl zapisuje plik w Windows?|S|P|V|X
+Technologia|Do jakiej firmy należy Instagram?|Meta|Google|Apple|Microsoft
+Technologia|Do jakiej firmy należy YouTube?|Google|Meta|Amazon|Microsoft
+Technologia|Do jakiej firmy należy przeglądarka Safari?|Apple|Google|Microsoft|Mozilla
+Technologia|Jaki program Microsoftu służy do arkuszy kalkulacyjnych?|Excel|Word|PowerPoint|Outlook
+Technologia|Jaki program Microsoftu służy do prezentacji?|PowerPoint|Excel|Word|Paint
+Technologia|Jaki program Microsoftu służy do pisania dokumentów?|Word|Excel|Access|Paint
+Technologia|Jak nazywa się asystentka głosowa Apple?|Siri|Alexa|Cortana|Bixby
+Technologia|Jak nazywa się asystentka głosowa Amazona?|Alexa|Siri|Cortana|Celia
+Technologia|Jak nazywa się niechciana poczta elektroniczna?|Spam|Cookies|Backup|Bug
+Technologia|Jak nazywa się osoba włamująca się do systemów?|Haker|Bloger|Streamer|Grafik
+Technologia|Jak nazywa się urządzenie rozdzielające internet w domu?|Router|Skaner|Projektor|Procesor
+Technologia|Jaki polski serwis aukcyjny jest największy w kraju?|Allegro|Amazon|eBay|AliExpress
+Technologia|Jaka usługa Google pokazuje mapy i wyznacza trasę?|Google Maps|Google Docs|Gmail|Google Meet
+Technologia|Jaki polski system płatności telefonem używa 6-cyfrowego kodu?|BLIK|PayPal|Revolut|Skrill
+Rozmaitości|Jak nazywają się urodziny świętowane według imienia w kalendarzu?|Imieniny|Rocznica|Jubileusz|Chrzciny
+Rozmaitości|Pod jakim numerem dzwoni się w UE po każdą pomoc w nagłym wypadku?|112|911|100|118
+Rozmaitości|Jaki numer ma w Polsce pogotowie ratunkowe?|999|997|998|986
+Rozmaitości|Jaki numer ma w Polsce straż pożarna?|998|999|997|112
+Rozmaitości|Jaki numer ma w Polsce policja?|997|998|999|991
+Rozmaitości|Ile dni ma rok przestępny?|366|365|364|360
+Rozmaitości|Co ile lat wypada rok przestępny w zwykłym cyklu?|Co 4 lata|Co 2 lata|Co 5 lat|Co 10 lat
+Rozmaitości|Ile lat ma wiek?|100|10|1000|50
+Rozmaitości|Ile kart ma pełna talia bez jokerów?|52|54|48|32
+Rozmaitości|Ile pól ma szachownica?|64|100|49|81
+Rozmaitości|Ile oczek jest na przeciwnych ściankach kostki do gry razem?|7|6|8|5
+Rozmaitości|Jaki znak zodiaku ma osoba urodzona 1 stycznia?|Koziorożec|Wodnik|Strzelec|Ryby
+Rozmaitości|Ile jest znaków zodiaku?|12|10|13|7
+Rozmaitości|Jaka jest waluta Ukrainy?|Hrywna|Rubel|Złoty|Lej
+Rozmaitości|Jaka jest waluta Szwecji?|Korona|Euro|Marka|Frank
+Rozmaitości|Które trzy kolory są podstawowe w malarstwie?|Czerwony żółty niebieski|Zielony biały czarny|Fioletowy różowy szary|Brązowy złoty srebrny
+Rozmaitości|Jak nazywa się głowa Kościoła katolickiego?|Papież|Rabin|Imam|Patriarcha

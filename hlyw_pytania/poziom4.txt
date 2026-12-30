@@ -230,3 +230,331 @@ Rozmaitości|Jaki kierunek w sztuce reprezentował Claude Monet?|Impresjonizm|Ku
 Rozmaitości|Jak nazywał się grecki bóg wina?|Dionizos|Hermes|Hefajstos|Apollo
 Rozmaitości|Ile lat liczy wiek srebrnych godów małżeńskich?|25|10|30|50
 Rozmaitości|W jakim mieście znajduje się Ermitaż?|W Petersburgu|W Moskwie|W Kijowie|W Mińsku
+# Dopisane 30.12.2026 (druga partia, do 2500 pytań)
+Geografia|Jaka jest stolica Nepalu?|Katmandu|Thimphu|Dhaka|Pokhara
+Geografia|Jaka jest stolica Ekwadoru?|Quito|Guayaquil|Lima|Caracas
+Geografia|Jaka jest stolica Wenezueli?|Caracas|Maracaibo|Bogota|Medellín
+Geografia|Jaka jest stolica Gruzji?|Tbilisi|Batumi|Erywań|Baku
+Geografia|Jaka jest stolica Armenii?|Erywań|Baku|Tbilisi|Giumri
+Geografia|Jaka jest stolica Azerbejdżanu?|Baku|Erywań|Gandża|Tbilisi
+Geografia|Jaka jest stolica Pakistanu?|Islamabad|Karaczi|Lahaur|Kabul
+Geografia|Jaka jest stolica Malty?|Valletta|Sliema|Mdina|Nikozja
+Geografia|Jaka jest stolica Cypru?|Nikozja|Larnaka|Limassol|Pafos
+Geografia|Jaka jest stolica Albanii?|Tirana|Durrës|Skopje|Prisztina
+Geografia|Jaka jest stolica Senegalu?|Dakar|Bamako|Abidżan|Akra
+Geografia|Jaka jest stolica Ghany?|Akra|Lagos|Lomé|Kumasi
+Geografia|Jak nazywa się najwyższy szczyt Karpat?|Gerlach|Rysy|Łomnica|Krywań
+Geografia|Jak nazywa się najwyższy szczyt Beskidów w Polsce?|Babia Góra|Pilsko|Skrzyczne|Turbacz
+Geografia|Jak nazywa się najwyższy szczyt Gorców?|Turbacz|Lubań|Mogielica|Radziejowa
+Geografia|Jak nazywa się najwyższy szczyt Gór Świętokrzyskich?|Łysica|Łysa Góra|Telegraf|Ślęża
+Geografia|Nad jaką rzeką leży Lublin?|Bystrzyca|Wieprz|Bug|Wisła
+Geografia|Nad jaką rzeką leży Olsztyn?|Łyna|Pasłęka|Drwęca|Pisa
+Geografia|Nad jaką rzeką leży Praga?|Wełtawa|Łaba|Dunaj|Morawa
+Geografia|Nad jakim jeziorem leży Genewa?|Lemańskim|Bodeńskim|Garda|Zuryskim
+Geografia|Jaki kraj ma dostęp do morza przez Zatokę Gdańską oprócz Polski?|Rosja|Litwa|Szwecja|Niemcy
+Geografia|W jakim kraju leży miasto Marrakesz?|W Maroku|W Tunezji|W Algierii|W Egipcie
+Historia Polski|W którym roku koronowano Bolesława Chrobrego na króla?|1025|1000|1018|1038
+Historia Polski|Pod jakim miastem zginął w 1444 roku król Władysław III?|Pod Warną|Pod Belgradem|Pod Mohaczem|Pod Chocimiem
+Historia Polski|Kto złożył hołd lenny Zygmuntowi Staremu w 1525 roku?|Albrecht Hohenzollern|Fryderyk Wielki|Ulrich von Jungingen|Fryderyk Wilhelm
+Historia Polski|W którym roku odbył się hołd pruski?|1525|1466|1569|1410
+Historia Polski|Który biskup krakowski zginął z rozkazu Bolesława Śmiałego?|Stanisław ze Szczepanowa|Zbigniew Oleśnicki|Wincenty Kadłubek|Wojciech Sławnikowic
+Historia Polski|W którym roku odbyła się bitwa pod Płowcami?|1331|1320|1343|1410
+Historia Polski|Jak nazywała się pierwsza w Polsce władza centralna oświaty z 1773 roku?|Komisja Edukacji Narodowej|Rada Nieustająca|Szkoła Rycerska|Collegium Nobilium
+Historia Polski|W którym roku odbył się I rozbiór Polski?|1772|1768|1793|1795
+Historia Polski|W której bitwie z 4 kwietnia 1794 roku wsławili się kosynierzy?|Pod Racławicami|Pod Maciejowicami|Pod Szczekocinami|Pod Dubienką
+Historia Polski|Kto dowodził jako ostatni dyktator powstaniem styczniowym?|Romuald Traugutt|Ludwik Mierosławski|Marian Langiewicz|Piotr Wysocki
+Historia Polski|Kto poprowadził podchorążych na Belweder w listopadzie 1830 roku?|Piotr Wysocki|Józef Chłopicki|Józef Bem|Jan Skrzynecki
+Historia Polski|Który polski generał był bohaterem Polski, Węgier i Turcji?|Józef Bem|Henryk Dembiński|Jarosław Dąbrowski|Ignacy Prądzyński
+Historia Polski|W którym roku odbyła się bitwa pod Olszynką Grochowską?|1831|1830|1863|1794
+Historia Polski|Jak nazywało się ostatnie powstanie śląskie z najważniejszą bitwą o Górę św. Anny?|Trzecie|Pierwsze|Drugie|Czwarte
+Historia Polski|W którym roku wybuchło zwycięskie powstanie wielkopolskie?|1918|1919|1920|1921
+Historia Polski|Jak nazywał się traktat z 1921 roku kończący wojnę polsko-bolszewicką?|Ryski|Wersalski|Brzeski|Lozański
+Historia Polski|Kto zabił prezydenta Gabriela Narutowicza?|Eligiusz Niewiadomski|Walery Sławek|Ignacy Hryniewiecki|Leon Czolgosz
+Historia Polski|Kto dokonał reformy walutowej i wprowadził złotego w 1924 roku?|Władysław Grabski|Eugeniusz Kwiatkowski|Wincenty Witos|Leszek Balcerowicz
+Historia Polski|Kto był ministrem odpowiedzialnym za budowę Gdyni i COP?|Eugeniusz Kwiatkowski|Władysław Grabski|Józef Beck|Felicjan Sławoj Składkowski
+Historia Polski|Kto był polskim ministrem spraw zagranicznych w 1939 roku?|Józef Beck|August Zaleski|Roman Dmowski|Edward Raczyński
+Historia Polski|Kto dał się dobrowolnie uwięzić w Auschwitz i napisał o nim raport?|Witold Pilecki|Jan Karski|Kazimierz Leski|August Fieldorf
+Historia Polski|Który kurier przekazał Zachodowi wieści o zagładzie Żydów?|Jan Karski|Witold Pilecki|Jan Nowak-Jeziorański|Kazimierz Moczarski
+Historia świata|Który car założył Petersburg?|Piotr I Wielki|Iwan Groźny|Aleksander I|Mikołaj I
+Historia świata|W którym roku wybuchła wojna w Korei?|1950|1945|1953|1961
+Historia świata|W której bitwie w 732 roku Karol Młot zatrzymał Arabów?|Pod Poitiers|Pod Hastings|Pod Azincourt|Pod Lepanto
+Historia świata|W którym roku koronowano Karola Wielkiego na cesarza?|800|732|843|962
+Historia świata|Jaki traktat z 843 roku podzielił państwo Karolingów?|W Verdun|W Tordesillas|W Wersalu|W Utrechcie
+Historia świata|Jaki traktat z 1494 roku podzielił świat między Hiszpanię i Portugalię?|W Tordesillas|W Verdun|W Utrechcie|W Saragossie
+Historia świata|Jak nazywała się wojna Anglii z Francją z lat 1337–1453?|Stuletnia|Trzydziestoletnia|Dwóch Róż|Siedmioletnia
+Historia świata|Jaki prawodawca z Babilonu wydał słynny kodeks?|Hammurabi|Nabuchodonozor|Gilgamesz|Cyrus
+Historia świata|Kto był twórcą Imperium Mongolskiego?|Czyngis-chan|Kubilaj-chan|Tamerlan|Attyla
+Historia świata|Kto był pierwszym kanclerzem RFN?|Konrad Adenauer|Willy Brandt|Helmut Kohl|Ludwig Erhard
+Historia świata|Kto był przywódcą Kambodży odpowiedzialnym za ludobójstwo Czerwonych Khmerów?|Pol Pot|Ho Chi Minh|Mao Zedong|Kim Ir Sen
+Historia świata|W którym roku wybuchła hiszpańska wojna domowa?|1936|1931|1939|1933
+Historia świata|Kto rządził Hiszpanią jako dyktator do 1975 roku?|Francisco Franco|António Salazar|Augusto Pinochet|Juan Perón
+Historia świata|Kto przeprowadził zamach stanu w Chile w 1973 roku?|Augusto Pinochet|Salvador Allende|Juan Perón|Fidel Castro
+Historia świata|Jak nazywał się marsz Mao Zedonga i komunistów z lat 1934–1935?|Długi Marsz|Wielki Skok|Czerwony Szlak|Marsz Tysiąca
+Historia świata|W którym roku proklamowano Chińską Republikę Ludową?|1949|1945|1937|1953
+Historia świata|Jaka operacja oznaczała niemiecki atak na ZSRR w 1941 roku?|Barbarossa|Lew Morski|Overlord|Cytadela
+Historia świata|Kto był feldmarszałkiem zwanym Lisem Pustyni?|Erwin Rommel|Heinz Guderian|Erich von Manstein|Friedrich Paulus
+Historia świata|Kto jako pierwszy dotarł do bieguna południowego w 1911 roku?|Roald Amundsen|Robert Scott|Ernest Shackleton|Robert Peary
+Historia świata|Kto pierwszy samotnie przeleciał bez lądowania Atlantyk w 1927 roku?|Charles Lindbergh|Amelia Earhart|Louis Blériot|Howard Hughes
+Historia świata|Jaki lud zbudował miasto Chichén Itzá?|Majowie|Inkowie|Aztekowie|Olmekowie
+Piłka nożna|Jaki kraj wygrał mundial w 1966 roku?|Anglia|RFN|Portugalia|Brazylia
+Piłka nożna|Jaki kraj wygrał mundial w 1974 roku?|RFN|Holandia|Polska|Brazylia
+Piłka nożna|W jakim kraju odbył się mundial w 1986 roku?|W Meksyku|W Argentynie|W Hiszpanii|We Włoszech
+Piłka nożna|W jakim kraju odbył się mundial w 1994 roku?|W USA|W Meksyku|We Francji|We Włoszech
+Piłka nożna|Kto przestrzelił decydujący rzut karny w finale mundialu w 1994 roku?|Roberto Baggio|Franco Baresi|Paolo Maldini|Daniele Massaro
+Piłka nożna|Kto strzelił zwycięskiego gola w finale mundialu w 2010 roku?|Andrés Iniesta|David Villa|Xavi Hernández|Fernando Torres
+Piłka nożna|Kto strzelił gola na wagę mistrzostwa świata w finale w 2014 roku?|Mario Götze|Thomas Müller|Miroslav Klose|Toni Kroos
+Piłka nożna|Kto był trenerem reprezentacji Polski na mundialu w 2002 roku?|Jerzy Engel|Janusz Wójcik|Zbigniew Boniek|Paweł Janas
+Piłka nożna|Kto był selekcjonerem Polski na Euro 2008?|Leo Beenhakker|Franciszek Smuda|Paweł Janas|Stefan Majewski
+Piłka nożna|Kto był selekcjonerem Polski na Euro 2012?|Franciszek Smuda|Leo Beenhakker|Waldemar Fornalik|Adam Nawałka
+Piłka nożna|Kto był selekcjonerem Polski na mundialu w Katarze?|Czesław Michniewicz|Paulo Sousa|Jerzy Brzęczek|Fernando Santos
+Piłka nożna|Z kim Polska przegrała w karnych w ćwierćfinale Euro 2016?|Z Portugalią|Z Niemcami|Ze Szwajcarią|Z Francją
+Piłka nożna|Kto strzelił gola dla Polski w meczu z Grecją na otwarcie Euro 2012?|Robert Lewandowski|Jakub Błaszczykowski|Ludovic Obraniak|Kamil Grosicki
+Piłka nożna|Który naturalizowany Nigeryjczyk strzelał gole dla Polski w eliminacjach mundialu 2002?|Emmanuel Olisadebe|Roger Guerreiro|Thiago Cionek|Damien Perquis
+Piłka nożna|Kto trzykrotnie zdobył Złotą Piłkę w latach 1983–1985?|Michel Platini|Diego Maradona|Karl-Heinz Rummenigge|Marco van Basten
+Piłka nożna|Jaki polski klub grał w Lidze Mistrzów w sezonie 2016/17?|Legia Warszawa|Lech Poznań|Wisła Kraków|Piast Gliwice
+Piłka nożna|Jakie dwa polskie kluby grały w fazie grupowej Ligi Mistrzów w latach 90.?|Legia i Widzew|Lech i Wisła|Ruch i Górnik|Legia i Lech
+Piłka nożna|W którym roku Górnik Zabrze grał w finale Pucharu Zdobywców Pucharów?|1970|1965|1975|1982
+Piłka nożna|Kto wygrał z Milanem finał Ligi Mistrzów w 2005 roku, choć przegrywał 0:3?|Liverpool|Chelsea|Real Madryt|FC Porto
+Piłka nożna|Z którym klubem José Mourinho wygrał Ligę Mistrzów w 2004 roku?|FC Porto|Chelsea|Inter Mediolan|Real Madryt
+Piłka nożna|Jaki bramkarz był kapitanem Hiszpanii na mundialu w 2010 roku?|Iker Casillas|Víctor Valdés|Pepe Reina|David de Gea
+Piłka nożna|Który Polak grał w Bayernie Monachium przed Robertem Lewandowskim?|Sławomir Wojciechowski|Łukasz Piszczek|Jakub Błaszczykowski|Euzebiusz Smolarek
+Sport|W jakim stylu Otylia Jędrzejczak zdobyła złoto w Atenach na 200 m?|Motylkowym|Dowolnym|Grzbietowym|Klasycznym
+Sport|W jakiej dyscyplinie Maja Włoszczowska zdobywała medale olimpijskie?|Kolarstwo górskie|Kolarstwo torowe|Wioślarstwo|Kajakarstwo
+Sport|Kto zdobył dla Polski złoto w biegu narciarskim na 30 km w Vancouver?|Justyna Kowalczyk|Sylwia Jaśkowiec|Józef Łuszczek|Kornelia Kubińska
+Sport|Jaki łyżwiarz zdobył złoto dla Polski w Soczi na 1500 m o 0,003 sekundy?|Zbigniew Bródka|Konrad Niedźwiedzki|Jan Szymański|Paweł Zygmunt
+Sport|Które miasto było gospodarzem igrzysk w 1936 roku?|Berlin|Paryż|Amsterdam|Los Angeles
+Sport|Który Amerykanin zdobył cztery złota na igrzyskach w 1936 roku?|Jesse Owens|Carl Lewis|Bob Beamon|Jim Thorpe
+Sport|Jaki polski kolarz wygrał mistrzostwo świata zawodowców w 2014 roku?|Michał Kwiatkowski|Rafał Majka|Zenon Jaskuła|Lech Piasecki
+Sport|Który polski kolarz stanął na podium Tour de France w 1993 roku?|Zenon Jaskuła|Rafał Majka|Czesław Lang|Ryszard Szurkowski
+Sport|Kto zdobył w 2008 roku dla Polski złoto w gimnastyce, w skoku przez konia?|Leszek Blanik|Andrzej Szajna|Marian Pieczka|Roman Kulesza
+Sport|Jaki kraj wygrał mistrzostwa świata siatkarzy w 2014 roku?|Polska|Brazylia|Niemcy|Rosja
+Sport|Kto był trenerem polskich siatkarzy, mistrzów świata z 2018 roku?|Vital Heynen|Stéphane Antiga|Andrea Anastasi|Raúl Lozano
+Sport|Kto był trenerem polskich siatkarzy, mistrzów świata z 2014 roku?|Stéphane Antiga|Vital Heynen|Raúl Lozano|Daniel Castellani
+Sport|Jaki polski żużlowiec ma na koncie wiele tytułów mistrza świata zdobywanych od 2019 roku?|Bartosz Zmarzlik|Tomasz Gollob|Jerzy Szczakiel|Jarosław Hampel
+Sport|Kto został pierwszym polskim mistrzem świata na żużlu w 1973 roku?|Jerzy Szczakiel|Tomasz Gollob|Edward Jancarz|Zenon Plech
+Sport|Jakie imię nosiła siostra Venus Williams, także tenisistka?|Serena|Naomi|Coco|Sloane
+Sport|Który zespół F1 zatrudniał Roberta Kubicę w 2010 roku?|Renault|BMW Sauber|Williams|Ferrari
+Sport|Który kierowca zginął na torze Imola w 1994 roku?|Ayrton Senna|Alain Prost|Niki Lauda|Gilles Villeneuve
+Sport|W jakim kraju urodził się Ayrton Senna?|W Brazylii|W Portugalii|W Argentynie|W Hiszpanii
+Sport|Na jakim torze F1 jeździ się Grand Prix Wielkiej Brytanii?|Silverstone|Monza|Suzuka|Hockenheim
+Sport|Na jakim torze F1 odbywa się Grand Prix Włoch?|Monza|Mugello|Suzuka|Spa
+Sport|Jak nazywa się obrona szachowa zaczynająca się od 1.e4 c5?|Sycylijska|Francuska|Skandynawska|Królewska
+Sport|Ilu zawodników jednej drużyny gra w rugby union na boisku?|15|13|11|7
+Muzyka|Kto był pierwszym wokalistą Black Sabbath?|Ozzy Osbourne|Ronnie James Dio|Ian Gillan|Rob Halford
+Muzyka|Kto był wokalistą Joy Division?|Ian Curtis|Bernard Sumner|Robert Smith|Morrissey
+Muzyka|Kto założył Pink Floyd i odszedł w 1968 roku z powodu choroby?|Syd Barrett|David Gilmour|Roger Waters|Nick Mason
+Muzyka|Który zespół nagrał album „OK Computer”?|Radiohead|Muse|Coldplay|Blur
+Muzyka|Który zespół nagrał album „Rumours”?|Fleetwood Mac|Eagles|Genesis|The Police
+Muzyka|Który zespół nagrał album „The Joshua Tree”?|U2|Simple Minds|R.E.M.|INXS
+Muzyka|Kto nagrał album „Ziggy Stardust”?|David Bowie|Marc Bolan|Lou Reed|Iggy Pop
+Muzyka|Kto nagrał album „Back to Black”?|Amy Winehouse|Adele|Duffy|Lily Allen
+Muzyka|Kto był basistą The Beatles?|Paul McCartney|George Harrison|John Lennon|Ringo Starr
+Muzyka|Kto nagrał „Born in the U.S.A.”?|Bruce Springsteen|Bob Dylan|Tom Petty|Billy Joel
+Muzyka|Który muzyk dostał literacką Nagrodę Nobla w 2016 roku?|Bob Dylan|Leonard Cohen|Nick Cave|Paul Simon
+Muzyka|Jaki polski raper był członkiem Paktofoniki i zginął w 2000 roku?|Magik|Rahim|Fokus|Peja
+Muzyka|Jaki film opowiada historię Paktofoniki?|Jesteś Bogiem|Skazany na bluesa|Blokersi|Sala samobójców
+Muzyka|Z jakiego miasta pochodzi Paktofonika?|Z Katowic|Z Poznania|Z Warszawy|Z Kielc
+Muzyka|Z jakiego miasta pochodzi zespół Kombi?|Z Gdańska|Z Wrocławia|Z Lublina|Z Łodzi
+Muzyka|Z jakiego miasta pochodzi Peja i Slums Attack?|Z Poznania|Z Katowic|Z Gdyni|Z Łodzi
+Muzyka|Kto skomponował „Cztery ostatnie pieśni” i „Tako rzecze Zaratustra”?|Richard Strauss|Johann Strauss|Richard Wagner|Gustav Mahler
+Muzyka|Kto skomponował cykl oper „Pierścień Nibelunga”?|Richard Wagner|Richard Strauss|Giuseppe Verdi|Johannes Brahms
+Muzyka|Kto skomponował „Święto wiosny”?|Igor Strawiński|Piotr Czajkowski|Siergiej Rachmaninow|Claude Debussy
+Muzyka|Kto skomponował „Cyrulika sewilskiego”?|Gioachino Rossini|Giuseppe Verdi|Giacomo Puccini|Vincenzo Bellini
+Muzyka|Kto skomponował operę „Tosca”?|Giacomo Puccini|Giuseppe Verdi|Gioachino Rossini|Ruggero Leoncavallo
+Muzyka|Kto skomponował „Planety”?|Gustav Holst|Edward Elgar|Benjamin Britten|Henry Purcell
+Film i seriale|Kto zagrał Tony’ego Soprano?|James Gandolfini|Steve Buscemi|Joe Pesci|Michael Imperioli
+Film i seriale|Kto zagrał Tony’ego Montanę w „Człowieku z blizną”?|Al Pacino|Robert De Niro|Andy Garcia|Joe Pesci
+Film i seriale|Kto zagrał Travisa Bickle’a w „Taksówkarzu”?|Robert De Niro|Al Pacino|Harvey Keitel|Jack Nicholson
+Film i seriale|Kto zagrał główną rolę w „Locie nad kukułczym gniazdem”?|Jack Nicholson|Dustin Hoffman|Robert Redford|Paul Newman
+Film i seriale|Kto wyreżyserował „Lot nad kukułczym gniazdem”?|Miloš Forman|Roman Polański|Sidney Lumet|Mike Nichols
+Film i seriale|Kto wyreżyserował „Łowcę androidów”?|Ridley Scott|George Lucas|James Cameron|Steven Spielberg
+Film i seriale|Kto wyreżyserował „Dobry zły i brzydki”?|Sergio Leone|Clint Eastwood|Sergio Corbucci|John Ford
+Film i seriale|Kto skomponował muzykę do „Dobry zły i brzydki”?|Ennio Morricone|Nino Rota|Hans Zimmer|John Barry
+Film i seriale|Kto skomponował muzykę do „Króla Lwa” i „Gladiatora”?|Hans Zimmer|John Williams|Howard Shore|James Horner
+Film i seriale|Kto wyreżyserował „Ziemię obiecaną” z 1974 roku?|Andrzej Wajda|Jerzy Hoffman|Jerzy Kawalerowicz|Wojciech Has
+Film i seriale|Kto wyreżyserował „Ogniem i mieczem” z 1999 roku?|Jerzy Hoffman|Andrzej Wajda|Filip Bajon|Jerzy Antczak
+Film i seriale|Kto zagrał Bohuna w „Ogniem i mieczem”?|Aleksandr Domogarow|Michał Żebrowski|Bohdan Stupka|Zbigniew Zamachowski
+Film i seriale|Kto wyreżyserował „Noce i dnie”?|Jerzy Antczak|Jerzy Hoffman|Andrzej Wajda|Kazimierz Kutz
+Film i seriale|Kto wyreżyserował „Sól ziemi czarnej” o powstaniu śląskim?|Kazimierz Kutz|Andrzej Munk|Janusz Zaorski|Krzysztof Zanussi
+Film i seriale|Kto wyreżyserował „Boże Ciało” z 2019 roku?|Jan Komasa|Wojciech Smarzowski|Paweł Pawlikowski|Małgorzata Szumowska
+Film i seriale|Kto wyreżyserował „Parasite”?|Bong Joon-ho|Park Chan-wook|Ang Lee|Wong Kar-wai
+Film i seriale|Jaki film dostał Oscara dla najlepszego filmu za rok 1994?|Forrest Gump|Pulp Fiction|Skazani na Shawshank|Król Lew
+Film i seriale|Który film Spielberga dostał siedem Oscarów, w tym za najlepszy film?|Lista Schindlera|Szeregowiec Ryan|Szczęki|Monachium
+Film i seriale|Kto zagrał Oskara Schindlera?|Liam Neeson|Ralph Fiennes|Ben Kingsley|Daniel Day-Lewis
+Film i seriale|Kto zagrał Władysława Szpilmana w „Pianiście”?|Adrien Brody|Thomas Kretschmann|Daniel Craig|Jude Law
+Film i seriale|Który aktor zagrał Jamesa Bonda w „Casino Royale” z 2006 roku?|Daniel Craig|Pierce Brosnan|Timothy Dalton|Roger Moore
+Film i seriale|Kto był pierwszym odtwórcą Jamesa Bonda w kinowej serii?|Sean Connery|Roger Moore|George Lazenby|David Niven
+Gry komputerowe|W którym roku wydano GTA: San Andreas?|2004|2002|2006|2001
+Gry komputerowe|W którym roku wydano GTA V po raz pierwszy?|2013|2011|2015|2010
+Gry komputerowe|W którym roku wydano „Diablo II”?|2000|1998|1996|2003
+Gry komputerowe|W którym roku wydano pierwszego „Half-Life’a”?|1998|1996|2000|2004
+Gry komputerowe|W którym roku wydano „Heroes of Might and Magic III”?|1999|1996|2001|2002
+Gry komputerowe|Jaka frakcja z „Heroes III” ma w mieście Anioły?|Zamek|Nekropolis|Inferno|Bastion
+Gry komputerowe|Jaka frakcja z „Heroes III” ma czarne i czerwone smoki?|Loch|Nekropolis|Forteca|Cytadela
+Gry komputerowe|Jak nazywa się kraina z „Heroes III”?|Erathia|Azeroth|Tamriel|Faerûn
+Gry komputerowe|Jak nazywa się kraina, w której leży Skyrim, czyli cały kontynent serii?|Tamriel|Azeroth|Thedas|Hyrule
+Gry komputerowe|Jak nazywa się królestwo z serii „The Legend of Zelda”?|Hyrule|Termina|Ivalice|Lordran
+Gry komputerowe|Kto jest głównym przeciwnikiem Linka w serii „The Legend of Zelda”?|Ganon|Bowser|Sephiroth|Ridley
+Gry komputerowe|Kto jest głównym antagonistą „Final Fantasy VII”?|Sephiroth|Kefka|Kuja|Seymour
+Gry komputerowe|Jaka firma stworzyła konsolę Mega Drive?|Sega|Nintendo|Atari|NEC
+Gry komputerowe|Jaka polska firma stworzyła „Call of Juarez” i „Dead Island”?|Techland|People Can Fly|CI Games|Reality Pump
+Gry komputerowe|Jakie polskie studio stworzyło „Painkillera” i „Bulletstorm”?|People Can Fly|Techland|11 bit studios|The Farm 51
+Gry komputerowe|Jakie polskie studio stworzyło serię „Snajper: Duch wojownika”?|CI Games|Techland|Bloober Team|Flying Wild Hog
+Gry komputerowe|Jakie polskie studio stworzyło „Layers of Fear” i remake „Silent Hill 2”?|Bloober Team|The Farm 51|Techland|Reality Pump
+Gry komputerowe|Jak nazywa się miasto z horroru, w którym słychać syreny i wszędzie jest mgła?|Silent Hill|Raccoon City|Arkham|Rapture
+Gry komputerowe|W jakim mieście zaczyna się epidemia w „Resident Evil 2”?|Raccoon City|Silent Hill|Liberty City|City 17
+Gry komputerowe|Jak nazywa się korporacja z serii „Resident Evil”?|Umbrella|Abstergo|Shinra|Aperture
+Gry komputerowe|Jak nazywa się korporacja z „Assassin’s Creed”, przykrywka templariuszy?|Abstergo|Umbrella|Arasaka|Black Mesa
+Gry komputerowe|Kto w „Cyberpunku 2077” użyczył twarzy Johnny’emu Silverhandowi?|Keanu Reeves|Idris Elba|Norman Reedus|Mads Mikkelsen
+Nauka|Jaki pierwiastek ma symbol Mg?|Magnez|Mangan|Molibden|Rtęć
+Nauka|Jaki pierwiastek ma symbol Mn?|Mangan|Magnez|Molibden|Mendelew
+Nauka|Jaki pierwiastek ma symbol Si?|Krzem|Siarka|Srebro|Selen
+Nauka|Jaki pierwiastek ma symbol P?|Fosfor|Potas|Platyna|Pallad
+Nauka|Jaki pierwiastek ma symbol Pt?|Platyna|Pluton|Pallad|Polon
+Nauka|Jaki pierwiastek ma symbol U?|Uran|Wanad|Tor|Neptun
+Nauka|Jaki metal jest ciekły w temperaturze pokojowej?|Rtęć|Ołów|Cyna|Cynk
+Nauka|Z jakiego pierwiastka zbudowany jest diament?|Z węgla|Z krzemu|Z glinu|Z boru
+Nauka|Jaki jest najtwardszy minerał w skali Mohsa?|Diament|Korund|Topaz|Kwarc
+Nauka|Jaki jest najbardziej miękki minerał w skali Mohsa?|Talk|Gips|Kalcyt|Fluoryt
+Nauka|Kto odkrył promieniowanie X?|Wilhelm Röntgen|Henri Becquerel|Ernest Rutherford|Max Planck
+Nauka|Kto odkrył cztery największe księżyce Jowisza?|Galileusz|Johannes Kepler|Mikołaj Kopernik|Isaac Newton
+Nauka|Kto sformułował trzy prawa ruchu planet?|Johannes Kepler|Tycho Brahe|Galileusz|Isaac Newton
+Nauka|Kto opracował pierwszą szczepionkę przeciw ospie?|Edward Jenner|Ludwik Pasteur|Robert Koch|Alexander Fleming
+Nauka|Kto opracował szczepionkę przeciw wściekliźnie?|Ludwik Pasteur|Edward Jenner|Robert Koch|Jonas Salk
+Nauka|Kto odkrył prątki gruźlicy?|Robert Koch|Ludwik Pasteur|Paul Ehrlich|Joseph Lister
+Nauka|Kto złamał kod Enigmy jako pierwszy razem z Różyckim i Zygalskim?|Marian Rejewski|Alan Turing|Stefan Banach|Jan Czochralski
+Nauka|Jaki księżyc jest największym satelitą Saturna?|Tytan|Europa|Tryton|Enceladus
+Nauka|Jak nazywa się obszar wokół czarnej dziury, z którego nic nie ucieka?|Horyzont zdarzeń|Pas Kuipera|Obłok Oorta|Strefa Roche’a
+Nauka|W którym roku Pluton przestał być uznawany za planetę?|2006|2000|2010|1999
+Nauka|Ile wynosi w przybliżeniu przyspieszenie ziemskie w m/s²?|9.81|8.91|10.81|6.67
+Nauka|Jaka część komórki wytwarza energię?|Mitochondrium|Jądro|Rybosom|Wakuola
+Przyroda|Jak nazywa się samiec wilka?|Basior|Wadera|Odyniec|Ogar
+Przyroda|Jak nazywa się młode łosia?|Łoszak|Warchlak|Cielak|Koźlak
+Przyroda|Jak myśliwi nazywają ogon zająca?|Omyk|Kita|Kwiat|Polano
+Przyroda|Jak myśliwi nazywają uszy zająca?|Słuchy|Łyżki|Radary|Omyki
+Przyroda|Jaki jest najcięższy ssak lądowy Europy?|Żubr|Łoś|Niedźwiedź brunatny|Jeleń szlachetny
+Przyroda|W jakim rejonie Polski żyją dziko niedźwiedzie brunatne?|W Bieszczadach|Na Mazurach|W Borach Tucholskich|W Sudetach
+Przyroda|Jaki park narodowy ma w godle łosia?|Kampinoski|Tatrzański|Woliński|Ojcowski
+Przyroda|Jaki jest najmniejszy polski park narodowy?|Ojcowski|Pieniński|Babiogórski|Świętokrzyski
+Przyroda|Jaki jest największy polski park narodowy?|Biebrzański|Kampinoski|Bieszczadzki|Tatrzański
+Przyroda|Jaki park narodowy słynie z ruchomych wydm koło Łeby?|Słowiński|Woliński|Drawieński|Kampinoski
+Przyroda|Jaki ssak ma łuski i zwija się w kulę?|Łuskowiec|Leniwiec|Mrówkojad|Aardwark
+Przyroda|Jaki ptak nie wysiaduje w gnieździe, tylko trzyma jajo na stopach?|Pingwin cesarski|Struś|Kukułka|Emu
+Przyroda|Jaka małpa ma niebiesko-czerwony pysk?|Mandryl|Gibon|Makak|Kapucynka
+Przyroda|Jaki jest największy drapieżnik lądowy świata?|Niedźwiedź polarny|Tygrys syberyjski|Lew|Wilk
+Przyroda|Jak nazywa się największa jaszczurka świata?|Waran z Komodo|Legwan zielony|Heloderma arizońska|Agama brodata
+Przyroda|Jak nazywa się okres geologiczny między triasem a kredą?|Jura|Perm|Dewon|Kambr
+Przyroda|Jaki wiatr wieje w Tatrach, ciepły i porywisty?|Halny|Monsun|Mistral|Bryza
+Przyroda|Jak nazywa się regularne obniżanie się poziomu morza, które odsłania dno?|Odpływ|Sztorm|Bryza|Prąd morski
+Przyroda|Jaka roślina jest najszybciej rosnącą na świecie?|Bambus|Topola|Kukurydza|Winorośl
+Przyroda|Jaki kwiat jest symbolem Holandii?|Tulipan|Róża|Lilia|Goździk
+Przyroda|Jaki jest najwyższy gatunek drzewa świata?|Sekwoja wieczniezielona|Eukaliptus królewski|Dąb szypułkowy|Baobab afrykański
+Przyroda|Jak nazywa się najsłynniejszy dąb w Polsce spod Kielc?|Bartek|Lech|Chrobry|Rus
+Język polski|Co oznacza słowo „adwersarz”?|Przeciwnik|Prawnik|Przyjaciel|Doradca
+Język polski|Co oznacza słowo „kuriozalny”?|Dziwaczny|Ciekawski|Leczniczy|Ostrożny
+Język polski|Co oznacza słowo „enigmatyczny”?|Zagadkowy|Energiczny|Nudny|Zwyczajny
+Język polski|Co oznacza słowo „pejoratywny”?|O ujemnym zabarwieniu|O podwójnym znaczeniu|Przestarzały|Żartobliwy
+Język polski|Co oznacza słowo „indolencja”?|Nieudolność|Odurzenie|Niezależność|Ciekawość
+Język polski|Co oznacza słowo „eufemizm”?|Łagodniejsze określenie|Przekleństwo|Powtórzenie|Przysłowie
+Język polski|Co oznacza słowo „efemeryczny”?|Krótkotrwały|Wieczny|Kobiecy|Skuteczny
+Język polski|Co oznacza słowo „malkontent”?|Wieczny niezadowolony|Zły malarz|Człowiek szczęśliwy|Bogacz
+Język polski|Co znaczy „pyrrusowe zwycięstwo”?|Okupione zbyt dużymi stratami|Łatwe i szybkie|Odniesione podstępem|Niesprawiedliwie przyznane
+Język polski|Co znaczy „puszka Pandory”?|Źródło nieszczęść|Skarb|Konserwa|Tajemnica handlowa
+Język polski|Co znaczy „węzeł gordyjski”?|Bardzo trudny problem|Rodzaj krawata|Małżeństwo|Silna przyjaźń
+Język polski|Co znaczy „stajnia Augiasza”?|Miejsce skrajnie zaniedbane|Hodowla koni|Bogaty dom|Drużyna wyścigowa
+Język polski|Kto jest bohaterem „Lalki” zakochanym w Izabeli Łęckiej?|Stanisław Wokulski|Ignacy Rzecki|Julian Ochocki|Kazimierz Starski
+Język polski|Kto jest głównym bohaterem „Przedwiośnia”?|Cezary Baryka|Tomasz Judym|Marcin Borowicz|Stanisław Wokulski
+Język polski|Kto jest głównym bohaterem „Ludzi bezdomnych”?|Tomasz Judym|Cezary Baryka|Marcin Borowicz|Karol Borowiecki
+Język polski|Jak nazywał się ród, o którego zamek toczy się spór w „Panu Tadeuszu”?|Horeszkowie|Radziwiłłowie|Rejtanowie|Potoccy
+Język polski|Pod jakim imieniem zakonnym ukrywał się Jacek Soplica?|Robak|Ambroży|Piotr|Mateusz
+Język polski|Kto był rywalem Cześnika w „Zemście”?|Rejent Milczek|Papkin|Podstolina|Dyndalski
+Język polski|W jakiej wsi dzieje się akcja „Chłopów”?|W Lipcach|W Bronowicach|W Soplicowie|W Korczynie
+Język polski|W jakiej miejscowości dzieje się „Wesele” Wyspiańskiego?|W Bronowicach|W Lipcach|W Zakopanem|W Nałęczowie
+Język polski|Czyje wesele zainspirowało Wyspiańskiego?|Lucjana Rydla|Włodzimierza Tetmajera|Kazimierza Tetmajera|Jana Kasprowicza
+Język polski|Kto napisał „Boską komedię”?|Dante Alighieri|Francesco Petrarca|Giovanni Boccaccio|Torquato Tasso
+Kuchnia|Jaki koktajl składa się z rumu, mięty, limonki, cukru i wody gazowanej?|Mojito|Daiquiri|Margarita|Cosmopolitan
+Kuchnia|Jaki koktajl składa się z tequili, likieru pomarańczowego i soku z limonki?|Margarita|Mojito|Martini|Negroni
+Kuchnia|Jaki koktajl składa się z ginu, campari i słodkiego wermutu?|Negroni|Martini|Manhattan|Boulevardier
+Kuchnia|Jaki koktajl składa się z prosecco i Aperolu?|Spritz|Bellini|Mimoza|Kir
+Kuchnia|Jakim ciastem przekłada się baklawę?|Filo|Francuskim|Drożdżowym|Kruchym
+Kuchnia|Z jakiego kraju pochodzi pastel de nata?|Z Portugalii|Z Hiszpanii|Z Brazylii|Z Włoch
+Kuchnia|Z jakiego kraju pochodzi tort Sachera?|Z Austrii|Z Niemiec|Ze Szwajcarii|Z Węgier
+Kuchnia|Z jakiego kraju pochodzi haggis?|Ze Szkocji|Z Irlandii|Z Walii|Z Norwegii
+Kuchnia|Z jakiego kraju pochodzi poutine z frytek i sera?|Z Kanady|Z USA|Z Belgii|Z Francji
+Kuchnia|Z jakiego kraju pochodzi chaczapuri?|Z Gruzji|Z Armenii|Z Turcji|Z Rosji
+Kuchnia|Z jakiego kraju pochodzi ceviche?|Z Peru|Z Meksyku|Z Argentyny|Z Kuby
+Kuchnia|Z jakiego kraju pochodzi musaka z bakłażanem i beszamelem?|Z Grecji|Z Włoch|Z Hiszpanii|Z Portugalii
+Kuchnia|Jaka przyprawa nadaje gulaszowi czerwony kolor?|Papryka|Kurkuma|Szafran|Imbir
+Kuchnia|Jak nazywa się wielkopolskie danie z ziemniaków i twarogu?|Pyry z gzikiem|Plyndze|Szare kluski|Parowańce
+Kuchnia|Jak nazywają się wielkopolskie placki ziemniaczane?|Plyndze|Pyzy|Szagówki|Moskole
+Kuchnia|Jak nazywa się góralska zupa z kiszonej kapusty?|Kwaśnica|Krupnik|Żur|Zalewajka
+Kuchnia|Co tradycyjnie podaje się na Śląsku do rolady i klusek?|Modrą kapustę|Mizerię|Groszek z marchewką|Sałatkę grecką
+Kuchnia|Jak nazywa się zapiekany w brytfannie placek ziemniaczany z Podlasia?|Babka ziemniaczana|Kartacz|Pyza|Cebularz
+Kuchnia|Z czego robi się czerninę?|Z krwi kaczki|Z czarnej rzepy|Z jagód|Z grzybów
+Kuchnia|W jakim mieście wypieka się obwarzanki chronione w Unii Europejskiej?|W Krakowie|W Lublinie|W Poznaniu|W Toruniu
+Kuchnia|Jak nazywa się wino z Portugalii wzmacniane brandy?|Porto|Sherry|Marsala|Tokaj
+Kuchnia|Z jakiego kraju pochodzi wino tokaj?|Z Węgier|Z Austrii|Z Rumunii|Z Bułgarii
+Motoryzacja|Jaka marka wyprodukowała model Countach?|Lamborghini|Ferrari|Maserati|De Tomaso
+Motoryzacja|Jaka marka wyprodukowała model Testarossa?|Ferrari|Lamborghini|Alfa Romeo|Maserati
+Motoryzacja|Jaka marka wyprodukowała model Veyron?|Bugatti|Pagani|McLaren|Bentley
+Motoryzacja|Jaka marka wyprodukowała model Zonda?|Pagani|Lamborghini|Ferrari|Bugatti
+Motoryzacja|Jaka marka wyprodukowała kultowe GT-R zwane Godzillą?|Nissan|Toyota|Honda|Mazda
+Motoryzacja|Jaka marka wyprodukowała model Supra?|Toyota|Nissan|Mitsubishi|Honda
+Motoryzacja|Jaka marka stosowała silnik Wankla w modelu RX-7?|Mazda|Subaru|Honda|Nissan
+Motoryzacja|Jaki model auta był wehikułem czasu w „Powrocie do przyszłości”?|DeLorean|Mustang|Corvette|Pontiac
+Motoryzacja|Jaką marką jeździ James Bond w „Goldfingerze”?|Aston Martin|Jaguar|Bentley|Lotus
+Motoryzacja|Jaki samochód „mówił” w serialu „Nieustraszony”?|Pontiac Trans Am|Dodge Charger|Ford Mustang|Chevrolet Camaro
+Motoryzacja|Z jakiego kraju pochodzi motocyklowa marka KTM?|Z Austrii|Z Niemiec|Z Czech|Ze Szwecji
+Motoryzacja|Jaki polski motocykl produkowano w Świdniku?|WSK|Junak|Sokół|Osa
+Motoryzacja|Jaki polski motocykl miał czterosuwowy silnik 350 i powstawał w Szczecinie?|Junak|WSK|SHL|Komar
+Motoryzacja|Jak nazywał się pierwszy polski skuter produkowany w Warszawie?|Osa|Komar|Romet|Junak
+Motoryzacja|W jakim mieście produkowano autobusy Autosan?|W Sanoku|W Jelczu|W Lublinie|W Kielcach
+Motoryzacja|W jakiej miejscowości pod Poznaniem powstają autobusy Solaris?|W Bolechowie|W Swarzędzu|W Luboniu|W Kórniku
+Motoryzacja|Gdzie produkowano ciężarówki Star?|W Starachowicach|W Jelczu|W Lublinie|W Mielcu
+Motoryzacja|Co oznacza skrót SUV?|Sport Utility Vehicle|Super Urban Van|Speed Utility Van|Sport Universal Vehicle
+Motoryzacja|Jaki układ oczyszcza spaliny w aucie benzynowym?|Katalizator|Gaźnik|Intercooler|Tłumik drgań
+Motoryzacja|Co robi turbosprężarka?|Tłoczy powietrze do silnika|Chłodzi olej|Ładuje akumulator|Obniża hałas
+Technologia|Ile cyfr ma system szesnastkowy?|16|10|8|60
+Technologia|Jaka liczba dziesiętna odpowiada binarnemu 1010?|10|8|12|5
+Technologia|Jaka liczba dziesiętna odpowiada szesnastkowemu FF?|255|256|128|15
+Technologia|Na jakim porcie działa domyślnie HTTPS?|443|80|22|21
+Technologia|Na jakim porcie działa domyślnie HTTP?|80|443|25|8000
+Technologia|Na jakim porcie działa domyślnie SSH?|22|21|80|443
+Technologia|Co oznacza skrót SQL?|Structured Query Language|Simple Question Language|System Quality Level|Standard Queue List
+Technologia|Co oznacza skrót API?|Application Programming Interface|Advanced Program Internet|Automatic Process Input|Applied Protocol Index
+Technologia|Co oznacza skrót CSS?|Cascading Style Sheets|Computer Style System|Creative Site Script|Coded Screen Style
+Technologia|Co oznacza skrót BIOS?|Basic Input Output System|Binary Integrated Operating Set|Base Internet Operating System|Built In Online Service
+Technologia|Co oznacza skrót IoT?|Internet of Things|Index of Technology|Input or Transfer|Internet over Telephone
+Technologia|Kto stworzył system kontroli wersji Git?|Linus Torvalds|Richard Stallman|Guido van Rossum|Ken Thompson
+Technologia|Jaka firma stworzyła język C# i platformę .NET?|Microsoft|Sun Microsystems|IBM|Oracle
+Technologia|Kto stworzył język JavaScript w Netscape?|Brendan Eich|James Gosling|Rasmus Lerdorf|Larry Wall
+Technologia|Kto stworzył język PHP?|Rasmus Lerdorf|Larry Wall|Brendan Eich|Guido van Rossum
+Technologia|Kto założył firmę Oracle?|Larry Ellison|Michael Dell|Andy Grove|Paul Allen
+Technologia|Kto był współzałożycielem Apple i konstruktorem komputera Apple I?|Steve Wozniak|Steve Ballmer|Paul Allen|Tim Cook
+Technologia|Kto razem z Sergeyem Brinem założył Google?|Larry Page|Eric Schmidt|Sundar Pichai|Larry Ellison
+Technologia|Kto był szefem Microsoftu po Billu Gatesie?|Steve Ballmer|Satya Nadella|Paul Allen|Steve Wozniak
+Technologia|W którym roku premierę miał Windows 95?|1995|1993|1998|1990
+Technologia|W którym roku powstał Facebook?|2004|2001|2006|2008
+Technologia|W którym roku powstał YouTube?|2005|2002|2007|2009
+Rozmaitości|Kto namalował „Straż nocną”?|Rembrandt|Johannes Vermeer|Frans Hals|Peter Paul Rubens
+Rozmaitości|Kto namalował „Dziewczynę z perłą”?|Johannes Vermeer|Rembrandt|Jan van Eyck|Frans Hals
+Rozmaitości|Kto namalował „Trwałość pamięci” z miękkimi zegarami?|Salvador Dalí|René Magritte|Joan Miró|Max Ernst
+Rozmaitości|Kto namalował „Pocałunek” ze złotymi płatkami?|Gustav Klimt|Egon Schiele|Alfons Mucha|Oskar Kokoschka
+Rozmaitości|Kto namalował „Ogród rozkoszy ziemskich”?|Hieronim Bosch|Pieter Bruegel|Albrecht Dürer|Jan van Eyck
+Rozmaitości|Kto namalował „Szkołę ateńską”?|Rafael Santi|Michał Anioł|Leonardo da Vinci|Tycjan
+Rozmaitości|Kto namalował „Wolność wiodącą lud na barykady”?|Eugène Delacroix|Jacques-Louis David|Théodore Géricault|Gustave Courbet
+Rozmaitości|Kto namalował „Babie lato”?|Józef Chełmoński|Jan Matejko|Wojciech Kossak|Jacek Malczewski
+Rozmaitości|Kto namalował „Pochodnie Nerona”?|Henryk Siemiradzki|Jan Matejko|Józef Brandt|Aleksander Gierymski
+Rozmaitości|Kto namalował „Żydówkę z pomarańczami”?|Aleksander Gierymski|Maksymilian Gierymski|Józef Chełmoński|Olga Boznańska
+Rozmaitości|Kto namalował „Dziewczynkę z chryzantemami”?|Olga Boznańska|Tamara Łempicka|Zofia Stryjeńska|Anna Bilińska
+Rozmaitości|Kto namalował „Kazanie Skargi” i „Rejtana”?|Jan Matejko|Wojciech Gerson|Józef Simmler|Artur Grottger
+Rozmaitości|Kto wyrzeźbił „Myśliciela”?|Auguste Rodin|Michał Anioł|Donatello|Constantin Brâncuși
+Rozmaitości|Kto wyrzeźbił „Dawida” stojącego we Florencji w Galerii Akademii?|Michał Anioł|Donatello|Gian Lorenzo Bernini|Auguste Rodin
+Rozmaitości|W jakim muzeum wisi „Mona Lisa”?|W Luwrze|W Prado|W Ermitażu|W Galerii Uffizi
+Rozmaitości|W jakim mieście znajduje się muzeum Prado?|W Madrycie|W Barcelonie|W Rzymie|W Lizbonie
+Rozmaitości|W jakim mieście znajduje się Hagia Sophia?|W Stambule|W Atenach|W Ankarze|W Jerozolimie
+Rozmaitości|W jakim mieście znajduje się Alhambra?|W Grenadzie|W Sewilli|W Kordobie|W Toledo
+Rozmaitości|W jakim kraju znajduje się Petra, miasto wykute w skale?|W Jordanii|W Egipcie|W Izraelu|W Syrii
+Rozmaitości|W jakim kraju znajduje się Angkor Wat?|W Kambodży|W Tajlandii|W Wietnamie|W Laosie
+Rozmaitości|W jakim kraju znajduje się Stonehenge?|W Anglii|W Irlandii|We Francji|W Szkocji
+Rozmaitości|Jaka jest waluta Izraela?|Szekel|Dinar|Funt|Rial

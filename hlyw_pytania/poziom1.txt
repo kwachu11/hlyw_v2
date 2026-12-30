@@ -209,3 +209,235 @@ Rozmaitości|Jaki kolor powstaje po zmieszaniu czerwonej i białej farby?|Różo
 Rozmaitości|Jaka jest waluta Stanów Zjednoczonych?|Dolar|Funt|Euro|Jen
 Rozmaitości|Jak nazywa się najbardziej znany obraz Leonarda da Vinci z tajemniczym uśmiechem?|Mona Lisa|Dama z gronostajem|Słoneczniki|Krzyk
 Rozmaitości|W jakim kraju stoi Statua Wolności?|W USA|We Francji|W Kanadzie|W Wielkiej Brytanii
+# Dopisane 30.12.2026 (druga partia, do 2500 pytań)
+Geografia|W jakim kraju leży Barcelona?|W Hiszpanii|W Portugalii|We Włoszech|We Francji
+Geografia|W jakim kraju leży Wenecja?|We Włoszech|W Grecji|W Hiszpanii|W Chorwacji
+Geografia|Na jakim kontynencie leżą Chiny?|Azja|Afryka|Europa|Australia
+Geografia|Jaka jest stolica Grecji?|Ateny|Saloniki|Sparta|Korynt
+Geografia|W której części Polski leżą Tatry?|Na południu|Na północy|Na zachodzie|W centrum
+Geografia|W której części Polski leży Morze Bałtyckie?|Na północy|Na południu|Na wschodzie|W centrum
+Geografia|Jaki kraj graniczy z Polską od zachodu?|Niemcy|Ukraina|Litwa|Słowacja
+Geografia|W jakim mieście w Polsce stoi pomnik Syrenki nad Wisłą?|W Warszawie|W Krakowie|W Toruniu|W Płocku
+Geografia|Jakie miasto nazywa się zimową stolicą Polski?|Zakopane|Szczyrk|Karpacz|Wisła
+Geografia|Który kierunek świata wskazuje na mapie góra strony?|Północ|Południe|Wschód|Zachód
+Geografia|Po której stronie świata wschodzi słońce?|Na wschodzie|Na zachodzie|Na północy|Na południu
+Geografia|Jaki kolor na mapie fizycznej oznacza morza i jeziora?|Niebieski|Zielony|Brązowy|Żółty
+Geografia|Jak nazywa się model kuli ziemskiej?|Globus|Atlas|Kompas|Luneta
+Geografia|W jakim kraju leży Kraków?|W Polsce|W Czechach|Na Słowacji|Na Węgrzech
+Geografia|Jaki przyrząd wskazuje północ?|Kompas|Termometr|Barometr|Zegar
+Geografia|Które polskie miasto słynie z pierników i Mikołaja Kopernika?|Toruń|Lublin|Rzeszów|Kielce
+Historia Polski|Jak nazywała się legendarna istota mieszkająca pod Wawelem?|Smok|Bazyliszek|Jednorożec|Gryf
+Historia Polski|Kto według legendy założył Gniezno?|Lech|Rus|Krak|Popiel
+Historia Polski|Jak nazywa się zamek królewski w Krakowie?|Wawel|Malbork|Książ|Łańcut
+Historia Polski|Gdzie według legendy mieszkał bazyliszek?|W Warszawie|W Krakowie|W Gdańsku|W Poznaniu
+Historia Polski|Jak miała na imię legendarna królewna, która nie chciała Niemca?|Wanda|Jadwiga|Bona|Kinga
+Historia Polski|Kto według legendy pokonał Smoka Wawelskiego?|Szewczyk Skuba|Janosik|Popiel|Zawisza Czarny
+Historia Polski|Który król jest na banknocie 100 złotych?|Władysław Jagiełło|Jan III Sobieski|Mieszko I|Stefan Batory
+Historia Polski|W jakim dniu wybuchła wojna w 1939 roku atakiem Niemiec na Polskę?|1 września|11 listopada|3 maja|1 sierpnia
+Historia Polski|Jakim skrótem określa się Polskę z czasów komunizmu?|PRL|NRD|ZSRR|RFN
+Historia Polski|Jakie zwierzę o imieniu Wojtek służyło w armii generała Andersa?|Niedźwiedź|Pies|Koń|Osioł
+Historia Polski|Jak nazywano ciężkozbrojnych jeźdźców polskich ze skrzydłami?|Husaria|Kozacy|Szwoleżerowie|Muszkieterowie
+Historia Polski|Do którego zakonu należał zamek w Malborku?|Do Krzyżaków|Do Templariuszy|Do Franciszkanów|Do Jezuitów
+Historia Polski|Który papież Polak urodził się w Wadowicach?|Jan Paweł II|Jan XXIII|Benedykt XVI|Franciszek
+Historia Polski|Który władca jest na banknocie 10 złotych?|Mieszko I|Zygmunt I Stary|Władysław Jagiełło|Bolesław Chrobry
+Historia Polski|Który marszałek z sumiastymi wąsami jeździł na klaczy Kasztance?|Józef Piłsudski|Roman Dmowski|Lech Wałęsa|Jan Matejko
+Historia Polski|Kto napisał słowa Mazurka Dąbrowskiego?|Józef Wybicki|Adam Mickiewicz|Fryderyk Chopin|Henryk Dąbrowski
+Historia Polski|Jak zaczyna się polski hymn?|Jeszcze Polska nie zginęła|Boże coś Polskę|Nie rzucim ziemi|Płynie Wisła płynie
+Historia świata|Z jakiego materiału zbudowano piramidy w Egipcie?|Z kamienia|Z drewna|Ze stali|Z betonu
+Historia świata|Jak nazywa się ciało zabalsamowane przez starożytnych Egipcjan?|Mumia|Posąg|Zombie|Sfinks
+Historia świata|Jaką bronią strzelali indiańscy wojownicy do bizonów przed przybyciem Europejczyków?|Łukiem|Pistoletem|Armatą|Karabinem
+Historia świata|Gdzie mieszkali królowie i rycerze w średniowieczu?|W zamkach|W blokach|W namiotach|W igloo
+Historia świata|W jakim kraju rządził Napoleon Bonaparte?|We Francji|W Anglii|W Polsce|We Włoszech
+Historia świata|Czym poruszali się dawni piraci?|Statkami żaglowymi|Samolotami|Pociągami|Łodziami podwodnymi
+Historia świata|Jak nazywali się pierwotni mieszkańcy Ameryki Północnej?|Indianie|Wikingowie|Aborygeni|Maorysi
+Historia świata|Jak nazywa się okres, w którym ludzie używali narzędzi z kamienia?|Epoka kamienia|Średniowiecze|Renesans|Wiek pary
+Historia świata|W jakim kraju żył król Ludwik XIV?|We Francji|W Hiszpanii|W Rosji|W Szwecji
+Historia świata|Który kraj miał carów?|Rosja|Francja|Hiszpania|Japonia
+Historia świata|Jak nazywają się kamienne lwy z ludzką głową w Egipcie?|Sfinksy|Gargulce|Gryfy|Smoki
+Historia świata|W którym wieku żyjemy od 2001 roku?|XXI|XX|XXII|XIX
+Historia świata|Czym pisano w szkołach dawno temu, maczając w atramencie?|Gęsim piórem|Długopisem|Kredką|Ołówkiem
+Historia świata|Kto pływał pod czarną flagą z trupią czaszką?|Piraci|Rycerze|Samuraje|Muszkieterowie
+Historia świata|Z jakiego materiału był zrobiony koń trojański?|Z drewna|Ze złota|Z kamienia|Ze szkła
+Piłka nożna|Jaki kształt ma piłka do piłki nożnej?|Kulisty|Sześcienny|Jajowaty|Stożkowy
+Piłka nożna|Do czego trzeba strzelić piłkę, żeby zdobyć gola?|Do bramki|Do kosza|Do dołka|Do studni
+Piłka nożna|Kto na boisku używa gwizdka?|Sędzia|Bramkarz|Trener|Kapitan
+Piłka nożna|Czym najczęściej kopie się piłkę w piłce nożnej?|Nogą|Ręką|Kijem|Rakietą
+Piłka nożna|W jakich barwach gra reprezentacja Polski?|Biało-czerwonych|Biało-niebieskich|Zielono-żółtych|Czarno-czerwonych
+Piłka nożna|Jak nazywa się obuwie piłkarskie z kołkami?|Korki|Kapcie|Kalosze|Baletki
+Piłka nożna|Ile bramek stoi na boisku piłkarskim?|2|1|4|3
+Piłka nożna|Kto nosi opaskę na ramieniu w drużynie piłkarskiej?|Kapitan|Bramkarz|Sędzia|Lekarz
+Piłka nożna|Ile minut trwa zwykle przerwa między połowami meczu piłkarskiego?|15|5|30|45
+Piłka nożna|Kto zmienia taktykę i wybiera skład drużyny?|Trener|Sędzia|Kibic|Bramkarz
+Piłka nożna|Jak nazywa się zdobycie trzech goli przez jednego piłkarza w meczu?|Hat-trick|Aut|Spalony|Karny
+Piłka nożna|Z jakiego materiału jest zwykle nawierzchnia boiska piłkarskiego?|Z trawy|Z lodu|Z piasku|Z drewna
+Piłka nożna|Jaki hiszpański klub gra w granatowo-bordowych koszulkach?|FC Barcelona|Real Madryt|Valencia|Sevilla
+Piłka nożna|Na której pozycji grał Robert Lewandowski przez całą karierę?|Napastnik|Bramkarz|Obrońca|Libero
+Piłka nożna|Co ma na rękach bramkarz podczas meczu?|Rękawice|Zegarek|Rolki|Łapki do pływania
+Sport|W jakim sporcie jeździ się na nartach w dół między tyczkami?|Slalom|Hokej|Boks|Judo
+Sport|Jaki medal dostaje się za drugie miejsce?|Srebrny|Złoty|Brązowy|Platynowy
+Sport|Jaki medal dostaje się za trzecie miejsce?|Brązowy|Srebrny|Złoty|Żelazny
+Sport|W jakim sporcie zawodnicy ścigają się w wodzie?|Pływanie|Szermierka|Zapasy|Kolarstwo
+Sport|Jak nazywa się miejsce, na którym stają zwycięzcy zawodów?|Podium|Peron|Balkon|Ring
+Sport|Na czym jeździ kolarz?|Na rowerze|Na nartach|Na koniu|Na deskorolce
+Sport|W jakim sporcie skacze się na nartach z dużej skoczni?|Skoki narciarskie|Snowboard|Biathlon|Hokej
+Sport|Czym odbija się piłeczkę w tenisie stołowym?|Rakietką|Kijem|Ręką|Głową
+Sport|W jakim sporcie jeździ się na łyżwach i strzela krążkiem do bramki?|Hokej na lodzie|Curling|Bobsleje|Piłka wodna
+Sport|Na jakim zwierzęciu jeździ dżokej?|Na koniu|Na wielbłądzie|Na słoniu|Na ośle
+Sport|Jaki strój nosi zawodnik judo?|Kimono|Garnitur|Piankę|Frak
+Sport|Co przekazują sobie biegacze w sztafecie?|Pałeczkę|Piłkę|Flagę|Medal
+Sport|Jakim ruchem pokonuje się płotki w biegu lekkoatletycznym?|Przeskakując|Czołgając się|Pełzając|Pływając
+Sport|Która pora roku kojarzy się z narciarstwem?|Zima|Lato|Wiosna|Jesień
+Sport|W jakiej grze sportowej wbija się małą piłeczkę kijem do dołków na trawie?|Golf|Tenis|Hokej|Krykiet
+Sport|W jakim sporcie wchodzi się po ściance z kolorowymi chwytami?|Wspinaczka|Kajakarstwo|Szachy|Łucznictwo
+Muzyka|Na jakim instrumencie grał Fryderyk Chopin?|Na fortepianie|Na gitarze|Na trąbce|Na perkusji
+Muzyka|Czym porusza się struny gitary oprócz palców?|Kostką|Smyczkiem|Pałeczką|Młotkiem
+Muzyka|Kto śpiewa w zespole?|Wokalista|Perkusista|Dźwiękowiec|Reżyser
+Muzyka|Jak nazywa się grupa osób śpiewających razem?|Chór|Orkiestra|Balet|Kabaret
+Muzyka|Do jakiego urządzenia śpiewa piosenkarz na scenie?|Do mikrofonu|Do telefonu|Do lornetki|Do latarki
+Muzyka|Która kolęda pochodzi z Austrii i ma słowa „pokój niesie ludziom wszem”?|Cicha noc|Lulajże Jezuniu|Bóg się rodzi|Dzisiaj w Betlejem
+Muzyka|Jaki instrument góralski ma worek ze skóry i piszczałki?|Dudy|Harfa|Wiolonczela|Cymbały
+Muzyka|Jak nazywają się pieśni śpiewane na Boże Narodzenie?|Kolędy|Serenady|Hymny|Arie
+Muzyka|Ile osób śpiewa w duecie?|2|3|4|1
+Muzyka|Co mruga na Wojtusia z popielnika w znanej kołysance?|Iskiereczka|Gwiazdka|Latarka|Kotek
+Muzyka|Do czego służą słuchawki?|Do słuchania muzyki|Do nagrywania filmu|Do robienia zdjęć|Do pisania
+Muzyka|Jaki instrument rozciąga się i ściska, grając na klawiszach i guzikach?|Akordeon|Harfa|Flet|Trąbka
+Muzyka|Jak ma na imię śpioch z piosenki, w której biją wszystkie dzwony?|Jan|Piotr|Adam|Kuba
+Muzyka|Kto w dziecięcej piosence „mocno śpi”?|Stary niedźwiedź|Mały zajączek|Szara myszka|Biały kotek
+Muzyka|Jaki znak na pięciolinii oznacza dźwięk?|Nuta|Przecinek|Kropka|Litera
+Muzyka|Ile linii ma pięciolinia?|5|4|6|3
+Film i seriale|Jak nazywa się kowboj z „Toy Story”?|Chudy|Buzz|Rex|Slinky
+Film i seriale|Jak ma na imię rybka, której szuka tata w filmie Pixara?|Nemo|Dory|Marlin|Bruce
+Film i seriale|Jakim zwierzęciem jest Tom z kreskówki „Tom i Jerry”?|Kotem|Psem|Myszą|Lisem
+Film i seriale|Jak nazywa się kaczor z Disneya w marynarskim ubranku?|Donald|Daffy|Sknerus|Goofy
+Film i seriale|W kim zakochał się Shrek?|W Fionie|W Śnieżce|W Kopciuszku|W Roszpunce
+Film i seriale|Czym jest Zygzak McQueen z filmu „Auta”?|Samochodem wyścigowym|Traktorem|Pociągiem|Motocyklem
+Film i seriale|Z jakim zwierzęciem przyjaźni się Masza z rosyjskiej bajki?|Z niedźwiedziem|Z krokodylem|Z pingwinem|Z żyrafą
+Film i seriale|Jaka jest ulubiona potrawa Kubusia Puchatka?|Miód|Marchewka|Pizza|Spaghetti
+Film i seriale|Jak ma na imię miś z klapniętym uchem z polskiej dobranocki?|Uszatek|Yogi|Paddington|Baloo
+Film i seriale|Jak nazywa się bohater w pelerynie z literą S na piersi?|Superman|Batman|Spider-Man|Iron Man
+Film i seriale|Jaki kolor ma Hulk?|Zielony|Czerwony|Niebieski|Żółty
+Film i seriale|Jak nazywają się żółci pomocnicy Gru?|Minionki|Smerfy|Gremliny|Teletubisie
+Film i seriale|Jak nazywa się gąbka mieszkająca w ananasie pod wodą?|SpongeBob|Patryk|Skalmar|Pan Krab
+Film i seriale|Jaką bajkową dziewczynkę spotyka wilk przebrany za babcię?|Czerwonego Kapturka|Kopciuszka|Śnieżkę|Calineczkę
+Film i seriale|Co zgubił Kopciuszek na balu?|Pantofelek|Koronę|Pierścionek|Rękawiczkę
+Film i seriale|Jak ma na imię koleżanka Bolka i Lolka?|Tola|Maja|Zosia|Ania
+Gry komputerowe|Czym steruje się postacią na konsoli?|Padem|Pilotem|Kierownicą roweru|Długopisem
+Gry komputerowe|Co dzieje się z Mario po zjedzeniu czerwonego grzybka?|Rośnie|Znika|Zasypia|Zamarza
+Gry komputerowe|Jak nazywa się zielony wybuchający potwór z Minecrafta?|Creeper|Zombie|Enderman|Szkielet
+Gry komputerowe|Jakim narzędziem kopie się kamień w Minecrafcie?|Kilofem|Łopatą|Siekierą|Motyką
+Gry komputerowe|Co łapie się w grach Pokémon?|Pokémony|Ryby|Motyle|Duchy
+Gry komputerowe|Jak nazywa się kula do łapania Pokémonów?|Poké Ball|Magic Ball|Super Kula|Monster Box
+Gry komputerowe|W jakiej grze na telefon przecina się palcem lecące owoce?|Fruit Ninja|Angry Birds|Temple Run|Candy Crush
+Gry komputerowe|W jakim serwisie dzieci grają klockowatymi ludzikami w gry stworzone przez innych graczy?|Roblox|Pong|Quake|Pasjans
+Gry komputerowe|Jaki karciany układ był dodawany do Windowsa jako gra dla jednej osoby?|Pasjans|Poker|Remik|Brydż
+Gry komputerowe|Co trzeba omijać w grze Saper?|Miny|Duchy|Dziury|Samochody
+Gry komputerowe|Jakim zwierzęciem steruje się w klasycznej grze na telefonach Nokia?|Wężem|Kotem|Ptakiem|Rybą
+Gry komputerowe|Jak nazywa się małpa Nintendo w czerwonym krawacie?|Donkey Kong|King Kong|Diddy|Abu
+Gry komputerowe|Czym ściga się Mario w popularnej serii wyścigowej z bananami?|Gokartami|Rowerami|Łodziami|Końmi
+Gry komputerowe|Jak nazywa się moment, gdy bohater gry traci wszystkie życia?|Game Over|Level Up|High Score|Press Start
+Nauka|Na jakiej planecie mieszkamy?|Na Ziemi|Na Marsie|Na Wenus|Na Jowiszu
+Nauka|Ile wynosi 5 razy 5?|25|20|30|10
+Nauka|Ile boków ma kwadrat?|4|3|5|6
+Nauka|Ile kątów ma trójkąt?|3|4|2|5
+Nauka|Jakim zmysłem poznajemy zapachy?|Węchem|Wzrokiem|Dotykiem|Smakiem
+Nauka|Czym myśli człowiek?|Mózgiem|Sercem|Wątrobą|Płucami
+Nauka|Jakim narządem oddychamy?|Płucami|Żołądkiem|Nerkami|Wątrobą
+Nauka|W co zamienia się woda, gdy zamarznie?|W lód|W parę|W piasek|W gaz
+Nauka|Czym mierzy się temperaturę?|Termometrem|Linijką|Wagą|Zegarem
+Nauka|Ile centymetrów ma jeden metr?|100|10|60|50
+Nauka|Ile gramów ma jeden kilogram?|1000|100|10|500
+Nauka|Ile wynosi 100 podzielone przez 4?|25|20|40|50
+Nauka|Ile palców ma człowiek u obu rąk?|10|8|12|5
+Nauka|Jak nazywa się człowiek latający w kosmos?|Astronauta|Marynarz|Nurek|Alpinista
+Nauka|Co przyciąga magnes?|Żelazo|Drewno|Plastik|Szkło
+Nauka|Jaki zegar pokazuje czas dzięki cieniowi?|Słoneczny|Kwarcowy|Kukułkowy|Elektroniczny
+Przyroda|Jaki odgłos wydaje krowa?|Muczy|Beczy|Rży|Gdacze
+Przyroda|Jaki odgłos wydaje koń?|Rży|Muczy|Miauczy|Kwacze
+Przyroda|Jakie zwierzę znosi jajka na farmie?|Kura|Krowa|Świnia|Owca
+Przyroda|Jakie zwierzę ma trąbę?|Słoń|Nosorożec|Hipopotam|Wielbłąd
+Przyroda|Jakie zwierzę nosi swój dom na grzbiecie?|Ślimak|Mysz|Kret|Wróbel
+Przyroda|Jakie zwierzę daje wełnę?|Owca|Krowa|Świnia|Koń
+Przyroda|Jakie zwierzę ma garby na grzbiecie?|Wielbłąd|Koń|Żyrafa|Zebra
+Przyroda|Jak nazywa się małe psa?|Szczeniak|Kociak|Prosię|Źrebię
+Przyroda|Jak nazywa się małe owcy?|Jagnię|Cielę|Prosię|Pisklę
+Przyroda|Jakie zwierzę ma kolce i zwija się w kulkę?|Jeż|Kret|Wiewiórka|Łasica
+Przyroda|Jakie zwierzę kopie korytarze i kopce na trawniku?|Kret|Jeż|Zając|Borsuk
+Przyroda|Co zbiera wiewiórka na zimę?|Orzechy|Ryby|Kamienie|Trawę
+Przyroda|W jakiej porze roku spadają z drzew kolorowe liście?|Jesienią|Wiosną|Latem|Zimą
+Przyroda|Jakie drzewo ma białą korę?|Brzoza|Dąb|Sosna|Świerk
+Przyroda|Jaki grzyb z czerwonym kapeluszem w białe kropki jest trujący?|Muchomor|Borowik|Kurka|Maślak
+Język polski|Od jakiej litery zaczyna się polski alfabet?|A|B|C|Z
+Język polski|Kto napisał wiersz „Rzepka”?|Julian Tuwim|Adam Mickiewicz|Henryk Sienkiewicz|Wisława Szymborska
+Język polski|Jak kończy się przysłowie „Bez pracy nie ma...”?|Kołaczy|Pieniędzy|Zabawy|Obiadu
+Język polski|Jak kończy się przysłowie „Jak sobie pościelesz, tak się...”?|Wyśpisz|Ubierzesz|Najesz|Obudzisz
+Język polski|Jak kończy się przysłowie „Gdyby kózka nie skakała, toby nóżki...”?|Nie złamała|Nie umyła|Nie miała|Nie bolała
+Język polski|Które słowo jest napisane poprawnie?|Róża|Ruża|Rurza|Rórza
+Język polski|Które z tych słów zapisano poprawnie?|Góra|Gura|Mórz się|Hleb
+Język polski|Ile sylab ma słowo „mama”?|2|1|3|4
+Język polski|Jak nazywa się zbiór słów ułożonych alfabetycznie z objaśnieniami?|Słownik|Dziennik|Pamiętnik|Śpiewnik
+Język polski|Jakim znakiem kończy się zdanie oznajmujące?|Kropką|Przecinkiem|Myślnikiem|Dwukropkiem
+Język polski|Jaka jest liczba mnoga od słowa „człowiek”?|Ludzie|Człowieki|Narody|Goście
+Język polski|Kto w wierszu Tuwima szukał okularów, które miał na nosie?|Pan Hilary|Pan Kleks|Pan Tadeusz|Pan Twardowski
+Język polski|Co stoi na stacji w wierszu Tuwima?|Lokomotywa|Tramwaj|Autobus|Samolot
+Kuchnia|Z czego robi się ser?|Z mleka|Z mąki|Z jajek|Z owoców
+Kuchnia|Jaki smak ma cytryna?|Kwaśny|Słodki|Słony|Gorzki
+Kuchnia|Jaki smak ma cukier?|Słodki|Kwaśny|Słony|Gorzki
+Kuchnia|Czym je się zupę?|Łyżką|Widelcem|Nożem|Pałeczkami
+Kuchnia|Jaki kolor ma dojrzały pomidor najczęściej?|Czerwony|Niebieski|Biały|Czarny
+Kuchnia|Jakie warzywo jest pomarańczowe i lubią je króliki?|Marchewka|Ogórek|Rzodkiewka|Kapusta
+Kuchnia|Co powstaje z zamrożonego mleka i cukru?|Lody|Budyń|Ciasto|Dżem
+Kuchnia|Z jakiego owocu robi się sok pomarańczowy?|Z pomarańczy|Z marchwi|Z dyni|Z brzoskwini
+Kuchnia|Jaki napój powstaje z zalanych wrzątkiem suszonych liści?|Herbata|Kakao|Mleko|Lemoniada
+Kuchnia|Co je się tradycyjnie w tłusty czwartek?|Pączki|Pierniki|Mazurki|Gofry
+Kuchnia|Jaka ryba króluje na polskim stole wigilijnym?|Karp|Rekin|Tuńczyk|Sardynka
+Kuchnia|Jaki żółty płyn robi się z rzepaku?|Olej|Mleko|Ocet|Syrop
+Kuchnia|Jakim sprzętem gotuje się wodę na herbatę?|Czajnikiem|Tosterem|Mikserem|Lodówką
+Kuchnia|Jakim owocem otruto Królewnę Śnieżkę?|Jabłkiem|Gruszką|Śliwką|Bananem
+Kuchnia|Gdzie trzyma się jedzenie, żeby było zimne?|W lodówce|W piekarniku|W szafie|W zmywarce
+Kuchnia|Jaki czerwony sos je się do frytek?|Ketchup|Majonez|Musztarda|Chrzan
+Motoryzacja|Jaki kolor światła pozwala jechać?|Zielony|Czerwony|Niebieski|Fioletowy
+Motoryzacja|Czym jeżdżą strażacy do pożaru?|Wozem strażackim|Traktorem|Taksówką|Tramwajem
+Motoryzacja|Jaki pojazd jeździ po szynach w mieście?|Tramwaj|Autobus|Motocykl|Ciężarówka
+Motoryzacja|Jakim pojazdem rolnik orze pole?|Traktorem|Autobusem|Skuterem|Walcem
+Motoryzacja|Co kierowca wlewa do baku?|Paliwo|Wodę|Mleko|Sok
+Motoryzacja|Czym hamuje się w samochodzie?|Pedałem hamulca|Klaksonem|Kierunkowskazem|Radiem
+Motoryzacja|Jakim przyciskiem kierowca trąbi?|Klaksonem|Wycieraczkami|Radiem|Lusterkiem
+Motoryzacja|Co usuwa deszcz z przedniej szyby samochodu?|Wycieraczki|Kierunkowskazy|Lusterka|Pasy
+Motoryzacja|Po której stronie drogi jeździ się w Polsce?|Po prawej|Po lewej|Po środku|Po dowolnej
+Motoryzacja|Gdzie piesi powinni przechodzić przez ulicę?|Na przejściu dla pieszych|Na środku skrzyżowania|Między samochodami|Na zakręcie
+Motoryzacja|Co zakłada na głowę motocyklista?|Kask|Kapelusz|Koronę|Czapkę z daszkiem
+Motoryzacja|Jak nazywa się miejsce, gdzie zostawia się samochód?|Parking|Peron|Przystań|Lotnisko
+Motoryzacja|Co pracuje pod maską auta, żeby mogło jechać?|Silnik|Fotel|Kierownica|Bagażnik
+Motoryzacja|W czym siedzi małe dziecko podczas jazdy autem?|W foteliku|W bagażniku|Na kierownicy|W koszyku
+Motoryzacja|Jakie auto wozi pasażerów za opłatą i ma „koguta” na dachu?|Taksówka|Karetka|Śmieciarka|Betoniarka
+Technologia|Na czym wyświetla się obraz z komputera?|Na monitorze|Na klawiaturze|Na głośniku|Na myszce
+Technologia|Czym robi się dziś najczęściej selfie?|Telefonem|Tosterem|Lodówką|Zegarem ściennym
+Technologia|Co trzeba podłączyć do telefonu, gdy bateria się rozładuje?|Ładowarkę|Drukarkę|Myszkę|Skaner
+Technologia|Czym przełącza się kanały w telewizorze z kanapy?|Pilotem|Długopisem|Klawiaturą|Młotkiem
+Technologia|Jak nazywa się tajne słowo do logowania?|Hasło|Tytuł|Adres|Podpis
+Technologia|Jaki klawisz robi odstęp między słowami?|Spacja|Enter|Escape|Delete
+Technologia|Jak nazywa się uśmiechnięta buźka wysyłana w wiadomości?|Emotikon|Hashtag|Link|Login
+Technologia|Co wydaje dźwięk z komputera?|Głośniki|Monitor|Klawiatura|Myszka
+Technologia|Jak nazywa się przenośny, składany komputer?|Laptop|Serwer|Router|Skaner
+Technologia|Jak nazywa się płaski komputer dotykowy większy od telefonu?|Tablet|Pendrive|Router|Drukarka
+Technologia|Jaki kolor ma ikona aplikacji WhatsApp?|Zielony|Czerwony|Fioletowy|Czarny
+Technologia|Jaki kolor ma logo Facebooka?|Niebieski|Zielony|Czerwony|Żółty
+Technologia|Jaki owoc jest w logo firmy Apple?|Jabłko|Gruszka|Banan|Wiśnia
+Technologia|Jak nazywa się internetowy list?|E-mail|Fax|Telegram pocztowy|Paczka
+Technologia|Co zrobisz, klikając ikonę kosza w telefonie?|Usuniesz plik|Zadzwonisz|Zrobisz zdjęcie|Włączysz muzykę
+Technologia|Jak nazywa się maszyna wykonująca pracę zamiast człowieka?|Robot|Notes|Globus|Kompas
+Rozmaitości|Ile pór roku mamy w Polsce?|4|3|2|6
+Rozmaitości|Który dzień tygodnia jest po poniedziałku?|Wtorek|Środa|Czwartek|Niedziela
+Rozmaitości|Jak nazywa się ostatni miesiąc roku?|Grudzień|Listopad|Styczeń|Październik
+Rozmaitości|Który miesiąc jest najkrótszy?|Luty|Styczeń|Kwiecień|Czerwiec
+Rozmaitości|Jakiego koloru jest słońce na dziecięcych rysunkach?|Żółtego|Niebieskiego|Czarnego|Fioletowego
+Rozmaitości|Kto przynosi dzieciom pieniądze za wypadnięty ząbek?|Wróżka Zębuszka|Zajączek|Bocian|Krasnoludek
+Rozmaitości|Czym polewamy się w lany poniedziałek?|Wodą|Mlekiem|Sokiem|Olejem
+Rozmaitości|Kiedy jest Dzień Dziecka w Polsce?|1 czerwca|1 maja|21 marca|26 maja
+Rozmaitości|Co wkłada się dziecku do buta 6 grudnia?|Prezent|Kamień|Śnieg|Wodę
+Rozmaitości|Ile groszy ma jeden złoty?|100|10|50|1000
+Rozmaitości|W jakim pojeździe jeździ Święty Mikołaj?|W saniach|W tramwaju|W czołgu|W łodzi
+Rozmaitości|Jakie zwierzęta ciągną sanie Świętego Mikołaja?|Renifery|Konie|Psy|Wilki
+Rozmaitości|Jakim kolorem oznacza się zakaz i niebezpieczeństwo?|Czerwonym|Zielonym|Białym|Różowym
+Rozmaitości|Ile godzin pokazuje tarcza zwykłego zegara?|12|10|24|6
+Rozmaitości|Jaki kształt ma moneta jednozłotowa?|Okrągły|Kwadratowy|Trójkątny|Gwiaździsty

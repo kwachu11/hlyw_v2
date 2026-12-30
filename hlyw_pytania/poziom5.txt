@@ -195,3 +195,274 @@ Rozmaitości|Jak nazywa się waluta Republiki Południowej Afryki?|Rand|Dinar|Sz
 Rozmaitości|Ilu było Apostołów razem z Judaszem?|12|10|7|13
 Rozmaitości|Jak nazywał się grecki tytan dźwigający nieboskłon na barkach?|Atlas|Prometeusz|Kronos|Hyperion
 Rozmaitości|Który z cudów świata starożytnego przetrwał do dziś?|Piramida Cheopsa|Kolos Rodyjski|Latarnia na Faros|Wiszące ogrody Semiramidy
+# Dopisane 30.12.2026 (druga partia, do 2500 pytań)
+Geografia|Jaka jest stolica Laosu?|Wientian|Phnom Penh|Luang Prabang|Rangun
+Geografia|Jaka jest stolica Fidżi?|Suva|Apia|Nadi|Honiara
+Geografia|Jaka jest stolica Erytrei?|Asmara|Massaua|Dżibuti|Chartum
+Geografia|Jaka jest stolica Czadu?|Ndżamena|Niamey|Bangi|Bamako
+Geografia|Jaka jest stolica Mauretanii?|Nawakszut|Bamako|Dakar|Niamey
+Geografia|Jaka jest stolica Surinamu?|Paramaribo|Georgetown|Kajenna|Bridgetown
+Geografia|Jaka jest stolica Turkmenistanu?|Aszchabad|Taszkent|Duszanbe|Samarkanda
+Geografia|Jaka jest stolica Tadżykistanu?|Duszanbe|Taszkent|Biszkek|Kabul
+Geografia|Jaka jest konstytucyjna stolica Boliwii?|Sucre|La Paz|Santa Cruz|Cochabamba
+Geografia|Jaka jest oficjalna stolica Wybrzeża Kości Słoniowej?|Jamusukro|Abidżan|Akra|Bouaké
+Geografia|Jaka jest stolica Samoa?|Apia|Suva|Nukuʻalofa|Port Vila
+Geografia|Jak nazywa się najwyższy szczyt Kaukazu po stronie gruzińskiej?|Szchara|Elbrus|Ararat|Mont Blanc
+Geografia|Jak nazywa się najwyższy szczyt Bieszczadów po stronie ukraińskiej?|Pikuj|Howerla|Halicz|Tarnica
+Geografia|Jak nazywa się najgłębszy rów oceaniczny świata?|Rów Mariański|Rów Portorykański|Rów Tonga|Rów Kurylski
+Geografia|Jak nazywa się największe jezioro Ameryki Południowej położone wysoko w Andach?|Titicaca|Maracaibo|Poopó|Nahuel Huapi
+Geografia|Jakie państwo jest całkowicie otoczone przez Republikę Południowej Afryki?|Lesotho|Botswana|Zimbabwe|Namibia
+Geografia|Nad jaką rzeką leży Bagdad?|Tygrys|Eufrat|Jordan|Karun
+Geografia|Jakie miasto jest najdalej na północ położoną stolicą niepodległego państwa?|Reykjavik|Helsinki|Oslo|Tallinn
+Historia Polski|W którym roku zmarł Mieszko I?|992|966|1000|1025
+Historia Polski|Jak nazywała się druga żona Mieszka I?|Oda|Dobrawa|Emnilda|Rycheza
+Historia Polski|Jaki dokument z końca X wieku opisuje granice państwa Mieszka I?|Dagome iudex|Bulla gnieźnieńska|Złota bulla|Kodeks Halicki
+Historia Polski|W którym roku wydano bullę gnieźnieńską?|1136|1000|1180|1241
+Historia Polski|Który książę zginął w Gąsawie w 1227 roku?|Leszek Biały|Henryk Brodaty|Konrad Mazowiecki|Mieszko Plątonogi
+Historia Polski|Kto został koronowany na króla Polski w 1295 roku?|Przemysł II|Wacław II|Władysław Łokietek|Henryk IV Probus
+Historia Polski|W którym roku nadano szlachcie przywilej koszycki?|1374|1385|1454|1505
+Historia Polski|W którym roku uchwalono konfederację warszawską o tolerancji religijnej?|1573|1569|1596|1525
+Historia Polski|W którym roku zawarto unię brzeską?|1596|1569|1573|1658
+Historia Polski|Jak nazywał się rokosz przeciw Zygmuntowi III Wazie z lat 1606–1609?|Rokosz Zebrzydowskiego|Rokosz Lubomirskiego|Rokosz Gliński|Rokosz Radziwiłła
+Historia Polski|Który hetman zginął w odwrocie spod Cecory w 1620 roku?|Stanisław Żółkiewski|Jan Karol Chodkiewicz|Stanisław Koniecpolski|Stefan Czarniecki
+Historia Polski|W którym roku odbyła się bitwa morska pod Oliwą?|1627|1605|1655|1410
+Historia Polski|Jak nazywała się konfederacja zawiązana w 1768 roku w obronie wiary i wolności?|Barska|Targowicka|Tarnogrodzka|Radomska
+Historia Polski|Kto był marszałkiem Sejmu Czteroletniego ze strony Korony?|Stanisław Małachowski|Hugo Kołłątaj|Ignacy Potocki|Tadeusz Rejtan
+Historia Polski|Kto przewodził rabacji galicyjskiej w 1846 roku?|Jakub Szela|Edward Dembowski|Jan Tyssowski|Ludwik Mierosławski
+Historia Polski|W którym roku uchwalono konstytucję marcową?|1921|1919|1926|1935
+Historia Polski|Kto był ostatnim prezydentem RP na uchodźstwie?|Ryszard Kaczorowski|Kazimierz Sabbat|Edward Raczyński|August Zaleski
+Historia Polski|Jak brzmiał pseudonim Augusta Emila Fieldorfa?|Nil|Grot|Monter|Radosław
+Historia świata|Kto był pierwszą kobietą premierem na świecie, wybraną na Cejlonie w 1960 roku?|Sirimavo Bandaranaike|Indira Gandhi|Golda Meir|Benazir Bhutto
+Historia świata|Kto był pierwszą kobietą w kosmosie?|Walentina Tierieszkowa|Sally Ride|Swietłana Sawicka|Christa McAuliffe
+Historia świata|Który król perski przegrał z Aleksandrem Wielkim pod Gaugamelą?|Dariusz III|Kserkses I|Cyrus II|Artakserkses II
+Historia świata|W którym roku odbyła się bitwa pod Kannami?|216 p.n.e.|146 p.n.e.|202 p.n.e.|264 p.n.e.
+Historia świata|Który wódz rzymski pokonał Hannibala pod Zamą?|Scypion Afrykański|Juliusz Cezar|Mariusz|Pompejusz Wielki
+Historia świata|Jak nazywał się pokój z 1555 roku z zasadą „czyj kraj, tego religia”?|Augsburski|Westfalski|Toruński|Utrechcki
+Historia świata|W którym roku wydano Edykt nantejski?|1598|1572|1685|1610
+Historia świata|Który faraon wprowadził kult jednego boga Atona?|Echnaton|Ramzes II|Tutanchamon|Cheops
+Historia świata|Jak nazywała się dynastia chińska panująca bezpośrednio przed Qing?|Ming|Song|Tang|Han
+Historia świata|W którym roku doszło do schizmy wschodniej?|1054|988|1095|1204
+Historia świata|Które miasto złupili uczestnicy IV krucjaty w 1204 roku?|Konstantynopol|Jerozolimę|Antiochię|Akkę
+Historia świata|Jakie państwo pokonało Rosję pod Cuszimą w 1905 roku?|Japonia|Turcja|Chiny|Niemcy
+Historia świata|Jak nazywał się zamachowiec, który zastrzelił Franciszka Ferdynanda?|Gavrilo Princip|Nedeljko Čabrinović|Lee Harvey Oswald|John Wilkes Booth
+Historia świata|Kto zastrzelił prezydenta Abrahama Lincolna?|John Wilkes Booth|Lee Harvey Oswald|Leon Czolgosz|Charles Guiteau
+Historia świata|Kto był przywódcą jakobinów w czasie terroru?|Maximilien Robespierre|Georges Danton|Jean-Paul Marat|Joseph Fouché
+Historia świata|Jak nazywała się wojna z lat 1455–1485 między Lancasterami a Yorkami?|Dwóch Róż|Stuletnia|Trzydziestoletnia|Sukcesyjna
+Historia świata|W którym roku podpisano traktaty rzymskie tworzące EWG?|1957|1951|1949|1992
+Historia świata|Jaka amerykańska doktryna z 1823 roku głosiła hasło Ameryka dla Amerykanów?|Monroe|Trumana|Eisenhowera|Nixona
+Piłka nożna|Kto strzelił trzy gole dla Anglii w finale mundialu w 1966 roku?|Geoff Hurst|Bobby Charlton|Jimmy Greaves|Martin Peters
+Piłka nożna|W jakim mieście rozegrano decydujący mecz mundialu w 1950 roku?|W Rio de Janeiro|W São Paulo|W Montevideo|W Brasílii
+Piłka nożna|Kto był królem strzelców mundialu w 1986 roku?|Gary Lineker|Diego Maradona|Emilio Butragueño|Careca
+Piłka nożna|Kto był królem strzelców mundialu w 1990 roku?|Salvatore Schillaci|Jürgen Klinsmann|Roger Milla|Lothar Matthäus
+Piłka nożna|Kto był królem strzelców mundialu w 1998 roku?|Davor Šuker|Ronaldo|Gabriel Batistuta|Christian Vieri
+Piłka nożna|Kto był królem strzelców mundialu w 2014 roku?|James Rodríguez|Thomas Müller|Lionel Messi|Neymar
+Piłka nożna|Który kraj wygrał pierwsze mistrzostwa Europy w 1960 roku?|ZSRR|Jugosławia|Hiszpania|Francja
+Piłka nożna|Kto wygrał Euro 1992, choć nie zakwalifikował się do turnieju normalną drogą?|Dania|Holandia|Szwecja|Szkocja
+Piłka nożna|Który kraj wygrał Euro 1976 po słynnym karnym Panenki?|Czechosłowacja|RFN|Holandia|Jugosławia
+Piłka nożna|Kto strzelił złotego gola w finale Euro 1996?|Oliver Bierhoff|Jürgen Klinsmann|Matthias Sammer|Karel Poborský
+Piłka nożna|Kto strzelił złotego gola w finale Euro 2000?|David Trezeguet|Thierry Henry|Zinédine Zidane|Sylvain Wiltord
+Piłka nożna|Jaki klub wygrał pierwszy Puchar Europy w 1956 roku?|Real Madryt|Stade de Reims|AC Milan|Manchester United
+Piłka nożna|Jaki rumuński klub wygrał Puchar Europy w 1986 roku?|Steaua Bukareszt|Dinamo Bukareszt|Rapid Bukareszt|Universitatea Craiova
+Piłka nożna|Jaki szkocki klub wygrał Puchar Europy w 1967 roku?|Celtic|Rangers|Aberdeen|Hibernian
+Piłka nożna|Z jakim klubem Brian Clough dwa razy zdobył Puchar Europy?|Nottingham Forest|Derby County|Leeds United|Aston Villa
+Piłka nożna|Ile goli strzelił Ernest Wilimowski Brazylii na mundialu w 1938 roku?|4|2|3|5
+Piłka nożna|Jakim wynikiem zakończył się mecz Polska – Brazylia na mundialu w 1938 roku?|5:6|4:5|2:4|3:3
+Piłka nożna|W jakim mieście założono FIFA w 1904 roku?|W Paryżu|W Zurychu|W Londynie|W Genewie
+Sport|W którym roku Jacek Wszoła zdobył złoto olimpijskie w skoku wzwyż?|1976|1980|1972|1984
+Sport|Jaki polski biegacz wygrał bieg na 10 000 m w Los Angeles w 1932 roku?|Janusz Kusociński|Zdzisław Krzyszkowiak|Bronisław Malinowski|Stanisław Marusarz
+Sport|W jakiej konkurencji Bronisław Malinowski zdobył złoto w Moskwie?|3000 m z przeszkodami|5000 m|10 000 m|Maraton
+Sport|W jakiej konkurencji Józef Szmidt dwa razy zdobył olimpijskie złoto?|Trójskok|Skok w dal|Skok wzwyż|Rzut dyskiem
+Sport|Jaki dystans w skoku w dal uzyskał Bob Beamon w Meksyku w 1968 roku?|8 m 90 cm|8 m 95 cm|8 m 50 cm|9 m 10 cm
+Sport|Który tenisista jako jedyny dwa razy zdobył kalendarzowego Wielkiego Szlema w singlu?|Rod Laver|Björn Borg|Roger Federer|Don Budge
+Sport|Który Polak wygrał debla na Australian Open w 2014 roku?|Łukasz Kubot|Jerzy Janowicz|Mariusz Fyrstenberg|Marcin Matkowski
+Sport|Który polski tenisista dotarł do półfinału Wimbledonu w 2013 roku?|Jerzy Janowicz|Łukasz Kubot|Wojciech Fibak|Hubert Hurkacz
+Sport|Ile tytułów mistrza świata F1 zdobył Juan Manuel Fangio?|5|3|4|7
+Sport|Kto został pierwszym mistrzem świata Formuły 1 w 1950 roku?|Giuseppe Farina|Juan Manuel Fangio|Alberto Ascari|Stirling Moss
+Sport|Który kierowca zdobył tytuł mistrza świata F1 pośmiertnie?|Jochen Rindt|Jim Clark|Ronnie Peterson|Gilles Villeneuve
+Sport|Kogo pokonał Bobby Fischer w meczu o mistrzostwo świata w 1972 roku?|Borysa Spasskiego|Anatolija Karpowa|Garriego Kasparowa|Michaiła Tala
+Sport|Jaki komputer pokonał Garriego Kasparowa w 1997 roku?|Deep Blue|AlphaZero|Watson|Stockfish
+Sport|Ile punktów zdobył Wilt Chamberlain w rekordowym meczu NBA w 1962 roku?|100|81|92|73
+Sport|W jakim mieście odbyły się zimowe igrzyska w 1998 roku?|W Nagano|W Lillehammer|W Salt Lake City|W Sapporo
+Sport|W jakim mieście odbyły się pierwsze zimowe igrzyska w 1924 roku?|W Chamonix|W Sankt Moritz|W Oslo|W Innsbrucku
+Sport|Jaka gimnastyczka jako pierwsza dostała notę 10,0 na igrzyskach?|Nadia Comăneci|Olga Korbut|Larysa Łatynina|Simone Biles
+Sport|Który trener polskich bokserów był nazywany Papą?|Feliks Stamm|Hubert Wagner|Kazimierz Górski|Jan Mulak
+Muzyka|Ile koncertów składa się na „Koncerty brandenburskie” Bacha?|6|4|8|12
+Muzyka|W jakim mieście urodził się Mozart?|W Salzburgu|W Wiedniu|W Pradze|W Bonn
+Muzyka|W jakim mieście urodził się Beethoven?|W Bonn|W Wiedniu|W Salzburgu|W Lipsku
+Muzyka|W jakim mieście Bach był kantorem przy kościele św. Tomasza?|W Lipsku|W Hamburgu|W Wiedniu|W Berlinie
+Muzyka|Kto skomponował „Obrazki z wystawy”?|Modest Musorgski|Aleksander Borodin|Michaił Glinka|Milij Bałakiriew
+Muzyka|Kto skomponował „Błękitną rapsodię”?|George Gershwin|Leonard Bernstein|Aaron Copland|Duke Ellington
+Muzyka|Kto skomponował musical „West Side Story”?|Leonard Bernstein|Andrew Lloyd Webber|George Gershwin|Cole Porter
+Muzyka|Jaka kompozycja Johna Cage’a to sama cisza?|4′33″|Sonata Księżycowa|Clair de lune|Bolero
+Muzyka|Kto skomponował „Symfonię fantastyczną”?|Hector Berlioz|Franz Liszt|Camille Saint-Saëns|Georges Bizet
+Muzyka|Kto skomponował „Karnawał zwierząt”?|Camille Saint-Saëns|Maurice Ravel|Claude Debussy|Jacques Offenbach
+Muzyka|Który polski skrzypek i kompozytor napisał „Legendę” op. 17?|Henryk Wieniawski|Karol Lipiński|Grażyna Bacewicz|Mieczysław Karłowicz
+Muzyka|Jaki trębacz nagrał album „Kind of Blue”?|Miles Davis|Louis Armstrong|Dizzy Gillespie|Chet Baker
+Muzyka|Jaki saksofonista nagrał „A Love Supreme”?|John Coltrane|Charlie Parker|Sonny Rollins|Stan Getz
+Muzyka|Który polski jazzman nagrał album „Astigmatic”?|Krzysztof Komeda|Tomasz Stańko|Zbigniew Namysłowski|Michał Urbaniak
+Muzyka|Kto wygrał Konkurs Chopinowski w 1965 roku?|Martha Argerich|Maurizio Pollini|Garrick Ohlsson|Krystian Zimerman
+Muzyka|Kto wygrał Konkurs Chopinowski w 1960 roku?|Maurizio Pollini|Martha Argerich|Adam Harasiewicz|Vladimir Ashkenazy
+Muzyka|Który Polak wygrał Konkurs Chopinowski w 1955 roku?|Adam Harasiewicz|Krystian Zimerman|Rafał Blechacz|Janusz Olejniczak
+Muzyka|Jaki był pierwszy teledysk pokazany przez MTV w 1981 roku?|Video Killed the Radio Star|Thriller|Money for Nothing|Take On Me
+Film i seriale|Kto wyreżyserował „Obywatela Kane’a”?|Orson Welles|John Ford|Frank Capra|Billy Wilder
+Film i seriale|Jakie słowo wypowiada przed śmiercią Charles Foster Kane?|Różyczka|Matka|Xanadu|Wolność
+Film i seriale|Kto wyreżyserował „Metropolis” z 1927 roku?|Fritz Lang|Friedrich Murnau|Siergiej Eisenstein|Robert Wiene
+Film i seriale|Kto wyreżyserował „Pancernika Potiomkina”?|Siergiej Eisenstein|Dziga Wiertow|Andriej Tarkowski|Fritz Lang
+Film i seriale|Kto wyreżyserował „Siódmą pieczęć”?|Ingmar Bergman|Carl Dreyer|Lars von Trier|Federico Fellini
+Film i seriale|Kto wyreżyserował „Stalkera” z 1979 roku?|Andriej Tarkowski|Siergiej Bondarczuk|Nikita Michałkow|Andriej Konczałowski
+Film i seriale|Kto wyreżyserował „Do utraty tchu” z 1960 roku?|Jean-Luc Godard|François Truffaut|Claude Chabrol|Alain Resnais
+Film i seriale|Kto wyreżyserował „Czterysta batów”?|François Truffaut|Jean-Luc Godard|Louis Malle|Éric Rohmer
+Film i seriale|Kto wyreżyserował „Eroicę” i „Zezowate szczęście”?|Andrzej Munk|Andrzej Wajda|Kazimierz Kutz|Wojciech Has
+Film i seriale|Kto wyreżyserował „Matkę Joannę od Aniołów”?|Jerzy Kawalerowicz|Wojciech Has|Andrzej Żuławski|Tadeusz Konwicki
+Film i seriale|Jaki polski film animowany Zbigniewa Rybczyńskiego dostał Oscara?|Tango|Katedra|Piotruś i Wilk|Schody
+Film i seriale|Który film Wajdy dostał Złotą Palmę w Cannes?|Człowiek z żelaza|Popiół i diament|Kanał|Danton
+Film i seriale|Za jaki film Roman Polański dostał Złotą Palmę?|Pianista|Chinatown|Wstręt|Tess
+Film i seriale|Kto zagrał Maćka Chełmickiego w „Popiele i diamencie”?|Zbigniew Cybulski|Bogumił Kobiela|Daniel Olbrychski|Tadeusz Łomnicki
+Film i seriale|Ile Oscarów aktorskich zdobyła Katharine Hepburn?|4|3|2|5
+Film i seriale|Który film jako pierwszy zdobył „wielką piątkę” Oscarów w 1935 roku?|Ich noce|Przeminęło z wiatrem|Casablanca|Cimarron
+Film i seriale|Jak nazywa się statek z filmu „Obcy – ósmy pasażer” z 1979 roku?|Nostromo|Sulaco|Prometeusz|Enterprise
+Film i seriale|Kto zaprojektował wygląd ksenomorfa z „Obcego”?|H.R. Giger|Zdzisław Beksiński|Moebius|Syd Mead
+Gry komputerowe|Kto był głównym programistą „Dooma” w id Software?|John Carmack|John Romero|Cliff Bleszinski|Tim Sweeney
+Gry komputerowe|Kto stworzył „Prince of Persia” z 1989 roku?|Jordan Mechner|Éric Chahi|Will Wright|Peter Molyneux
+Gry komputerowe|Kto stworzył grę „Another World”?|Éric Chahi|Jordan Mechner|Michel Ancel|Frédérick Raynal
+Gry komputerowe|Kto stworzył „Populous” i „Fable”?|Peter Molyneux|Sid Meier|Will Wright|Richard Garriott
+Gry komputerowe|Kto stworzył serię „Ultima”?|Richard Garriott|Chris Avellone|Brian Fargo|Sid Meier
+Gry komputerowe|Kto stworzył „Stardew Valley” w pojedynkę?|Eric Barone|Markus Persson|Toby Fox|Lucas Pope
+Gry komputerowe|Kto stworzył „Undertale”?|Toby Fox|Eric Barone|Jonathan Blow|Edmund McMillen
+Gry komputerowe|Kto stworzył „Papers, Please”?|Lucas Pope|Toby Fox|Jonathan Blow|Phil Fish
+Gry komputerowe|W którym roku zadebiutował Game Boy w Japonii?|1989|1985|1991|1987
+Gry komputerowe|W którym roku zadebiutowała konsola NES w Japonii jako Famicom?|1983|1985|1980|1987
+Gry komputerowe|W którym roku premierę miał automat „Pac-Man”?|1980|1978|1982|1984
+Gry komputerowe|Jaka gra Atari z 1982 roku trafiła na wysypisko w Alamogordo?|E.T. the Extra-Terrestrial|Pitfall|Combat|Asteroids
+Gry komputerowe|Jak nazywał się pierwotnie Mario w „Donkey Kongu”?|Jumpman|Luigi|Wario|Plumber
+Gry komputerowe|W jakim mieście mieści się siedziba CD Projekt Red?|W Warszawie|W Krakowie|We Wrocławiu|W Katowicach
+Gry komputerowe|W jakim mieście mieści się siedziba Techlandu?|We Wrocławiu|W Warszawie|W Krakowie|W Gdańsku
+Gry komputerowe|Jaką polską przygodówkę na PC wydała w 1993 roku firma Metropolis?|Tajemnica Statuetki|Teenagent|Książę i Tchórz|Reah
+Gry komputerowe|W jakiej polskiej przygodówce bohaterem jest Mark Hopper?|Teenagent|Tajemnica Statuetki|Jack Orlando|Ace Ventura
+Gry komputerowe|Jak nazywa się przygodówka studia Metropolis o Arivaldzie?|Książę i Tchórz|Jack Orlando|Teenagent|Gorky 17
+Nauka|Jaki pierwiastek ma symbol Sr?|Stront|Srebro|Siarka|Selen
+Nauka|Jaki pierwiastek ma symbol Bi?|Bizmut|Bar|Brom|Beryl
+Nauka|Jaki pierwiastek ma symbol As?|Arsen|Astat|Aktyn|Argon
+Nauka|Jaki pierwiastek ma liczbę atomową 92?|Uran|Pluton|Tor|Rad
+Nauka|Ile wynosi liczba atomowa złota?|79|47|82|78
+Nauka|Ile wynosi liczba atomowa żelaza?|26|24|28|56
+Nauka|Jaki pierwiastek jest ciekłym niemetalem w temperaturze pokojowej?|Brom|Jod|Chlor|Fluor
+Nauka|Kto odkrył elektron w 1897 roku?|Joseph John Thomson|Ernest Rutherford|Niels Bohr|James Chadwick
+Nauka|Kto odkrył neutron w 1932 roku?|James Chadwick|Ernest Rutherford|Enrico Fermi|Otto Hahn
+Nauka|Kto sformułował zasadę nieoznaczoności?|Werner Heisenberg|Erwin Schrödinger|Niels Bohr|Wolfgang Pauli
+Nauka|Kto odkrył planetę Uran w 1781 roku?|William Herschel|Johann Galle|Urbain Le Verrier|Giovanni Cassini
+Nauka|Kto odkrył Plutona w 1930 roku?|Clyde Tombaugh|Percival Lowell|Edwin Hubble|William Herschel
+Nauka|Jak nazywa się pierwsza odkryta planetoida, zauważona w 1801 roku?|Ceres|Westa|Pallas|Juno
+Nauka|Którzy naukowcy opisali podwójną helisę DNA w 1953 roku?|Watson i Crick|Franklin i Wilkins|Mendel i Morgan|Hershey i Chase
+Nauka|Jaką dziedziną matematyki zajmował się głównie Stefan Banach?|Analizą funkcjonalną|Teorią grafów|Kryptografią|Geometrią wykreślną
+Nauka|Jak nazywała się lwowska kawiarnia, w której spotykali się matematycy z Banachem?|Szkocka|Pod Baranami|Ziemiańska|Jama Michalika
+Nauka|Kto udowodnił wielkie twierdzenie Fermata?|Andrew Wiles|Grigorij Perelman|Paul Erdős|Kurt Gödel
+Nauka|Kto udowodnił hipotezę Poincarégo?|Grigorij Perelman|Andrew Wiles|Terence Tao|David Hilbert
+Przyroda|Jaki ptak ma największe jajo w stosunku do swojego ciała?|Kiwi|Struś|Emu|Pingwin cesarski
+Przyroda|Jak po łacinie nazywa się wilk szary?|Canis lupus|Vulpes vulpes|Lynx lynx|Felis silvestris
+Przyroda|Jak po łacinie nazywa się bocian biały?|Ciconia ciconia|Grus grus|Ardea cinerea|Corvus corax
+Przyroda|Jak po łacinie nazywa się ryś euroazjatycki?|Lynx lynx|Lutra lutra|Meles meles|Canis lupus
+Przyroda|Jakie zwierzątko zwane niedźwiedziem wodnym potrafi przeżyć w próżni kosmicznej?|Niesporczak|Wrotek|Oczlik|Rozwielitka
+Przyroda|Jak nazywała się słynna sklonowana owca?|Dolly|Molly|Polly|Bella
+Przyroda|Jaki ptak wymarł na Mauritiusie w XVII wieku?|Dront dodo|Alka olbrzymia|Moa|Gołąb wędrowny
+Przyroda|W jakiej puszczy padł ostatni tur?|Jaktorowskiej|Białowieskiej|Kampinoskiej|Niepołomickiej
+Przyroda|W którym roku padł ostatni tur na świecie?|1627|1410|1795|1914
+Przyroda|Jaka ryba uchodziła za wymarłą od czasów dinozaurów, a złowiono ją w 1938 roku?|Latimeria|Jesiotr|Megalodon|Minóg
+Przyroda|Jak nazywa się superkontynent, z którego powstały dzisiejsze lądy?|Pangea|Atlantyda|Lemuria|Arktyka
+Przyroda|Jaki pierwiastek nadaje niebieski kolor krwi ośmiornicy?|Miedź|Żelazo|Cynk|Kobalt
+Przyroda|Jak nazywa się największy kwiat świata z Sumatry, cuchnący padliną?|Raflezja|Wiktoria|Storczyk|Dzbanecznik
+Przyroda|Jakie drzewo o liściach jak wachlarze uchodzi za żywą skamieniałość?|Miłorząb|Platan|Grab|Jarząb
+Przyroda|Które zwierzę ma odciski palców podobne do ludzkich?|Koala|Panda|Szop pracz|Wydra
+Przyroda|Jaki kształt mają odchody wombata?|Sześcienny|Kulisty|Spiralny|Gwiaździsty
+Przyroda|Jak nazywa się największy żyjący gryzoń świata?|Kapibara|Bóbr kanadyjski|Nutria|Jeżozwierz
+Przyroda|Jaki ptak migruje najdalej, z Arktyki do Antarktyki?|Rybitwa popielata|Bocian biały|Jaskółka dymówka|Gęś gęgawa
+Język polski|Kto napisał „Dekameron”?|Giovanni Boccaccio|Dante Alighieri|Francesco Petrarca|Niccolò Machiavelli
+Język polski|Kto napisał „Sto lat samotności”?|Gabriel García Márquez|Mario Vargas Llosa|Jorge Luis Borges|Julio Cortázar
+Język polski|Kto napisał „Grę w klasy”?|Julio Cortázar|Jorge Luis Borges|Gabriel García Márquez|Pablo Neruda
+Język polski|Kto napisał „Ulissesa”?|James Joyce|Samuel Beckett|Virginia Woolf|Oscar Wilde
+Język polski|Kto napisał „Czekając na Godota”?|Samuel Beckett|Eugène Ionesco|James Joyce|Sławomir Mrożek
+Język polski|Kto napisał „Jądro ciemności”?|Joseph Conrad|Rudyard Kipling|Graham Greene|Jack London
+Język polski|Jak naprawdę nazywał się Joseph Conrad?|Józef Teodor Konrad Korzeniowski|Józef Ignacy Kraszewski|Konrad Wallenrod|Teodor Parnicki
+Język polski|Kto napisał „Hymn” zaczynający się od „Smutno mi, Boże”?|Juliusz Słowacki|Adam Mickiewicz|Jan Kasprowicz|Leopold Staff
+Język polski|Kto napisał wiersz „Deszcz jesienny”?|Leopold Staff|Kazimierz Przerwa-Tetmajer|Jan Kasprowicz|Bolesław Leśmian
+Język polski|Kto napisał zbiór „Łąka” z cyklem „W malinowym chruśniaku”?|Bolesław Leśmian|Leopold Staff|Julian Przyboś|Kazimierz Wierzyński
+Język polski|Kto napisał „Bema pamięci żałobny-rapsod”?|Cyprian Kamil Norwid|Juliusz Słowacki|Zygmunt Krasiński|Kornel Ujejski
+Język polski|Który poeta zginął w powstaniu warszawskim 4 sierpnia 1944 roku?|Krzysztof Kamil Baczyński|Tadeusz Borowski|Tadeusz Gajcy|Andrzej Trzebiński
+Język polski|Kto napisał „Pożegnanie z Marią”?|Tadeusz Borowski|Tadeusz Różewicz|Zofia Nałkowska|Seweryna Szmaglewska
+Język polski|Kto napisał „Trans-Atlantyk”?|Witold Gombrowicz|Czesław Miłosz|Sławomir Mrożek|Marek Hłasko
+Język polski|Kto napisał „Małą apokalipsę”?|Tadeusz Konwicki|Marek Hłasko|Jerzy Andrzejewski|Marek Nowakowski
+Język polski|Kto przetłumaczył na polski ponad sto dzieł literatury francuskiej?|Tadeusz Boy-Żeleński|Stanisław Barańczak|Julian Tuwim|Leopold Staff
+Język polski|Kto ułożył pierwszy wielki „Słownik języka polskiego” z początku XIX wieku?|Samuel Bogumił Linde|Witold Doroszewski|Onufry Kopczyński|Aleksander Brückner
+Język polski|Za jaką powieść Władysław Reymont dostał Nobla?|Chłopi|Ziemia obiecana|Rok 1794|Komediantka
+Kuchnia|Z jakiej ryby pochodzi najdroższy kawior almas?|Z bieługi|Z łososia|Z pstrąga|Z dorsza
+Kuchnia|Jaki jest składnik nadający toniku gorzki smak?|Chinina|Kofeina|Goryczka żółta|Piołun
+Kuchnia|Z jakiej rośliny powstaje absynt?|Z piołunu|Z agawy|Z jałowca|Z chmielu
+Kuchnia|Jaki smak odkrył w 1908 roku Kikunae Ikeda?|Umami|Gorzki|Metaliczny|Tłusty
+Kuchnia|W jakiej skali mierzy się ostrość papryczek?|Scoville’a|Richtera|Mohsa|Beauforta
+Kuchnia|Jaka substancja odpowiada za ostrość papryczek chili?|Kapsaicyna|Piperyna|Kurkumina|Allicyna
+Kuchnia|Jaka substancja odpowiada za ostrość pieprzu?|Piperyna|Kapsaicyna|Mentol|Kofeina
+Kuchnia|Jaka francuska baza sosów składa się z masła i mąki?|Zasmażka roux|Mirepoix|Bouquet garni|Demi-glace
+Kuchnia|Jak nazywa się francuska mieszanka pokrojonej marchwi, cebuli i selera?|Mirepoix|Roux|Ratatouille|Persillade
+Kuchnia|Jak nazywa się krojenie warzyw w cienkie słupki?|Julienne|Brunoise|Chiffonade|Tourné
+Kuchnia|Jaki sos powstaje z beszamelu z dodatkiem sera?|Mornay|Velouté|Espagnole|Béarnaise
+Kuchnia|Z czego robi się sos beszamel?|Z masła mąki i mleka|Z jajek i oleju|Z pomidorów i cebuli|Z wina i śmietany
+Kuchnia|Jak nazywa się gotowanie w próżni w niskiej temperaturze?|Sous vide|Flambé|Confit|En papillote
+Kuchnia|Kto napisał najstarszą polską książkę kucharską „Compendium ferculorum”?|Stanisław Czerniecki|Lucyna Ćwierczakiewiczowa|Wojciech Wielądko|Jan Szyttler
+Kuchnia|Kto w XIX wieku napisał słynne „365 obiadów”?|Lucyna Ćwierczakiewiczowa|Maria Disslowa|Stanisław Czerniecki|Maria Ochorowicz-Monatowa
+Kuchnia|Z jakiego mleka robi się hiszpański ser manchego?|Z owczego|Z krowiego|Z koziego|Z bawolego
+Kuchnia|Z jakiego regionu Włoch pochodzi szynka parmeńska?|Z Emilii-Romanii|Z Toskanii|Z Umbrii|Z Kampanii
+Kuchnia|Jaki szczep winogron jest podstawą wina barolo?|Nebbiolo|Sangiovese|Merlot|Primitivo
+Motoryzacja|W którym roku Henry Ford uruchomił ruchomą linię montażową dla Modelu T?|1913|1903|1908|1921
+Motoryzacja|W którym roku Bertha Benz odbyła pierwszą długą podróż autem?|1888|1901|1879|1895
+Motoryzacja|Kto wynalazł trzypunktowe pasy bezpieczeństwa w Volvo?|Nils Bohlin|Ferdinand Porsche|Béla Barényi|Alec Issigonis
+Motoryzacja|Kto zaprojektował oryginalne Mini?|Alec Issigonis|Dante Giacosa|Ferdinand Porsche|Colin Chapman
+Motoryzacja|Kto zaprojektował Fiata 500 z 1957 roku?|Dante Giacosa|Giorgetto Giugiaro|Alec Issigonis|Battista Pininfarina
+Motoryzacja|Kto zaprojektował Volkswagena Golfa pierwszej generacji?|Giorgetto Giugiaro|Marcello Gandini|Ferdinand Porsche|Dante Giacosa
+Motoryzacja|Kto zaprojektował Lamborghini Miurę i Countacha?|Marcello Gandini|Giorgetto Giugiaro|Battista Pininfarina|Horacio Pagani
+Motoryzacja|Jaka firma produkowała traktory, zanim zajęła się supersamochodami?|Lamborghini|Ferrari|Maserati|Pagani
+Motoryzacja|Jaki samochód jako pierwszy przekroczył barierę dźwięku na lądzie w 1997 roku?|ThrustSSC|Bloodhound|Blue Flame|Bluebird
+Motoryzacja|W którym roku wyprodukowano pierwszą Teslę Roadster?|2008|2003|2012|2006
+Motoryzacja|Jaki polski samochód z lat 20. zbudowano w Centralnych Warsztatach Samochodowych?|CWS T-1|Lux-Sport|Mikrus|Syrena
+Motoryzacja|Jaki prototyp polskiego auta sportowego na bazie Syreny powstał w 1960 roku?|Syrena Sport|Polonez Coupé|Warszawa Ghia|Mikrus Sport
+Motoryzacja|W którym roku rozpoczęto produkcję Poloneza?|1978|1973|1982|1967
+Motoryzacja|W jakim mieście oprócz Bielska-Białej produkowano Fiata 126p?|W Tychach|W Gliwicach|W Zabrzu|W Sosnowcu
+Motoryzacja|Jaka marka stworzyła model 2CV zwany „kaczką”?|Citroën|Renault|Peugeot|Simca
+Motoryzacja|Jaki włoski rajdowy samochód miał nazwę Stratos?|Lancia|Fiat|Alfa Romeo|Abarth
+Motoryzacja|Jaki tor zwany jest „Zielonym Piekłem”?|Nürburgring|Hockenheim|Spa|Monza
+Motoryzacja|Kto wygrał Rajd Monte Carlo jako fabryczny kierowca Mini w 1964 roku?|Paddy Hopkirk|Sobiesław Zasada|Rauno Aaltonen|Timo Mäkinen
+Technologia|Kogo uważa się za pierwszą programistkę w historii?|Adę Lovelace|Grace Hopper|Hedy Lamarr|Margaret Hamilton
+Technologia|Kto zaprojektował maszynę analityczną w XIX wieku?|Charles Babbage|Alan Turing|George Boole|Herman Hollerith
+Technologia|Kto stworzył pierwszy kompilator i spopularyzował termin „bug”?|Grace Hopper|Ada Lovelace|Alan Kay|John Backus
+Technologia|Kto wynalazł myszkę komputerową?|Douglas Engelbart|Steve Jobs|Alan Kay|Ivan Sutherland
+Technologia|Kto wysłał pierwszego e-maila i wybrał znak @?|Ray Tomlinson|Vint Cerf|Tim Berners-Lee|Jon Postel
+Technologia|Kto wraz z Vintem Cerfem stworzył protokół TCP/IP?|Bob Kahn|Ray Tomlinson|Leonard Kleinrock|Paul Baran
+Technologia|Kto stworzył niemiecki komputer Z3 w 1941 roku?|Konrad Zuse|Wernher von Braun|Heinz Nixdorf|Karl Steinbuch
+Technologia|Kto był współtwórcą Uniksa obok Dennisa Ritchiego?|Ken Thompson|Linus Torvalds|Bill Joy|Andrew Tanenbaum
+Technologia|Jak nazywała się maszyna do łamania szyfru Lorenza w Bletchley Park?|Colossus|ENIAC|Harvard Mark I|Bomba kryptologiczna
+Technologia|Jaki algorytm szyfrowania ma nazwę od nazwisk Rivesta, Shamira i Adlemana?|RSA|AES|DES|MD5
+Technologia|W którym roku Polska została podłączona do internetu?|1991|1985|1995|1999
+Technologia|Jak nazywał się polski komputer produkowany we Wrocławiu od lat 60. w Elwro?|Odra|Meritum|Bolek|Mazovia
+Technologia|Jak nazywał się polski komputer edukacyjny zgodny z ZX Spectrum?|Elwro 800 Junior|Meritum|Mazovia 1016|Odra 1305
+Technologia|Jaka była pojemność klasycznej dyskietki 3,5 cala HD?|1.44 MB|720 KB|2.88 MB|100 MB
+Technologia|Kto stworzył komputer ZX Spectrum?|Clive Sinclair|Jack Tramiel|Alan Sugar|Steve Wozniak
+Technologia|Który przedsiębiorca urodzony w Łodzi założył firmę Commodore?|Jack Tramiel|Clive Sinclair|Nolan Bushnell|Andy Grove
+Technologia|Kto był współzałożycielem Atari?|Nolan Bushnell|Jack Tramiel|Clive Sinclair|Steve Jobs
+Technologia|Jaka była pierwsza zarejestrowana domena .com?|symbolics.com|apple.com|ibm.com|google.com
+Rozmaitości|Jaka jest waluta Wietnamu?|Dong|Baht|Kip|Riel
+Rozmaitości|Jaka jest waluta Tajlandii?|Baht|Dong|Ringgit|Rupia
+Rozmaitości|Jaka jest waluta Kazachstanu?|Tenge|Som|Manat|Lari
+Rozmaitości|Jaka jest waluta Armenii?|Dram|Lari|Manat|Denar
+Rozmaitości|Jaka jest waluta Peru?|Sol|Peso|Boliviano|Real
+Rozmaitości|Jaka jest waluta Malezji?|Ringgit|Baht|Rupia|Dolar
+Rozmaitości|Kto zaprojektował Muzeum Guggenheima w Bilbao?|Frank Gehry|Zaha Hadid|Norman Foster|Santiago Calatrava
+Rozmaitości|Kto zaprojektował „Dom nad wodospadem”?|Frank Lloyd Wright|Le Corbusier|Mies van der Rohe|Walter Gropius
+Rozmaitości|Kto zaprojektował operę w Sydney?|Jørn Utzon|Arne Jacobsen|Alvar Aalto|Oscar Niemeyer
+Rozmaitości|Kto zaprojektował gmachy stolicy Brazylii?|Oscar Niemeyer|Le Corbusier|Jørn Utzon|Luis Barragán
+Rozmaitości|Kto założył szkołę Bauhaus?|Walter Gropius|Mies van der Rohe|Wassily Kandinsky|Paul Klee
+Rozmaitości|Kto namalował „Las Meninas”?|Diego Velázquez|Francisco Goya|El Greco|Bartolomé Murillo
+Rozmaitości|Kto namalował „Rozstrzelanie powstańców madryckich”?|Francisco Goya|Diego Velázquez|Eugène Delacroix|Pablo Picasso
+Rozmaitości|Jak nazywa się koń Odyna o ośmiu nogach?|Sleipnir|Fenrir|Pegaz|Bucefał
+Rozmaitości|Jak nazywa się wilk, który zabije Odyna podczas Ragnaröku?|Fenrir|Sleipnir|Garm|Jörmungandr
+Rozmaitości|Jak nazywa się drzewo świata w mitologii nordyckiej?|Yggdrasil|Bifröst|Mjölnir|Walhalla
+Rozmaitości|Jak nazywa się egipski bóg z głową szakala?|Anubis|Horus|Thot|Set
+Rozmaitości|Jak nazywa się egipski bóg z głową ibisa, opiekun mądrości?|Thot|Anubis|Sobek|Ptah
