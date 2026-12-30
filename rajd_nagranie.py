@@ -40,8 +40,21 @@ CIECIA_ALA = {
     'drzewo': (4, 12.9, 14.52), 'drzewo_2': (4, 14.52, 15.95), 'drzewo_3': (4, 15.95, 17.87), 'lot': (4, 17.87, 19.4), 'lot_2': (4, 19.4, 20.67), 'szybko': (4, 20.67, 23.16),
     'szybko_2': (4, 23.16, 25.35), 'wolno': (4, 25.35, 27.2), 'wolno_2': (4, 27.2, 28.4),
 }
+# w pliku 4 zabrakło: poza_2, poza_3, wolno, wolno_2
+CIECIA_BARTEK = {
+    'L1': (1, 1.23, 2.74), 'L2': (1, 2.74, 4.00), 'L3': (1, 4.00, 5.29), 'L4': (1, 5.29, 6.51), 'L5': (1, 6.51, 7.80), 'L6': (1, 7.80, 9.23),
+    'P1': (1, 9.23, 10.68), 'P2': (1, 10.68, 11.84), 'P3': (1, 11.84, 13.17), 'P4': (1, 13.17, 14.65), 'P5': (1, 14.65, 15.89), 'P6': (1, 15.89, 17.12),
+    'L0': (1, 17.12, 18.24), 'P0': (1, 18.24, 19.71),
+    'dlugi': (2, 1.11, 2.06), 'krotki': (2, 2.06, 3.03), 'zaciska': (2, 3.03, 4.10), 'otwiera': (2, 4.10, 5.12), 'hopa': (2, 5.12, 6.06), 'woda': (2, 6.06, 7.41),
+    'turbo': (2, 7.41, 8.63), 'wasko': (2, 8.63, 9.96), 'zjazd': (2, 9.96, 11.11), 'asfalt': (2, 11.11, 11.96), 'szuter': (2, 11.96, 12.78), 'snieg': (2, 12.78, 14.04),
+    'm50': (2, 14.04, 15.08), 'm100': (2, 15.08, 15.56), 'm150': (2, 15.56, 16.99), 'm200': (2, 16.99, 17.82), 'm300': (2, 17.82, 18.70), 'do_mety': (2, 18.70, 20.00),
+    '3': (3, 0.67, 1.56), '2': (3, 1.56, 2.29), '1': (3, 2.29, 3.18), 'start': (3, 3.18, 4.18), 'start_2': (3, 4.18, 6.14), 'start_3': (3, 6.14, 8.25),
+    'rekord': (3, 8.25, 10.13), 'rekord_2': (3, 10.13, 12.19), 'zyciowka': (3, 12.19, 14.82), 'koniec': (3, 14.82, 17.38), 'koniec_2': (3, 17.38, 20.36),
+    'poza': (4, 2.45, 4.15), 'zawroc': (4, 4.15, 5.85), 'hopa_2': (4, 5.85, 7.50), 'drzewo': (4, 7.50, 9.31), 'drzewo_2': (4, 9.31, 10.80), 'drzewo_3': (4, 10.80, 12.89),
+    'lot': (4, 12.89, 13.89), 'lot_2': (4, 13.89, 15.49), 'szybko': (4, 15.49, 17.44), 'szybko_2': (4, 17.44, 19.39),
+}
 # głos -> (końcówka nazwy pliku w nagrania/, cięcia, wyrównanie: 0 = bez zmian, 1 = ciche słowa tak głośne jak reszta)
-GLOSY = {'ekipa': ('', CIECIA, 0), 'ala': ('_ala', CIECIA_ALA, .6)}      # ekipa = „PREZES”
+GLOSY = {'ekipa': ('', CIECIA, 0), 'ala': ('_ala', CIECIA_ALA, .6), 'bartek': ('_bartek', CIECIA_BARTEK, .3)}      # ekipa = „PREZES”
 
 
 def wczytaj(plik):
@@ -97,5 +110,6 @@ def potnij(nazwa, koncowka, ciecia, wyrownanie):
 
 
 for glos, (koncowka, ciecia, wyrownanie) in GLOSY.items():
-    assert ciecia.keys() == CIECIA.keys()
+    brak = CIECIA.keys() - ciecia.keys()
+    assert not ciecia.keys() - CIECIA.keys() and not [k for k in brak if k.split('_')[0] not in ('poza', 'wolno')], brak      # bez tych gra sobie radzi
     potnij(glos, koncowka, ciecia, wyrownanie)

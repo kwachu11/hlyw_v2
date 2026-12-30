@@ -172,7 +172,7 @@ export class Gra {
 
     // komentarz pilota - tylko gdy nie zagłuszy następnego zakrętu i nie za często
     gadaj(k) {
-        const a = this.auto, n = this.notatki[this.nCzytana], t = performance.now(); if (this.stan !== 'jazda' || this.dz.zajety() || t < (this.gadDo || 0) || n && n.s - a.r.s < Math.max(8, a.przod) * 3.8 + 14) return;
+        const a = this.auto, n = this.notatki[this.nCzytana], t = performance.now(); if (this.stan !== 'jazda' || this.dz.zajety() || !this.dz.umie(k) || t < (this.gadDo || 0) || n && n.s - a.r.s < Math.max(8, a.przod) * 3.8 + 14) return;
         this.gadDo = t + 7000; this.dz.mow([k]);
     }
     pilot() {
