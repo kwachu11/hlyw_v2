@@ -19,6 +19,11 @@
                 <label for="mail-simple-template">Co chcesz wysłać?</label>
                 <select class="form-control" id="mail-simple-template" name="simple_template">
                     <option value="">— wybierz szablon albo pisz od zera —</option>
+                    <optgroup label="Gotowe maile z grafiką">
+                        {% for key, tpl in templates.items() if tpl.stars %}
+                        <option value="html:{{ key }}">{{ tpl.name }}</option>
+                        {% endfor %}
+                    </optgroup>
                     {% for g in simple_templates %}
                     <optgroup label="{{ g.group }}">
                         {% for t in g['items'] %}
@@ -188,6 +193,13 @@
     {{ simple_templates|tojson }}.forEach(function (g) { g.items.forEach(function (t) { simpleTemplates[t.id] = t; }); });
     var simpleSel = document.getElementById('mail-simple-template'), lastFilled = null;
     simpleSel.addEventListener('change', function () {
+        if (simpleSel.value.indexOf('html:') === 0) {      // mail z grafiką: przełącza na HTML i wczytuje szablon
+            sel.value = simpleSel.value.slice(5);
+            simpleSel.value = '';
+            setMode('html');
+            sel.dispatchEvent(new Event('change'));
+            return;
+        }
         var t = simpleTemplates[simpleSel.value];
         if (!t) return;
         var text = document.getElementById('mail-text');

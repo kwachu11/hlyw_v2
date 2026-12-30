@@ -83,7 +83,7 @@ export class Auto {
             const vmax = a.vmax + this.turbo;
             if (we.gaz) prz += we.gaz * a.moc * Math.max(0, 1 - (vp / vmax) ** 2) * (0.62 + 0.38 * Math.min(1, grip / 13));
             if (vp > vmax) prz -= (vp - vmax) * 0.9;
-            if (we.ham) prz -= vp > 0.5 ? we.ham * Math.min(19, grip * 1.25) : we.ham * (vp > -9 ? 6 : 0);
+            if (we.ham) prz -= vp > 0.5 ? we.ham * Math.min(19, grip * 1.25) : we.ham * (vp > -10 ? 8 : 0);      // trzymany hamulec po zatrzymaniu = wsteczny
             prz -= Math.sign(vp) * Math.min(Math.abs(vp) / dt, (we.gaz ? 0 : 1.2) + (vp * vp > 9 ? N.opor * (this.naw === 't' ? 0.4 + 0.6 * a.teren : a.teren) * Math.min(1, v / 20) : 0));
             if (naDrodze && kl.f === 'boost' && uKl > 4 && uKl < 26) { prz += 26; this.turbo = 16; }
             if (naDrodze && kl.f === 'water' && Math.abs(uKl - T.dl[T.P[r.i]] / 2) < 7) {
@@ -99,7 +99,7 @@ export class Auto {
             const vs = Math.abs(vp), rmin = 5.5 / a.zwrot;
             const luzK = (we.reczny ? 2.1 : we.ham ? 1.45 : 1.18) * a.zwrot;
             let cel = this.skret * Math.min(vs / rmin, grip / Math.max(vs, 5) * luzK) * (vp < -0.5 ? -1 : 1);
-            const kat = vs > 3 ? Math.atan2(vl, vs) : 0;             // kąt poślizgu (+ = auto jedzie w lewo od nosa)
+            const kat = vp > 3 ? Math.atan2(vl, vs) : 0;             // kąt poślizgu (+ = auto jedzie w lewo od nosa)
             if (Math.abs(kat) > 0.12) cel += (kat - Math.sign(kat) * 0.12) * (we.reczny ? 1.2 : 2.6);     // nos wraca za ruchem - trudniej o bączka
             this.obrot += (cel - this.obrot) * Math.min(1, dt * N.skret * 1.8);
             // tarcie boczne
@@ -114,7 +114,7 @@ export class Auto {
         this.przod = vp;
         this.th += this.obrot * dt;
         this.vx = vp * sn + vl * cs; this.vz = vp * cs - vl * sn;
-        if (!this.wPowietrzu && !we.gaz && Math.hypot(this.vx, this.vz) < 0.15) this.vx = this.vz = 0;
+        if (!this.wPowietrzu && !we.gaz && !we.ham && Math.hypot(this.vx, this.vz) < 0.15) this.vx = this.vz = 0;
         this.x += this.vx * dt; this.z += this.vz * dt;
         this.kolizja();
 
