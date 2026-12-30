@@ -28,6 +28,8 @@
         {% endif %}
     </div>
 
+    {% if rajder_film_on() %}{% include '_rajder_film.html' %}{% endif %}
+
     {# baner kupiony przez gracza w /bajery #}
     {% set banner = home_banner() if current_user.is_authenticated else None %}
     {% if banner %}

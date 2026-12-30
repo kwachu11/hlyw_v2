@@ -50,7 +50,8 @@ def hash_password(password):
 def is_password_hash(value):
     return value.startswith(('pbkdf2:', 'scrypt:'))
 
-from flask_mail import Mail, Message as Message_
+from email.header import Header
+from flask_mail import Mail, Message as FlaskMailMessage
 import base64
 from ftplib import FTP
 from flask import session
@@ -265,14 +266,75 @@ CHAT_MENTION_COOLDOWN = timedelta(minutes=10)
 CHAT_MENTION_LOG = 'czat-oznaczenie'
 PRINT_STATUS_LOG = 'druk3d-status'   # MailLog maili do autora propozycji o zmianie statusu
 
+
+# Do kiedy (czas polski) film sylwestrowy wisi na stronie głównej; strona /rajder-film zostaje.
+RAJDER_FILM_UNTIL = datetime(2027, 1, 2)
+
+
+class Message_(FlaskMailMessage):
+    """Flask-Mail łamie długi temat z polskimi znakami w środku słowa („gr=?utf-8?...”), co część programów pocztowych
+    pokazuje jako krzaki - temat kodujemy sami, w całości."""
+    def as_bytes(self):
+        msg = self._message()
+        if self.subject and not self.subject.isascii():
+            del msg['Subject']
+            subject = Header(self.subject, 'utf-8', header_name='Subject').encode(linesep='\r\n')
+            return f'Subject: {subject}\r\n'.encode('ascii') + msg.as_bytes()
+        return msg.as_bytes()
+
+
 # Maile do użytkowników (/panel/maile). W temacie i treści: {nick}, {gwiazdki}, {link_kamera}, {link_strona}.
 # 'stars': True = panel na start zaznacza osoby z gwiazdkami (wanted_levels), resztę admin dobiera ręcznie.
 # Fragment między <!--gwiazdki--> a <!--/gwiazdki--> dostają tylko osoby, które mają gwiazdki.
 MAIL_TEMPLATES = {
+    'bede_gral': {
+        'stars': True,
+        'name': '🎮 Sylwester: „Będę grał w grę” (Rajder)',
+        'subject': 'Jak pan spędzi Sylwestra? - Będę grał. W grę. Rajder. 🎮',
+        'body': '''<div style="background:#0d0d12;padding:24px;font-family:Arial,Helvetica,sans-serif;color:#eee">
+<div style="max-width:560px;margin:0 auto;background:#17171f;border-radius:10px;overflow:hidden">
+<div style="background:#3b1d6e;background:linear-gradient(90deg,#1b1f5e,#6a1fa0,#ff2e88);padding:26px 22px;text-align:center">
+<div style="font-size:16px;color:#fff">🎤 Jak pan spędzi Sylwestra?</div>
+<div style="font-size:30px;line-height:1.2;font-weight:bold;color:#ffcc00;margin-top:6px">Będę grał.<br>W grę.</div>
+<div style="font-size:16px;color:#fff;margin-top:14px">🎤 A w jaką grę?</div>
+<div style="font-size:34px;line-height:1.2;font-weight:bold;color:#fff;margin-top:6px">RAJDER!</div>
+<div style="font-size:16px;font-weight:bold;color:#fff;margin-top:4px">na HLYW.PL</div>
+</div>
+<div style="padding:22px;font-size:15px;line-height:1.5">
+<p style="margin:0 0 18px">Cześć <b>{nick}</b>! Klasyk mówił o Tomb Raiderze. My w tym roku gramy w <b>Rajdera na HLYW.PL</b>. Ciąg dalszy wywiadu:</p>
+<p style="margin:0 0 4px;color:#bbb">🎤 A na bal pan nie idzie?</p>
+<p style="margin:0 0 14px;font-size:17px;font-weight:bold;color:#ffcc00">- Bal leżał na poboczu. Już w niego wjechałem.</p>
+<p style="margin:0 0 4px;color:#bbb">🎤 Szampana chociaż pan wypije?</p>
+<p style="margin:0 0 14px;font-size:17px;font-weight:bold;color:#ffcc00">- Nie mogę, prowadzę.</p>
+<p style="margin:0 0 4px;color:#bbb">🎤 A fajerwerki?</p>
+<p style="margin:0 0 14px;font-size:17px;font-weight:bold;color:#ffcc00">- Będą, jak nie wyrobię na zakręcie.</p>
+<p style="margin:0 0 4px;color:#bbb">🎤 To gdzie pan będzie o północy?</p>
+<p style="margin:0 0 14px;font-size:17px;font-weight:bold;color:#ffcc00">- Na checkpoincie. Na HLYW.PL.</p>
+<a href="{link_strona}rajder-film"><img src="{link_strona}static/images/mail/rajder_film.jpg" width="516" alt="Obejrzyj film: Będę grał w grę - Rajder" style="max-width:100%;height:auto;border-radius:8px;display:block;margin:20px auto 6px;border:0"></a>
+<p style="margin:0 0 18px;font-size:13px;text-align:center"><a href="{link_strona}rajder-film" style="color:#ff9d2e">▶ Obejrzyj cały wywiad (22 sekundy)</a></p>
+<div style="background:#20202b;border-radius:8px;padding:14px 18px;margin:0 0 18px">
+<p style="margin:0 0 6px;font-weight:bold;color:#fff">Plan wieczoru</p>
+<table cellpadding="0" cellspacing="0" style="font-size:15px">
+<tr><td style="padding:4px 14px 4px 0;color:#ffcc00;font-weight:bold">20:00</td><td style="padding:4px 0;color:#eee">będę grał</td></tr>
+<tr><td style="padding:4px 14px 4px 0;color:#ffcc00;font-weight:bold">22:00</td><td style="padding:4px 0;color:#eee">w grę</td></tr>
+<tr><td style="padding:4px 14px 4px 0;color:#ffcc00;font-weight:bold">23:59</td><td style="padding:4px 0;color:#eee">pauza, życzenia, buziaki</td></tr>
+<tr><td style="padding:4px 14px 4px 0;color:#ffcc00;font-weight:bold">00:01</td><td style="padding:4px 0;color:#eee">Rajder</td></tr>
+</table>
+</div>
+<p style="margin:0 0 14px"><b>Rajder</b> to nowa gra na HLYW.PL: rajdy 3D w przeglądarce, na komputerze i na telefonie. Jest 6 oficjalnych tras, 5 aut i edytor własnych tras, a drogę dyktują PREZES, Ala i Bartek. Możesz też gonić duchy reszty ekipy.</p>
+<p style="text-align:center;margin:26px 0">
+<a href="{link_strona}rajd" style="background:#ff2e88;color:#fff;text-decoration:none;padding:13px 30px;border-radius:6px;font-weight:bold;display:inline-block">🎮 Będę grać. W Rajdera.</a>
+</p>
+<p style="margin:0">Szczęśliwego Nowego Roku 2027! Zdrowia, szczęścia i żeby gra się nie zacinała. 🎆<br>Ekipa hlyw.pl</p>
+<p style="margin:16px 0 0;font-size:13px;color:#bbb">Nie znasz oryginału? <a href="https://www.youtube.com/watch?v=5F6OBpUNaTs" style="color:#ff9d2e">12 sekund klasyki na YouTube</a>.</p>
+</div>
+<div style="padding:12px 22px;font-size:12px;color:#999;border-top:1px solid #2a2a35">Dostajesz tę wiadomość, bo masz konto na <a href="{link_strona}" style="color:#ff9d2e">hlyw.pl</a>. <a href="{link_ustawienia}" style="color:#ff9d2e">Zmień, jakie maile dostajesz</a>.</div>
+</div></div>''',
+    },
     'nowy_rok': {
         'category': 'news',
         'stars': True,
-        'name': '🎆 Nowy Rok + gra Rajd',
+        'name': '🎆 Nowy Rok + gra Rajder',
         'subject': 'Szczęśliwego Nowego Roku, {nick}! 🎆 Mamy dla Ciebie nową grę',
         'body': '''<div style="background:#0d0d12;padding:24px;font-family:Arial,Helvetica,sans-serif;color:#eee">
 <div style="max-width:560px;margin:0 auto;background:#17171f;border-radius:10px;overflow:hidden">
@@ -288,8 +350,8 @@ MAIL_TEMPLATES = {
 <div style="font-size:26px;color:#ffcc00;letter-spacing:4px">{gwiazdki}</div>
 <div style="font-size:13px;color:#bbb">Twój poziom poszukiwania na hlyw.pl - dzięki, że tyle się u nas udzielasz!</div>
 </div><!--/gwiazdki-->
-<p style="font-size:20px;font-weight:bold;color:#fff;margin:24px 0 10px">🏁 Nowa gra: Rajd</p>
-<a href="{link_strona}rajd"><img src="{link_strona}static/images/mail/rajd.jpg" width="516" alt="Rajd - auto na zimowej trasie" style="max-width:100%;height:auto;border-radius:8px;display:block;margin:0 auto;border:0"></a>
+<p style="font-size:20px;font-weight:bold;color:#fff;margin:24px 0 10px">🏁 Nowa gra: Rajder</p>
+<a href="{link_strona}rajd"><img src="{link_strona}static/images/mail/rajd.jpg" width="516" alt="Rajder - auto na zimowej trasie" style="max-width:100%;height:auto;border-radius:8px;display:block;margin:0 auto;border:0"></a>
 <p style="margin:14px 0">Rajdy 3D prosto w przeglądarce, na komputerze i na telefonie:</p>
 <ul style="margin:0 0 14px;padding-left:20px">
 <li style="margin-bottom:6px"><b>6 oficjalnych tras</b> i <b>5 aut</b> do wyboru</li>
@@ -2515,8 +2577,8 @@ def create_app():
         'participant': 'zapisy', 'fifa_participant': 'FIFA', 'report': 'zgłoszenia', 'comment': 'komentarze',
         'print_request': 'druk 3D', 'print_photo': 'zdjęcia wydruków', 'print_photo_like': 'lajki wydruków',
         'snake': 'Snake', 'tetris': 'Tetris', 'dino': 'Dino', 'ice_tower': 'Ice Tower', 'kolko_krzyzyk': 'Kółko i krzyżyk',
-        'formula': 'Formuła', 'gorka': 'Górka', 'skok': 'Turbo Skok', 'skocznia': 'Skocznia', 'rajd': 'Rajd',
-        'rajd_track': 'trasy Rajdu', 'quiz_response': 'quiz', 'tm_time': 'Trackmania',
+        'formula': 'Formuła', 'gorka': 'Górka', 'skok': 'Turbo Skok', 'skocznia': 'Skocznia', 'rajd': 'Rajder',
+        'rajd_track': 'trasy Rajdera', 'quiz_response': 'quiz', 'tm_time': 'Trackmania',
         'casino_bet': 'kasyno', 'roulette_bet': 'ruletka', 'tournament_match': 'mecze', 'upgrade': 'ulepszenia',
         'carousel_image': 'karuzela', 'site_setting': 'ustawienia', 'filament': 'filamenty'}
 
@@ -2685,6 +2747,16 @@ def create_app():
         if site_settings()['carousel_shuffle']:
             random.shuffle(images)
         return images
+
+    @app.template_global('rajder_film_on')
+    def rajder_film_on():
+        """Sylwestrowy film o Rajderze na stronie głównej - sam znika po RAJDER_FILM_UNTIL."""
+        return datetime.now() < RAJDER_FILM_UNTIL
+
+    @app.route('/rajder-film')
+    def rajder_film():
+        """Film „Będę grał w grę” (link z maila) - bez logowania."""
+        return render_template('rajder_film.html')
 
     @app.route('/')
     def index():
@@ -4975,7 +5047,7 @@ def create_app():
         games.append(['Skocznia', 'static/images/skocznia.svg', skocznia_leader, user9, 'skocznia', 'ranking_skocznia'])
         rajd_leader = Rajd.query.filter(Rajd.points.isnot(None)).order_by(Rajd.points.desc(), Rajd.id).first()
         user10 = User.query.filter_by(id=rajd_leader.created_by).first() if rajd_leader else None
-        games.insert(0, ['Rajd', 'static/images/rajd.svg', rajd_leader, user10, 'rajd', 'ranking_rajd'])
+        games.insert(0, ['Rajder', 'static/images/rajd.svg', rajd_leader, user10, 'rajd', 'ranking_rajd'])
         # games.append(['Pod Górkę', 'static/images/gorka.svg', gorka_leader, user7, 'gorka', 'ranking_gorka'])
         casino_leader = None
         if site_settings()['casino_on']:
@@ -5106,7 +5178,7 @@ def create_app():
             ('Formuła', Formula, 'formula', False),
             ('Turbo Skok', Skok, 'skok', False),
             ('Skocznia', Skocznia, 'skocznia', False),
-            ('Rajd', Rajd, 'rajd', False),
+            ('Rajder', Rajd, 'rajd', False),
             # ('Pod Górkę', Gorka, 'gorka', False),  # ukryta
         ]:
             current, previous = edition(model) if has_editions else (true(), None)
@@ -7622,7 +7694,7 @@ def create_app():
                         text, icon = f'{game["name"]}: {games_text}, najlepiej {best or 0} pkt', '🎮'
                     add('game', icon, user_id, text, url_for(game['ranking']), at)
             for t in RajdTrack.query.filter(RajdTrack.published_at > since, RajdTrack.status == 'publiczna', RajdTrack.key.is_(None)).all():
-                add('game', '🏁', t.created_by, f'nowa trasa w grze Rajd: {t.name}', url_for('rajd', trasa=t.id), t.published_at)
+                add('game', '🏁', t.created_by, f'nowa trasa w grze Rajder: {t.name}', url_for('rajd', trasa=t.id), t.published_at)
         if want('news'):
             for n in News.query.filter(News.created_at > since).all():
                 add('news', '📰', n.created_by, 'nowy news: ' + n.title, url_for('news'), n.created_at)
@@ -8922,7 +8994,7 @@ def create_app():
         ranking_data, rozegranych_gier = game_ranking(Formula, true())
         return render_template('ranking_formula.html', ranking_data=ranking_data, rozegranych_gier=rozegranych_gier)
 
-    # ===================== Rajd (rajdówka 3D z edytorem tras) =====================
+    # ===================== Rajder (w kodzie: rajd; rajdówka 3D z edytorem tras) =====================
     # Gra: static/js/rajd/*.js. Trasy, czas wzorcowy i sprawdzanie przejazdów: app/rajd.py.
 
     def rajd_best_runs(track_id=None):

@@ -1,0 +1,7 @@
+{# film sylwestrowy: strona główna (do RAJDER_FILM_UNTIL) i /rajder-film #}
+<div class="hl-film mb-3">
+    <video controls playsinline preload="none" width="1280" height="720" poster="{{ url_for('static', filename='video/rajder_sylwester.jpg') }}" aria-label="Film: Będę grał w grę - Rajder">
+        <source src="{{ url_for('static', filename='video/rajder_sylwester.mp4') }}" type="video/mp4">
+    </video>
+    <div class="hl-film-podpis">🎤 Jak pan spędzi Sylwestra? <a href="{{ url_for('rajd') }}" class="btn btn-primary btn-sm">🏎️ Zagraj w Rajdera</a></div>
+</div>
