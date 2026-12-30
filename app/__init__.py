@@ -265,8 +265,46 @@ CHAT_MENTION_COOLDOWN = timedelta(minutes=10)
 CHAT_MENTION_LOG = 'czat-oznaczenie'
 PRINT_STATUS_LOG = 'druk3d-status'   # MailLog maili do autora propozycji o zmianie statusu
 
-# Maile do użytkowników (/panel/maile). W temacie i treści: {nick}, {link_kamera}, {link_strona}.
+# Maile do użytkowników (/panel/maile). W temacie i treści: {nick}, {gwiazdki}, {link_kamera}, {link_strona}.
+# 'stars': True = szablon tylko dla osób z gwiazdkami (wanted_levels) - panel zaznacza je sam, a serwer pomija resztę.
 MAIL_TEMPLATES = {
+    'nowy_rok': {
+        'category': 'news',
+        'stars': True,
+        'name': '🎆 Nowy Rok + gra Rajd (tylko z gwiazdkami)',
+        'subject': 'Szczęśliwego Nowego Roku, {nick}! 🎆 Mamy dla Ciebie nową grę',
+        'body': '''<div style="background:#0d0d12;padding:24px;font-family:Arial,Helvetica,sans-serif;color:#eee">
+<div style="max-width:560px;margin:0 auto;background:#17171f;border-radius:10px;overflow:hidden">
+<div style="background:#3b1d6e;background:linear-gradient(90deg,#1b1f5e,#6a1fa0,#ff2e88);padding:26px 22px;text-align:center">
+<div style="font-size:15px;color:#fff">🎆 hlyw.pl życzy</div>
+<div style="font-size:28px;font-weight:bold;color:#fff;margin-top:4px">Szczęśliwego Nowego Roku!</div>
+<div style="font-size:40px;font-weight:bold;color:#ffcc00;letter-spacing:6px;margin-top:2px">2027</div>
+</div>
+<div style="padding:22px;font-size:15px;line-height:1.6">
+<p style="margin:0 0 14px">Cześć <b>{nick}</b>!</p>
+<p style="margin:0 0 14px">Dzięki, że jesteś z nami. Na nowy rok życzymy Ci zdrowia, spokoju, dobrej ekipy obok i samych rekordów - w grach i poza nimi. 🥂</p>
+<div style="background:#20202b;border-radius:8px;padding:14px;margin:18px 0;text-align:center">
+<div style="font-size:26px;color:#ffcc00;letter-spacing:4px">{gwiazdki}</div>
+<div style="font-size:13px;color:#bbb">Twój poziom poszukiwania na hlyw.pl. Ten mail idzie tylko do osób z gwiazdkami.</div>
+</div>
+<p style="font-size:20px;font-weight:bold;color:#fff;margin:24px 0 10px">🏁 Nowa gra: Rajd</p>
+<a href="{link_strona}rajd"><img src="{link_strona}static/images/mail/rajd.jpg" width="516" alt="Rajd - auto na zimowej trasie" style="max-width:100%;height:auto;border-radius:8px;display:block;margin:0 auto;border:0"></a>
+<p style="margin:14px 0">Rajdy 3D prosto w przeglądarce, na komputerze i na telefonie:</p>
+<ul style="margin:0 0 14px;padding-left:20px">
+<li style="margin-bottom:6px"><b>6 oficjalnych tras</b> i <b>5 aut</b> do wyboru</li>
+<li style="margin-bottom:6px"><b>nasi piloci</b>: trasę dyktują PREZES, Ala i Bartek</li>
+<li style="margin-bottom:6px"><b>duchy rywali</b> - ścigasz się z najlepszymi przejazdami innych</li>
+<li style="margin-bottom:6px"><b>edytor tras</b> - zbuduj własną i rzuć wyzwanie reszcie</li>
+<li><b>ranking i kasa $</b> za przejazdy na oficjalnych trasach</li>
+</ul>
+<p style="text-align:center;margin:26px 0">
+<a href="{link_strona}rajd" style="background:#ff2e88;color:#fff;text-decoration:none;padding:13px 30px;border-radius:6px;font-weight:bold;display:inline-block">🏎️ Jadę!</a>
+</p>
+<p style="margin:0">Do zobaczenia na trasie!<br>Ekipa hlyw.pl</p>
+</div>
+<div style="padding:12px 22px;font-size:12px;color:#999;border-top:1px solid #2a2a35">Dostajesz tę wiadomość, bo masz konto na <a href="{link_strona}" style="color:#ff9d2e">hlyw.pl</a>. <a href="{link_ustawienia}" style="color:#ff9d2e">Zmień, jakie maile dostajesz</a>.</div>
+</div></div>''',
+    },
     'gta6_po': {
         'name': '🎮 GTA VI już jest - stream',
         'subject': 'GTA VI już jest - wbijaj na stream na hlyw.pl!',
@@ -8233,9 +8271,12 @@ def create_app():
         if 'hlyw.pl' in root:
             root = 'https://hlyw.pl/'
         links = {'{link_kamera}': root + 'camera', '{link_strona}': root}
+        stars = {u.id: wanted_levels().get(u.id, (0, 0))[0] for u in users}
 
         def fill(text, user, html=True, prefs_url=''):
             text = text.replace('{nick}', str(escape(user.username)) if html else user.username)
+            level = stars.get(user.id, 0)
+            text = text.replace('{gwiazdki}', '★' * level + '☆' * (5 - level))
             for key, value in links.items():
                 text = text.replace(key, value)
             if html:
@@ -8265,6 +8306,10 @@ def create_app():
                 chosen = [u for u in users if u.id in wanted]
             is_test = request.form.get('action') == 'test'
             skipped = 0
+            # szablon tylko dla osób z gwiazdkami: resztę pomijamy, nawet gdy ktoś ją zaznaczył
+            only_stars = form['mode'] == 'html' and MAIL_TEMPLATES.get(form['template'], {}).get('stars')
+            no_stars = [u for u in chosen if not stars[u.id]] if only_stars and not is_test else []
+            chosen = [u for u in chosen if u not in no_stars]
             # kto wyłączył ten rodzaj maili (ustawienia konta / link z maila) - nie dostaje go; test do siebie zawsze idzie
             unwanted = [] if is_test else [u for u in chosen if not wants_mail(u, form['category'])]
             chosen = [u for u in chosen if u not in unwanted]
@@ -8276,8 +8321,9 @@ def create_app():
                 flash('Uzupełnij temat i treść maila.', 'danger')
             elif not chosen:
                 flash('Wszyscy zaznaczeni już dostali mail z tym tematem.' if skipped else
-                      'Nikt z zaznaczonych nie chce maili tego rodzaju.' if unwanted else 'Zaznacz przynajmniej jednego odbiorcę.',
-                      'warning' if skipped or unwanted else 'danger')
+                      'Nikt z zaznaczonych nie chce maili tego rodzaju.' if unwanted else
+                      'Ten szablon jest tylko dla osób z gwiazdkami, a nikt z zaznaczonych ich nie ma.' if no_stars else 'Zaznacz przynajmniej jednego odbiorcę.',
+                      'warning' if skipped or unwanted or no_stars else 'danger')
             else:
                 # jeden e-mail może mieć kilka kont - wysyłamy raz
                 jobs, seen = [], set()
@@ -8299,6 +8345,7 @@ def create_app():
                     threading.Thread(target=send_mail_jobs, args=(jobs, log_subject), daemon=True).start()
                     flash(f'Wysyłka ruszyła w tle: {len(jobs)} maili' + (f' (pominięto {skipped}, którzy już dostali)' if skipped else '')
                           + (f' · bez {len(unwanted)} os., które nie chcą maili „{MAIL_CATEGORY_NAMES[form["category"]]}”' if unwanted else '')
+                          + (f' · bez {len(no_stars)} os. bez gwiazdek' if no_stars else '')
                           + '. Postęp widać niżej - odśwież stronę.', 'success')
                     return redirect(url_for('mail_sender', temat=subject[:200]))
         else:
@@ -8314,7 +8361,8 @@ def create_app():
         return render_template('panel_maile.html', users=users, form=form, templates=MAIL_TEMPLATES,
                                simple_templates=simple_mail_templates(), categories=MAIL_CATEGORIES,
                                disabled_by={u.id: sorted(mail_disabled(u)) for u in users},
-                               preview_nick=current_user.username, links=links, progress=progress)
+                               preview_nick=current_user.username, links=links, progress=progress, stars=stars,
+                               my_stars=stars.get(current_user.id, 0))
 
     def simple_mail_templates():
         """Szablony prostego maila: ogólne + gotowe maile o rzeczach ze strony (wydarzenia, newsy, albumy).

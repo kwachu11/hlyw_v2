@@ -722,6 +722,7 @@ a.hl-profile-cash:hover { text-decoration: none; color: #9cf09c; }
 .hl-mail-users { max-height: 560px; overflow-y: auto; border: 1px solid #333; border-radius: 6px; padding: 6px 10px; }
 .hl-mail-user { display: block; margin: 0; padding: 3px 0; cursor: pointer; font-family: 'Barlow', sans-serif; }
 .hl-mail-user input { margin-right: 6px; }
+.hl-mail-stars { color: var(--gta-yellow); letter-spacing: .1em; }
 
 /* oznaczenia @nick na czacie */
 .hl-mention-wrap { position: relative; }

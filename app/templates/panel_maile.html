@@ -90,7 +90,7 @@
                 <div class="form-group">
                     <label for="mail-body">Treść (HTML)</label>
                     <textarea class="form-control" id="mail-body" name="body" rows="10" style="font-family: monospace; font-size: .85rem">{{ form.body }}</textarea>
-                    <small class="form-text text-muted">Wstawki: <code>{nick}</code>, <code>{link_kamera}</code>, <code>{link_strona}</code></small>
+                    <small class="form-text text-muted">Wstawki: <code>{nick}</code>, <code>{gwiazdki}</code>, <code>{link_kamera}</code>, <code>{link_strona}</code></small>
                 </div>
             </fieldset>
 
@@ -104,6 +104,7 @@
                 <span class="small">
                     <a href="#" data-pick="all">wszyscy</a> ·
                     <a href="#" data-pick="confirmed">potwierdzeni</a> ·
+                    <a href="#" data-pick="stars">z gwiazdkami</a> ·
                     <a href="#" data-pick="none">nikt</a>
                 </span>
             </div>
@@ -111,9 +112,10 @@
             <div class="hl-mail-users">
                 {% for u in users %}
                 <label class="hl-mail-user" data-name="{{ u.username|lower }}" data-off="{{ disabled_by[u.id]|join(',') }}">
-                    <input type="checkbox" name="to" value="{{ u.id }}" data-confirmed="{{ 1 if u.confirmed else 0 }}"
+                    <input type="checkbox" name="to" value="{{ u.id }}" data-confirmed="{{ 1 if u.confirmed else 0 }}" data-stars="{{ stars[u.id] }}"
                            {{ 'checked' if u.id|string in form.to }}>
                     {{ u.username }}
+                    {% if stars[u.id] %}<span class="hl-mail-stars" title="Gwiazdki: {{ stars[u.id] }}/5">{{ '★' * stars[u.id] }}</span>{% endif %}
                     {% if not u.confirmed %}<span class="text-muted small">(niepotwierdzone)</span>{% endif %}
                     <span class="text-muted small hl-mail-off" hidden>(nie chce tych maili)</span>
                 </label>
@@ -152,19 +154,19 @@
     // podgląd: HTML liczymy u siebie, prosty mail składa serwer (ten sam kod, który wysyła)
     var timer = null;
     function preview() {
+        clearTimeout(timer);
         if (modeInput.value === 'html') {
-            var html = body.value.split('{nick}').join(esc(nick)).split('{link_ustawienia}').join('#');
+            var html = body.value.split('{nick}').join(esc(nick)).split('{gwiazdki}').join({{ ('★' * my_stars + '☆' * (5 - my_stars))|tojson }}).split('{link_ustawienia}').join('#');
             Object.keys(links).forEach(function (k) { html = html.split(k).join(links[k]); });
             frame.srcdoc = html;
             return;
         }
-        clearTimeout(timer);
         timer = setTimeout(function () {
             var data = new FormData();
             ['text', 'button_text', 'button_url'].forEach(function (k) { data.append(k, form.elements[k].value); });
             if (document.getElementById('mail-counter').checked) data.append('counter', '1');
             fetch(previewUrl, { method: 'POST', body: data }).then(function (r) { return r.text(); })
-                .then(function (html) { frame.srcdoc = html; });
+                .then(function (html) { if (modeInput.value === 'prosty') frame.srcdoc = html; });     // spóźniona odpowiedź nie zakrywa podglądu HTML
         }, 350);
     }
     function setMode(mode) {
@@ -211,6 +213,7 @@
         var t = templates[sel.value];
         if (!t) return;
         subj.value = t.subject; body.value = t.body; setCategory(t.category || 'other'); preview();
+        if (t.stars) pick('stars');      // szablon tylko dla osób z gwiazdkami (serwer też tego pilnuje)
     });
 
     // rodzaj maila: kto go wyłączył - wyszarzony i odznaczony (serwer i tak go pominie)
@@ -233,14 +236,18 @@
     });
     document.getElementById('mail-counter').addEventListener('change', preview);
 
+    function pick(mode) {
+        boxes.forEach(function (b) {
+            b.checked = !b.disabled && (mode === 'all' || (mode === 'confirmed' && b.dataset.confirmed === '1') || (mode === 'stars' && b.dataset.stars !== '0'));
+        });
+        recount();
+    }
     function recount() { count.textContent = boxes.filter(function (b) { return b.checked; }).length; }
     boxes.forEach(function (b) { b.addEventListener('change', recount); });
     document.querySelectorAll('[data-pick]').forEach(function (a) {
         a.addEventListener('click', function (e) {
             e.preventDefault();
-            var mode = a.dataset.pick;
-            boxes.forEach(function (b) { b.checked = !b.disabled && (mode === 'all' || (mode === 'confirmed' && b.dataset.confirmed === '1')); });
-            recount();
+            pick(a.dataset.pick);
         });
     });
     document.getElementById('mail-filter').addEventListener('input', function (e) {
