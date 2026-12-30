@@ -29,7 +29,7 @@
                 <div class="card-body">
                     <h5 class="card-title">Hlywionerzy</h5>
                     {% if hlyw_leader %}
-                    <p class="card-text d-flex align-items-center hl-gap"><img src="{{ hlyw_leader.user.photo|avatar_url }}" class="rounded-circle" width="40" height="40" style="object-fit: cover;" alt=""> <span><strong>{{ hlyw_leader.user.username }}</strong><br><small class="text-muted">rekord: {{ hlyw_leader.won|money }} $</small></span></p>
+                    <p class="card-text d-flex align-items-center hl-gap"><img src="{{ hlyw_leader.photo|avatar_url }}" class="rounded-circle" width="40" height="40" style="object-fit: cover;" alt=""> <span><strong>{{ hlyw_leader.username }}</strong><br><small class="text-muted">rekord: {{ hlyw_leader.high_score|money }} $</small></span></p>
                     {% else %}
                     <p class="card-text">Teleturniej w stylu Milionerów - 12 pytań do miliona, wygrana zamienia się w kasę $.</p>
                     {% endif %}

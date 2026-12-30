@@ -4821,24 +4821,24 @@ def create_app():
     @app.route('/games', methods=['GET'])
     @login_required
     def games():
-        snake_leader = Snake.query.filter(Snake.created_at >= CURRENT_EDITION_START).order_by(Snake.points.desc()).first()
+        snake_leader = Snake.query.filter(Snake.created_at >= CURRENT_EDITION_START).order_by(Snake.points.desc(), Snake.id).first()
         user = User.query.filter_by(id=snake_leader.created_by).first() if snake_leader else None
-        tetris_leader = Tetris.query.filter(Tetris.created_at >= CURRENT_EDITION_START).order_by(Tetris.points.desc()).first()
+        tetris_leader = Tetris.query.filter(Tetris.created_at >= CURRENT_EDITION_START).order_by(Tetris.points.desc(), Tetris.id).first()
         user2 = User.query.filter_by(id=tetris_leader.created_by).first() if tetris_leader else None
-        dino_leader = Dino.query.filter(Dino.created_at >= CURRENT_EDITION_START).order_by(Dino.points.desc()).first()
+        dino_leader = Dino.query.filter(Dino.created_at >= CURRENT_EDITION_START).order_by(Dino.points.desc(), Dino.id).first()
         user3 = User.query.filter_by(id=dino_leader.created_by).first() if dino_leader else None
-        ice_tower_leader = IceTower.query.order_by(IceTower.points.desc()).first()
+        ice_tower_leader = IceTower.query.order_by(IceTower.points.desc(), IceTower.id).first()
         user4 = User.query.filter_by(id=ice_tower_leader.created_by).first() if ice_tower_leader else None
-        kk_leader = KolkoKrzyzyk.query.order_by(KolkoKrzyzyk.points.desc()).first()
+        kk_leader = KolkoKrzyzyk.query.order_by(KolkoKrzyzyk.points.desc(), KolkoKrzyzyk.id).first()
         user5 = User.query.filter_by(id=kk_leader.created_by).first() if kk_leader else None
-        formula_leader = Formula.query.order_by(Formula.points.desc()).first()
+        formula_leader = Formula.query.order_by(Formula.points.desc(), Formula.id).first()
         user6 = User.query.filter_by(id=formula_leader.created_by).first() if formula_leader else None
         # Pod Górkę ukryta - dostępna tylko z bezpośredniego adresu /gorka
         # gorka_leader = Gorka.query.order_by(Gorka.points.desc()).first()
         # user7 = User.query.filter_by(id=gorka_leader.created_by).first() if gorka_leader else None
         # Rekordziści poprzedniej edycji - wyniki zapisane do 8.10.2026 włącznie
         def previous_record(model):
-            leader = model.query.filter(model.created_at < PREVIOUS_EDITION_END).order_by(model.points.desc()).first()
+            leader = model.query.filter(model.created_at < PREVIOUS_EDITION_END).order_by(model.points.desc(), model.id).first()
             leader_user = User.query.filter_by(id=leader.created_by).first() if leader else None
             return (leader, leader_user) if leader_user else None
         games=[]
@@ -4848,10 +4848,10 @@ def create_app():
         games.append(['Ice Tower', 'static/images/ice_tower.svg', ice_tower_leader, user4, 'ice_tower', 'ranking_ice_tower'])
         games.append(['Kółko i krzyżyk', 'static/images/kolko_krzyzyk.svg', kk_leader, user5, 'kolko_krzyzyk', 'ranking_kolko_krzyzyk'])
         games.append(['Formuła', 'static/images/formula.svg', formula_leader, user6, 'formula', 'ranking_formula'])
-        skok_leader = Skok.query.order_by(Skok.points.desc()).first()
+        skok_leader = Skok.query.order_by(Skok.points.desc(), Skok.id).first()
         user8 = User.query.filter_by(id=skok_leader.created_by).first() if skok_leader else None
         games.append(['Turbo Skok', 'static/images/skok.svg', skok_leader, user8, 'skok', 'ranking_skok'])
-        skocznia_leader = Skocznia.query.order_by(Skocznia.points.desc()).first()
+        skocznia_leader = Skocznia.query.order_by(Skocznia.points.desc(), Skocznia.id).first()
         user9 = User.query.filter_by(id=skocznia_leader.created_by).first() if skocznia_leader else None
         games.append(['Skocznia', 'static/images/skocznia.svg', skocznia_leader, user9, 'skocznia', 'ranking_skocznia'])
         # games.append(['Pod Górkę', 'static/images/gorka.svg', gorka_leader, user7, 'gorka', 'ranking_gorka'])
@@ -4861,8 +4861,7 @@ def create_app():
             casino_leader = top if top and top.user else None
         hlyw_leader = None
         if site_settings()['hlyw_on'] or current_user.is_admin != "0":
-            hlyw_leader = HlywGame.query.filter(HlywGame.status == 'koniec', HlywGame.won > 0) \
-                .order_by(HlywGame.won.desc(), HlywGame.finished_at).first()
+            hlyw_leader = next((r for r in game_ranking(HlywGame, HlywGame.status == 'koniec')[0] if r.high_score), None)
         return render_template('games.html', games=games, casino_on=site_settings()['casino_on'], casino_leader=casino_leader,
                                hlyw_on=site_settings()['hlyw_on'] or current_user.is_admin != "0", hlyw_leader=hlyw_leader)
 
@@ -4913,8 +4912,10 @@ def create_app():
         return jsonify({'ok': True, 'best': best})
 
     def game_ranking(model, condition):
-        """Ranking graczy (próby, suma punktów, rekord) i liczba gier dla gier spełniających condition."""
-        ranking_data = db.session.query(
+        """Ranking graczy (próby, suma punktów, rekord) i liczba gier dla gier spełniających condition.
+        Jedyne miejsce ustalające kolejność - Hall of Fame, strony rankingów, profil i liderzy biorą ją stąd.
+        Remis: wyżej ten, kto pierwszy zrobił ten wynik; w Hlywionerach najpierw więcej milionów, potem mniej gier."""
+        ranking_data =db.session.query(
             User.id,
             User.username,
             User.photo,
@@ -4922,8 +4923,25 @@ def create_app():
             func.sum(model.points).label('total_points'),  # Suma zdobytych punktów
             func.max(model.points).label('high_score')  # Najwyższy wynik (rekord)
         ).outerjoin(model, model.created_by == User.id)             .filter(condition)             .group_by(User.id)             .having(func.max(model.points) != None)             .order_by(func.max(model.points).desc())             .all()
+        scores = [row.high_score for row in ranking_data]
+        tied = {score for score in scores if scores.count(score) > 1}
+        if tied:
+            first = {(str(uid), points): first_id for uid, points, first_id in
+                     db.session.query(model.created_by, model.points, func.min(model.id))
+                     .filter(condition, model.points.in_(tied)).group_by(model.created_by, model.points)}
+            millions = hlyw_millions() if model is HlywGame else None
+
+            def order(row):
+                extra = (-millions.get(row.id, 0), row.attempts) if millions is not None else ()
+                return (-row.high_score, *extra, first.get((str(row.id), row.high_score), 0))
+            ranking_data = sorted(ranking_data, key=order)
         rozegranych_gier = model.query.filter(condition).count()
         return ranking_data, rozegranych_gier
+
+    def hlyw_millions():
+        """{user_id: ile razy wygrał milion w Hlywionerach}"""
+        return dict(db.session.query(HlywGame.user_id, func.count()).filter(
+            HlywGame.status == 'koniec', HlywGame.won == HLYW_AMOUNTS[-1]).group_by(HlywGame.user_id).all())
 
     def render_edition_ranking(template, model):
         ranking_data, rozegranych_gier = game_ranking(model, model.created_at >= CURRENT_EDITION_START)
@@ -9939,15 +9957,15 @@ def create_app():
     @app.route('/ranking_hlywionerzy')
     @login_required
     def ranking_hlywionerzy():
-        rows = db.session.query(HlywGame.user_id, func.max(HlywGame.won), func.count(), func.sum(HlywGame.cash),
-                                func.sum(db.case((HlywGame.won == HLYW_AMOUNTS[-1], 1), else_=0))) \
-            .filter(HlywGame.status == 'koniec').group_by(HlywGame.user_id).all()
-        users = {u.id: u for u in User.query.filter(User.id.in_([r[0] for r in rows] or [0]))}
-        ranking = sorted(({'user': users[uid], 'best': best or 0, 'games': n, 'cash': cash or 0, 'millions': mil or 0}
-                          for uid, best, n, cash, mil in rows if uid in users), key=lambda r: (-r['best'], -r['millions'], r['games']))
+        # kolejność z game_ranking() - ta sama co w Hall of Fame
+        rows, games_played = game_ranking(HlywGame, HlywGame.status == 'koniec')
+        cash = dict(db.session.query(HlywGame.user_id, func.sum(HlywGame.cash))
+                    .filter(HlywGame.status == 'koniec').group_by(HlywGame.user_id).all())
+        millions = hlyw_millions()
+        ranking = [{'user': r, 'best': r.high_score, 'games': r.attempts, 'cash': cash.get(r.id) or 0,
+                    'millions': millions.get(r.id, 0)} for r in rows]
         recent = HlywGame.query.filter_by(status='koniec').order_by(HlywGame.finished_at.desc()).limit(15).all()
-        return render_template('ranking_hlywionerzy.html', ranking=ranking, recent=recent,
-                               games_played=HlywGame.query.filter_by(status='koniec').count())
+        return render_template('ranking_hlywionerzy.html', ranking=ranking, recent=recent, games_played=games_played)
 
     @app.route('/hlywionerzy/admin', methods=['GET', 'POST'])
     @login_required
