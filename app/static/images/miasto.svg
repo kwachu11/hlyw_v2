@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs><linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1446"/><stop offset=".62" stop-color="#a83a78"/><stop offset="1" stop-color="#ff9d5c"/></linearGradient></defs>
+  <rect width="400" height="300" fill="url(#n)"/><circle cx="292" cy="150" r="44" fill="#ffd27a"/>
+  <path d="M0 210V120h44v-30h38v40h30V60h46v60h26V84h40v50h30v-26h44v46h38v-62h42v36h22v88z" fill="#151231"/>
+  <g fill="#ffd27a"><path d="M54 104h8v8h-8zM54 124h8v8h-8zM122 76h8v8h-8zM140 76h8v8h-8zM122 100h8v8h-8zM140 124h8v8h-8zM196 98h8v8h-8zM196 122h8v8h-8zM270 122h8v8h-8zM340 104h8v8h-8zM356 124h8v8h-8zM12 140h8v8h-8z"/></g>
+  <rect y="206" width="400" height="94" fill="#17181d"/><g fill="#e9e9e4"><path d="M20 250h46v6H20zM116 250h46v6h-46zM306 250h46v6h-46z"/></g>
+  <g><path d="M150 238l24-30h62l30 28 34 6q8 2 8 12v14H128v-16q0-10 12-12z" fill="#ffcc00"/><path d="M182 214h22v20h-38zM210 214h22l22 20h-44z" fill="#1b2230"/><circle cx="164" cy="268" r="17" fill="#0b0b0d"/><circle cx="164" cy="268" r="8" fill="#aeb4bb"/><circle cx="272" cy="268" r="17" fill="#0b0b0d"/><circle cx="272" cy="268" r="8" fill="#aeb4bb"/></g>
+  <g fill="#ffcc00" stroke="#000" stroke-width="2"><path d="M34 22l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1zM72 22l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1zM110 22l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/></g>
+  <text x="200" y="196" text-anchor="middle" font-family="Arial Black, Impact, Arial, sans-serif" font-weight="900" font-size="50" fill="#fff" stroke="#000" stroke-width="9" paint-order="stroke" stroke-linejoin="round">HLYW CITY</text>
+  <g transform="rotate(-8 330 60)"><rect x="284" y="40" width="96" height="38" rx="6" fill="#ffcc00" stroke="#000" stroke-width="4"/><text x="332" y="69" text-anchor="middle" font-family="Arial Black, Impact, Arial, sans-serif" font-weight="900" font-size="28" fill="#111">BETA</text></g>
+</svg>

@@ -4,6 +4,8 @@ import { zbuduj, teren, przeszkody, notatki, punkt, NAWIERZCHNIE } from './trasa
 import { Auto, DT } from './fizyka.js';
 import { Swiat, Czastki, Slady } from './swiat.js';
 import { zrobAuto, sprzataj } from './auta3d.js';
+import { Fajerwerki, nowyRok } from './fajerwerki.js';
+import { Powtorka, klatkaFilmu } from './powtorka.js';
 
 const $ = (s, o = document) => o.querySelector(s);
 export const czas = ms => { const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60; return `${m}:${String(s).padStart(2, '0')}.${String(Math.floor(ms) % 1000).padStart(3, '0')}`; };
@@ -63,6 +65,7 @@ export class Gra {
             this.a3.add(l, l.target);
         }
         this.cz = new Czastki(this.sw.scena, this.jakosc ? 260 : 120); this.sl = new Slady(this.sw.scena);
+        this.faj = new Fajerwerki(this.sw.scena, this.jakosc, this.noc, g => { if (g) this.dz.huk(g); }); this.swieto = nowyRok();
         this.duchy = (o.duchy || []).map((d, i) => {
             const kol = DUCHY[i % DUCHY.length], g = zrobAuto(d.car || 'impreza', null, kol);
             const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d');
@@ -82,6 +85,7 @@ export class Gra {
         const MAPA = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'p', KeyD: 'p', ArrowUp: 'gaz', KeyW: 'gaz', ArrowDown: 'ham', KeyS: 'ham', Space: 'reczny' };
         dodaj(window, 'keydown', e => {
             if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+            if (this.pow) { if (e.code === 'Escape') { e.preventDefault(); this.pow.koniec(); } else if (e.code === 'Space' && !e.repeat) { e.preventDefault(); this.pow.przelacz(); } return; }
             if (MAPA[e.code]) { this.klaw[MAPA[e.code]] = 1; e.preventDefault(); if (e.target.blur) e.target.blur(); return; }
             if (e.repeat) return;
             if (e.code === 'KeyR') this.cofnij(); else if (e.code === 'Backspace' || e.code === 'KeyN') { e.preventDefault(); this.nowy(); }
@@ -91,20 +95,32 @@ export class Gra {
         dodaj(window, 'blur', () => { this.klaw = {}; });
         dodaj(window, 'resize', () => this.rozmiar());
         // schowana karta zatrzymuje grę, a czas na serwerze leci - taki przejazd i tak by przepadł
-        dodaj(document, 'visibilitychange', () => { if (document.hidden) { this.dz.gra(false); if (this.stan !== 'meta') this.przerwany = true; } else { this.ost = performance.now(); if (this.przerwany) { this.nowy(); this.pokaz('Przejazd przerwany', 'Zaczynasz od nowa', 2); } } });
+        dodaj(document, 'visibilitychange', () => { if (this.pow) { this.ost = performance.now(); if (document.hidden) this.dz.gra(false); this.pow.ukryta(document.hidden); return; } if (document.hidden) { this.dz.gra(false); if (this.stan !== 'meta') this.przerwany = true; } else { this.ost = performance.now(); if (this.przerwany) { this.nowy(); this.pokaz('Przejazd przerwany', 'Zaczynasz od nowa', 2); } } });
         for (const b of this.el.querySelectorAll('[data-dotyk]')) {
             const k = b.dataset.dotyk, wl = v => e => { e.preventDefault(); this.dotyk[k] = v; b.classList.toggle('on', !!v); if (v && b.setPointerCapture) try { b.setPointerCapture(e.pointerId); } catch (x) { /* nieistotne */ } };
             dodaj(b, 'pointerdown', wl(1)); dodaj(b, 'pointerup', wl(0)); dodaj(b, 'pointercancel', wl(0)); dodaj(b, 'contextmenu', e => e.preventDefault());
         }
         for (const b of this.el.querySelectorAll('[data-gra]')) dodaj(b, 'click', () => { b.blur(); ({ cofnij: () => this.cofnij(), nowy: () => this.nowy(), kamera: () => this.zmienKamere(), wyjdz: () => this.o.onWyjscie() })[b.dataset.gra](); });
     }
+    // powtórka z kamerami przy trasie; film = zapis skrótu do pliku
+    powtorka(film, onKoniec) {
+        if (this.stan !== 'meta' || this.pow || this.film.length < 30) return false;
+        try { this.pow = new Powtorka(this, film, onKoniec); } catch (e) { console.error(e); this.stan = 'meta'; return false; }
+        return true;
+    }
+    // w Sylwestra i Nowy Rok rakiety lecą przez cały przejazd
+    fajerwerki(dt, k) {
+        if (this.swieto && this.stan !== 'cofanie' && (this.fajT = (this.fajT || 0) + dt) > (this.noc ? 1.1 : 1.7)) { this.fajT = Math.random() * .5; this.faj.przed(k.x, k.y, k.z, k.th); }
+        this.faj.krok(dt, this.wys, this.kam);
+    }
     zmienKamere() { this.ust.kamera = (this.ust.kamera + 1) % 4; this.o.zapiszUst(); this.kamP = null; }
     rozmiar() {
-        const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return;
-        this.r.setPixelRatio(this.px); this.r.setSize(w, h, false); this.kam.aspect = w / h; this.wys = h * this.px;
+        const [w, h] = this.wymiar || [this.el.clientWidth, this.el.clientHeight], px = this.wymiar ? 1 : this.px; if (!w || !h) return;      // film ma stały rozmiar
+        this.r.setPixelRatio(px); this.r.setSize(w, h, false); this.kam.aspect = w / h; this.wys = h * px;
     }
 
     nowy() {
+        if (this.pow) this.pow.koniec(true); this.film = []; this.ciecie = false; this.faj.czysc();
         this.przerwany = false; this.auto.naStart(); this.ak = 0; this.stan = 'odliczanie'; this.odl = 3.2; this.ostCyfra = 4;
         this.cpI = 0; this.splity = []; this.nI = 0; this.nCzytana = 0; this.sciezka = []; this.slad = []; this.ostCof = -99; this.meta = null; this.zlaStrona = 0; this.cofniec = 0;
         this.kamP = null; this.cz.czysc(); this.sl.przerwa(); this.dz.gra(true); this.dz.cisza();
@@ -139,7 +155,7 @@ export class Gra {
     }
     koniecCofania() {
         const a = this.auto, t = a.t, lotny = this.cpI && t - this.ostCof > 6;      // drugi raz pod rząd = start z miejsca
-        a.ustaw(this.cof.cel + 1, lotny ? Math.min(26, (this.cpV || 0) * .7) : 0); a.t = t; this.ostCof = t; this.slad = []; this.stan = 'jazda';
+        a.ustaw(this.cof.cel + 1, lotny ? Math.min(26, (this.cpV || 0) * .7) : 0); a.t = t; this.ostCof = t; this.slad = []; this.stan = 'jazda'; this.ciecie = true;
         this.poprz = this.klatkaAuta(); this.kamP = null; this.sl.przerwa(); this.el.classList.remove('rj-cofa'); this.dz.gra(true);
         const s = a.r.s; this.nI = this.notatki.findIndex(n => n.s > s + 2); if (this.nI < 0) this.nI = this.notatki.length; this.nCzytana = this.nI;
     }
@@ -149,7 +165,7 @@ export class Gra {
         if (Math.floor(a.t * 1000 / KROK_DUCHA + 1e-6) >= this.sciezka.length) this.sciezka.push([Math.round(a.x * 10), Math.round(a.y * 10), Math.round(a.z * 10), Math.round(katDiff(a.th) * 100)]);
         if (this.stan === 'cofanie') { a.t += DT; this.cof.t += DT; if (this.cof.t >= this.cof.ile) this.koniecCofania(); return; }
         const sp = a.r.s; this.poprz = this.klatkaAuta(); a.krok(we); const s = a.r.s;
-        if ((this.nk = (this.nk || 0) + 1) % 4 === 0) { this.slad.push(this.klatkaAuta()); if (this.slad.length > 1200) this.slad.shift(); }
+        if ((this.nk = (this.nk || 0) + 1) % 4 === 0) { this.slad.push(this.klatkaAuta()); if (this.slad.length > 1200) this.slad.shift(); if (this.film.length < 27000 && (this.stan !== 'meta' || this.metaT < 2.2)) { this.film.push(klatkaFilmu(a, this.ciecie)); this.ciecie = false; } }
         if (this.stan === 'meta') return;
         const cp = this.T.bramki[this.cpI];
         if (cp !== undefined && s >= cp && sp < cp + 40) {
@@ -165,7 +181,7 @@ export class Gra {
             // dokładny moment przecięcia mety w środku kroku
             const cz = s > sp ? (this.T.meta - sp) / (s - sp) : 1, t = Math.round((a.t - DT * (1 - Math.min(1, Math.max(0, cz)))) * 1000);
             this.stan = 'meta'; this.meta = { time: t, splits: this.splity, ghost: this.sciezka, car: this.o.auto, cofniec: this.cofniec }; this.metaT = 0;
-            this.el.classList.add('rj-meta'); this.dz.cisza(); this.dz.ton(660, .5, 'triangle', .3, 1320); this.o.onMeta(this.meta); return;
+            this.el.classList.add('rj-meta'); this.dz.cisza(); this.dz.ton(660, .5, 'triangle', .3, 1320); this.faj.salwa(a.x, a.y, a.z, this.swieto ? 18 : 9, this.swieto ? 6 : 3); if (this.swieto) this.pokaz('Do siego roku!', 'Fajerwerki stawia hlyw.pl', 2.4); this.o.onMeta(this.meta); return;
         }
         if (a.pozaTrasa()) { this.pokaz('Poza trasą!', 'Cofamy do checkpointu', 1.4); this.cofnij(true); }
     }
@@ -235,7 +251,7 @@ export class Gra {
         let fov = mix(62, 80, Math.min(1, v / 62) ** 1.4) + a.turbo * .5; if (pion) fov = Math.min(98, fov + 16);
         K.fov = mix(K.fov, fov, Math.min(1, dt * 4)); K.updateProjectionMatrix();
         if (this.stan === 'meta') {
-            const q = this.metaT * .5 + k.th + 2.4; K.position.set(k.x + Math.sin(q) * 7, Math.max(k.y + 2.4, this.G.wys(k.x + Math.sin(q) * 7, k.z + Math.cos(q) * 7) + 1), k.z + Math.cos(q) * 7); K.lookAt(k.x, k.y + .8, k.z); return;
+            const q = this.metaT * .5 + k.th + 2.4; K.position.set(k.x + Math.sin(q) * 7, Math.max(k.y + 2.4, this.G.wys(k.x + Math.sin(q) * 7, k.z + Math.cos(q) * 7) + 1), k.z + Math.cos(q) * 7); K.lookAt(k.x, k.y + 1.9, k.z); return;
         }
         const sn = Math.sin(k.th), cs = Math.cos(k.th); this.a3.userData.nad.visible = tr !== 3; for (const w of this.a3.userData.kola) w.visible = tr !== 3;
         if (tr >= 2) {      // maska / zderzak
@@ -268,7 +284,8 @@ export class Gra {
         const dt = Math.min(.25, Math.max(0, (teraz - this.ost) / 1000)); this.ost = teraz; if (document.hidden) return;
         // auto-jakość: za mało klatek = niższa rozdzielczość
         this.fT = (this.fT || 0) + dt; this.fN = (this.fN || 0) + 1;
-        if (this.fT > 2) { const f = this.fN / this.fT; if (f < 38 && this.px > .75 && this.ust.jakosc === 'auto') { this.px = Math.max(.75, this.px * .8); this.rozmiar(); if (f < 25 && this.r.shadowMap.enabled) { this.r.shadowMap.enabled = false; this.sw.slonce.castShadow = false; } } this.fT = this.fN = 0; this.fps = f; }
+        if (this.fT > 2) { const f = this.fN / this.fT; if (f < 38 && this.px > .75 && this.ust.jakosc === 'auto' && !this.wymiar) { this.px = Math.max(.75, this.px * .8); this.rozmiar(); if (f < 25 && this.r.shadowMap.enabled) { this.r.shadowMap.enabled = false; this.sw.slonce.castShadow = false; } } this.fT = this.fN = 0; this.fps = f; }
+        if (this.pow) { this.pow.klatka(dt); return; }
         const we = this.sterowanie();
         if (this.stan === 'odliczanie') {
             this.odl -= dt; const c = Math.ceil(this.odl);
@@ -286,12 +303,12 @@ export class Gra {
         } else if (this.stan !== 'odliczanie') { const f = this.ak / DT, p = this.poprz; k = { x: mix(p.x, k.x, f), y: mix(p.y, k.y, f), z: mix(p.z, k.z, f), th: mix(p.th, k.th, f) }; }
         // zła strona
         if (this.stan === 'jazda' && a.przod > 4 && Math.cos(a.th - a.r.th) < -.4) { this.zlaStrona += dt; if (this.zlaStrona > 1) { this.pokaz('Zawracaj!', 'Jedziesz pod prąd', 1); if (!this.dz.zajety()) this.dz.mow(['zawroc'], true); this.zlaStrona = -2; } } else this.zlaStrona = Math.min(0, this.zlaStrona + dt);
-        this.ustawModel(this.a3, k, dt); this.ustawDuchy(); this.efekty(dt); this.cz.krok(dt, this.wys); this.kamera(k, dt); this.sw.odswiez(dt, k.x, k.y, k.z, this.kam);
+        this.ustawModel(this.a3, k, dt); this.ustawDuchy(); this.efekty(dt); this.cz.krok(dt, this.wys); this.kamera(k, dt); this.fajerwerki(dt, k); this.sw.odswiez(dt, k.x, k.y, k.z, this.kam);
         this.pilot(); this.hud(this.dz.jazda(a)); this.r.render(this.sw.scena, this.kam);
     }
 
     usun() {
-        cancelAnimationFrame(this.raf); for (const [ob, t, f, op] of this.zd) ob.removeEventListener(t, f, op);
+        if (this.pow) this.pow.koniec(true); cancelAnimationFrame(this.raf); for (const [ob, t, f, op] of this.zd) ob.removeEventListener(t, f, op);
         this.dz.gra(false); this.sw.usun(); sprzataj(this.a3); this.r.dispose();
         // nowe płótno na następny przejazd (stary kontekst WebGL zwalniamy od razu - telefony mają ich mało)
         this.r.forceContextLoss(); const c = this.r.domElement, n = c.cloneNode(false); c.replaceWith(n);

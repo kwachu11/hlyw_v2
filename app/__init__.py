@@ -438,7 +438,7 @@ MENU_ITEMS = {
     'albums': ('Galeria', 'albums', ('/album', '/add_album', '/add_image'), None),
     'news': ('Breaking News', 'news', ('/news', '/add_new'), None),
     'games': ('🎮 Gry', 'games', ('/games', '/ranking_', '/snake', '/tetris', '/dino', '/ice_tower', '/kolko_krzyzyk',
-                                 '/formula', '/gorka', '/skok', '/skocznia', '/rajd', '/hlywionerzy'), None),
+                                 '/formula', '/gorka', '/skok', '/skocznia', '/rajd', '/miasto', '/hlywionerzy'), None),
     'ai': ('🤖 Hlyw AI', 'ai_chat', ('/ai',), None),
     'camera': ('Kamera', 'camera', ('/camera',), None),
     'calendar': ('Kalendarz', 'calendar', ('/calendar', '/add_entry', '/event'), None),
@@ -461,7 +461,7 @@ USER_PERMISSIONS = [
     ('games', '🎮 Granie w gry', 'gry i zapis wyników (rankingi dalej widzi)',
      {'snake', 'tetris', 'dino', 'ice_tower', 'kolko_krzyzyk', 'formula', 'gorka', 'skok', 'skocznia', 'game_run_start',
       'save_score', 'save_score_tetris', 'save_score_dino', 'save_score_ice_tower', 'save_score_kolko_krzyzyk',
-      'save_score_formula', 'save_score_gorka', 'save_score_skok', 'save_score_skocznia', 'skok_ghosts', 'skok_profile_save', 'skok_races',
+      'save_score_formula', 'save_score_gorka', 'save_score_skok', 'save_score_skocznia', 'miasto', 'save_score_miasto', 'skok_ghosts', 'skok_profile_save', 'skok_races',
       'rajd', 'rajd_tracks', 'rajd_track', 'rajd_ghost', 'save_score_rajd', 'rajd_save_track', 'rajd_publish', 'rajd_delete',
       'skok_race_create', 'skok_race_join', 'skok_race_leave', 'skok_race_start', 'skok_race_sync',
       'hlywionerzy', 'hlyw_start', 'hlyw_answer', 'hlyw_lifeline', 'hlyw_quit', 'hlyw_report', 'hlyw_leave'}, set()),
@@ -819,8 +819,10 @@ GAME_SCORE_LIMITS = {          # gra: (zapas, punktów na sekundę)
     'gorka': (50, 25),         # wynik = dystans w metrach; maks. prędkość ~18 m/s
     'skok': (0, 0),            # Turbo Skok sprawdza czas przejazdu osobno (SKOK_TRACKS), punkty liczy serwer
     'rajd': (0, 0),            # Rajd: czas i ślad przejazdu sprawdza app/rajd.py (check_run), punkty liczy serwer
+    'miasto': (3000, 45),      # Hlyw City: kasa z misji; noc trwa 10 minut, dobra gra to ok. 15 $ na sekundę
     'skocznia': (60, 20),      # nota jak w skokach (60 za punkt K + odległość + styl), skok trwa kilka sekund
 }
+MIASTO_MAX_POINTS = 40000      # Hlyw City: więcej w jedną noc się nie da - wyższe wyniki odrzucamy
 SKOCZNIA_MAX_POINTS = 260      # więcej się nie da (HS z wiatrem + komplet not) - wyższe wyniki odrzucamy
 # Skocznie w grze Skocznia: klucz -> (nazwa, punkt K, HS). Geometria i fizyka w templates/skocznia.html (HILLS) -
 # K/HS muszą się zgadzać. Punkty za metr dobrane tak, żeby idealny skok na każdej dawał podobną notę (jeden ranking).
@@ -841,6 +843,7 @@ GAME_CASH_GOOD = {
     'skok': 1500,              # przejazd 1,5x szybciej niż czas wzorcowy (1000 pkt = wzorcowy)
     'gorka': 1000,
     'rajd': 1100,              # przejazd trochę szybszy niż czas wzorcowy (1000 pkt = wzorcowy)
+    'miasto': 6000,            # Hlyw City: 6-7 misji w jedną noc
     'skocznia': 130,           # skok za punkt K z dobrymi notami za styl
 }
 # ===== Hlywionerzy - teleturniej z pytaniami wymyślanymi przez Hlyw AI =====
@@ -1595,6 +1598,13 @@ def create_app():
         created_by = db.Column(db.String(500))
 
     class Gorka(db.Model):
+        id = db.Column(db.Integer, primary_key=True)
+        points = db.Column(db.Integer)
+        created_at = db.Column(db.DateTime, default=datetime.utcnow)
+        created_by = db.Column(db.String(500))
+
+    class Miasto(db.Model):
+        """Noc w grze Hlyw City: points = kasa zarobiona w mieście."""
         id = db.Column(db.Integer, primary_key=True)
         points = db.Column(db.Integer)
         created_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -2577,7 +2587,7 @@ def create_app():
         'participant': 'zapisy', 'fifa_participant': 'FIFA', 'report': 'zgłoszenia', 'comment': 'komentarze',
         'print_request': 'druk 3D', 'print_photo': 'zdjęcia wydruków', 'print_photo_like': 'lajki wydruków',
         'snake': 'Snake', 'tetris': 'Tetris', 'dino': 'Dino', 'ice_tower': 'Ice Tower', 'kolko_krzyzyk': 'Kółko i krzyżyk',
-        'formula': 'Formuła', 'gorka': 'Górka', 'skok': 'Turbo Skok', 'skocznia': 'Skocznia', 'rajd': 'Rajder',
+        'formula': 'Formuła', 'gorka': 'Górka', 'skok': 'Turbo Skok', 'skocznia': 'Skocznia', 'rajd': 'Rajder', 'miasto': 'Hlyw City',
         'rajd_track': 'trasy Rajdera', 'quiz_response': 'quiz', 'tm_time': 'Trackmania',
         'casino_bet': 'kasyno', 'roulette_bet': 'ruletka', 'tournament_match': 'mecze', 'upgrade': 'ulepszenia',
         'carousel_image': 'karuzela', 'site_setting': 'ustawienia', 'filament': 'filamenty'}
@@ -5048,6 +5058,9 @@ def create_app():
         rajd_leader = Rajd.query.filter(Rajd.points.isnot(None)).order_by(Rajd.points.desc(), Rajd.id).first()
         user10 = User.query.filter_by(id=rajd_leader.created_by).first() if rajd_leader else None
         games.insert(0, ['Rajder', 'static/images/rajd.svg', rajd_leader, user10, 'rajd', 'ranking_rajd'])
+        miasto_leader = Miasto.query.order_by(Miasto.points.desc(), Miasto.id).first()
+        user11 = User.query.filter_by(id=miasto_leader.created_by).first() if miasto_leader else None
+        games.insert(0, ['Hlyw City (beta)', 'static/images/miasto.svg', miasto_leader, user11, 'miasto', 'ranking_miasto'])
         # games.append(['Pod Górkę', 'static/images/gorka.svg', gorka_leader, user7, 'gorka', 'ranking_gorka'])
         casino_leader = None
         if site_settings()['casino_on']:
@@ -5179,6 +5192,7 @@ def create_app():
             ('Turbo Skok', Skok, 'skok', False),
             ('Skocznia', Skocznia, 'skocznia', False),
             ('Rajder', Rajd, 'rajd', False),
+            ('Hlyw City (beta)', Miasto, 'miasto', False),
             # ('Pod Górkę', Gorka, 'gorka', False),  # ukryta
         ]:
             current, previous = edition(model) if has_editions else (true(), None)
@@ -9547,6 +9561,42 @@ def create_app():
     def ranking_gorka():
         ranking_data, rozegranych_gier = game_ranking(Gorka, true())
         return render_template('ranking_gorka.html', ranking_data=ranking_data, rozegranych_gier=rozegranych_gier)
+
+    # ===================== Hlyw City (otwarte miasto 3D) =====================
+    # Gra: static/js/miasto/*.js (sim.js i misje.js działają też w Node). Z Rajdera bierze cząstki i fajerwerki.
+    @app.route('/miasto')
+    @login_required
+    def miasto():
+        paths = [f'js/{d}/' + os.path.basename(f) for d in ('miasto', 'rajd')
+                 for f in sorted(glob.glob(os.path.join(app.static_folder, 'js', d, '*.js')))]
+        mtime = lambda path: int(os.path.getmtime(os.path.join(app.static_folder, path)))
+        best = db.session.query(func.max(Miasto.points)).filter(Miasto.created_by == str(current_user.id)).scalar() or 0
+        return render_template('miasto.html', modules={p: url_for('static', filename=p, v=mtime(p)) for p in paths},
+                               css_v=mtime('css/miasto.css'), best=best)
+
+    @app.route('/miasto/save_score', methods=['POST'])
+    @login_required
+    def save_score_miasto():
+        data = request.get_json(silent=True) or {}
+        try:
+            score = max(0, int(data.get('score', 0)))
+        except (TypeError, ValueError):
+            return jsonify({'ok': False}), 400
+        if score > MIASTO_MAX_POINTS:
+            return jsonify({'ok': False, 'error': 'Ten wynik wygląda na niemożliwy - nie został zapisany.'}), 400
+        error = check_game_run('miasto', score, data)
+        if error:
+            return jsonify({'ok': False, 'error': error}), 400
+        db.session.add(Miasto(points=score, created_by=current_user.id))
+        db.session.commit()
+        best = db.session.query(func.max(Miasto.points)).filter(Miasto.created_by == str(current_user.id)).scalar() or 0
+        return jsonify({'ok': True, 'best': best})
+
+    @app.route('/ranking_miasto')
+    @login_required
+    def ranking_miasto():
+        ranking_data, rozegranych_gier = game_ranking(Miasto, true())
+        return render_template('ranking_miasto.html', ranking_data=ranking_data, rozegranych_gier=rozegranych_gier)
 
     # ===================== Skocznia (skoki narciarskie) =====================
     def skocznia_longest(user_id=None):

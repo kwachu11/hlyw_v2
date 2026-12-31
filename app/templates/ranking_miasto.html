@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between hl-gap mb-3">
+        <h2 class="mb-0">Ranking gry Hlyw City <span class="badge badge-warning">beta</span></h2>
+        <a href="{{ url_for('miasto') }}" class="btn btn-primary">Zagraj</a>
+    </div>
+    <p class="text-muted small">Wynik to kasa zarobiona w mieście przez jedną noc. Gra jest w wersji beta.</p>
+    {% include "_ranking_table.html" %}
+</div>
+{% endblock %}

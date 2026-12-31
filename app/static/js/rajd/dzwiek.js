@@ -67,6 +67,9 @@ export class Dzwiek {
         s.buffer = this.szumBuf; f.type = 'lowpass'; f.frequency.value = 300 + 700 * sila; g.gain.setValueAtTime(.9 * sila, t); g.gain.exponentialRampToValueAtTime(.001, t + .35);
         s.connect(f).connect(g).connect(this.efekty); s.start(t, Math.random()); s.stop(t + .4);
     }
+    // dźwięk gry także do nagrywanego filmu
+    doFilmu() { if (!this.ctx || !this.ctx.createMediaStreamDestination) return null; const d = this.ctx.createMediaStreamDestination(); for (const w of [this.auto, this.efekty, this.wyj]) w.connect(d); return d; }
+    koniecFilmu(d) { for (const w of [this.auto, this.efekty, this.wyj]) try { w.disconnect(d); } catch (e) { /* już odłączone */ } }
     umie(k) { return !!(this.P && this.P[k]); }      // nagrany głos może nie mieć wszystkich komentarzy
     dlugosc(slowa) { return this.P ? slowa.reduce((s, k) => s + (this.P[k] ? this.P[k][1] : 0), 0) : 0; }
     // slowa po kolei; pilne = przerywa to, co mówi

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/miasto.css', v=css_v) }}">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  {%- for path, url in modules.items() %}, {{ url_for('static', filename=path)|tojson }}: {{ url|tojson }}{% endfor %} } }
+</script>
+
+<div class="hc-gra hc-wMenu" id="hc-gra" data-zapis="{{ url_for('save_score_miasto') }}">
+  <canvas class="hc-3d"></canvas>
+  <div class="hc-bol"></div>
+
+  <div class="hc-hud">
+    <div class="hc-gora">
+      <div class="hc-zegar">19:00</div><div class="hc-kasa">0 $</div><div class="hc-gwiazdki"></div><div class="hc-petardy">🧨 5</div><div class="hc-zostalo"></div><div class="hc-plusy"></div>
+    </div>
+    <div class="hc-czas" hidden></div>
+    <div class="hc-dol"><div class="hc-radar"><canvas class="hc-mapa" width="240" height="240"></canvas></div><div class="hc-hp"></div><div class="hc-km"></div></div>
+    <div class="hc-areszt" hidden><span>Aresztowanie</span></div>
+    <div class="hc-cel" aria-live="polite"></div><div class="hc-napis"></div>
+    <div class="hc-radio"></div><div class="hc-auto"></div><div class="hc-dzielnica"></div><div class="hc-sms"></div>
+    <div class="hc-duzy"></div>
+    <div class="hc-galka"><i></i></div>
+    <div class="hc-pady">
+      <button type="button" class="hc-malyp" data-dotyk="pauza" aria-label="Pauza">⏸</button><button type="button" class="hc-malyp" data-dotyk="radio" aria-label="Zmień stację">📻</button>
+      <button type="button" data-dotyk="wsiadz" class="hc-b-auto" aria-label="Wsiądź albo wysiądź">🚗</button><button type="button" data-dotyk="petarda" class="hc-b-pet" aria-label="Rzuć petardę">🧨</button>
+      <button type="button" data-dotyk="cios" class="hc-b-cios" aria-label="Uderz">👊</button><button type="button" data-dotyk="skok" class="hc-b-skok">SKOK</button>
+      <button type="button" data-dotyk="reczny" class="hc-b-reczny">RĘCZNY</button><button type="button" data-dotyk="ham" class="hc-b-ham">HAM</button><button type="button" data-dotyk="gaz" class="hc-b-gaz">GAZ</button>
+    </div>
+  </div>
+
+  <div class="hc-dialog" hidden><div class="hc-d-litera"></div><div class="hc-d-srodek"><div><b class="hc-d-kto"></b> <span class="hc-d-misja"></span><span class="hc-d-ile"></span></div><p class="hc-d-tekst"></p></div><button type="button" class="btn btn-primary hc-d-dalej" data-hc="dalej">Dalej</button></div>
+
+  <div class="hc-menu" hidden>
+    <h1>Hlyw City <span class="hc-beta">beta</span></h1><p class="hc-pod">Rybnik. Jedna noc. Cała kasa twoja.</p><p class="hc-betaopis">To wersja beta: coś może nie działać, a trudność misji jeszcze się zmieni. Uwagi pisz na czacie.</p>
+    <button type="button" class="btn btn-primary" data-hc="noc">Nowa noc</button><button type="button" class="btn btn-outline-secondary" data-hc="swobodna">Swobodna jazda</button><button type="button" class="btn btn-outline-secondary" data-hc="opcje">Ustawienia i sterowanie</button>
+    <p class="hc-rek">Twój rekord: <b class="hc-rekord">{{ '{:,}'.format(best).replace(',', ' ') }} $</b></p><p><a href="{{ url_for('ranking_miasto') }}">🏆 Ranking</a> · <a href="{{ url_for('games') }}">Wróć do gier</a></p><p class="hc-osm">Mapa: © autorzy <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
+    <div class="hc-opcje" hidden>
+      <label>Grafika <select class="form-control form-control-sm" data-ust="jakosc"><option value="auto">Automatyczna</option><option value="0">Niska</option><option value="1">Średnia</option><option value="2">Wysoka</option></select></label>
+      <label>Dźwięk <input type="range" min="0" max="100" data-ust="dzwiek"></label><label>Radio w aucie <input type="range" min="0" max="100" data-ust="muzyka"></label><label>Czułość myszy <input type="range" min="5" max="100" data-ust="mysz"></label>
+      <div class="hc-klawisze"><span><kbd>W S A D</kbd> chodzenie i jazda</span><span>mysz: kamera (kliknij w obraz)</span><span><kbd>F</kbd> wsiądź, wysiądź</span><span><kbd>Shift</kbd> bieg</span><span><kbd>Spacja</kbd> skok, ręczny</span><span><kbd>E</kbd> lub lewy przycisk: cios</span><span><kbd>G</kbd> lub prawy przycisk: petarda</span><span><kbd>Q</kbd> stacja radiowa</span><span><kbd>H</kbd> klakson</span><span><kbd>Esc</kbd> pauza</span></div>
+    </div>
+  </div>
+  <div class="hc-pauza" hidden><h2>Pauza</h2><button type="button" class="btn btn-primary" data-hc="wroc">Graj dalej</button><button type="button" class="btn btn-outline-secondary" data-hc="zakoncz">Zakończ noc i zapisz wynik</button><button type="button" class="btn btn-outline-secondary" data-hc="menu">Menu bez zapisu</button></div>
+  <div class="hc-koniec" hidden></div>
+  <div class="hc-ladowanie"><b>Hlyw City <span class="hc-beta">beta</span></b><span class="hc-lad">Buduję miasto…</span></div>
+</div>
+
+<script type="module">
+  import("{{ url_for('static', filename='js/miasto/gra.js') }}").catch(function (e) { console.error(e); document.querySelector('.hc-ladowanie .hc-lad').textContent = 'Nie udało się wczytać gry. Odśwież stronę; gra potrzebuje w miarę nowej przeglądarki.'; });
+</script>
+{% endblock %}

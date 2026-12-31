@@ -5,6 +5,7 @@ import { Gra, czas, roznica } from './gra.js';
 import { zrobAuto, sprzataj } from './auta3d.js';
 import { Edytor, NOWA } from './edytor.js';
 import { Dzwiek } from './dzwiek.js';
+import { mozeNagrac } from './powtorka.js';
 
 const $ = (s, o = document) => o.querySelector(s), $$ = (s, o = document) => [...o.querySelectorAll(s)];
 const wrap = $('#rajd'), elGra = $('#rj-gra'), ADMIN = wrap.dataset.admin === '1';
@@ -82,7 +83,7 @@ async function graj(t, test = false) {
         duchy.sort((a, b) => a.time - b.time);
         await new Promise(r => setTimeout(r, 40));
         if (gra) gra.usun();
-        gra = new Gra({ el: elGra, dane: t.data, auto: ust.auto, kolor: ust.kolor[ust.auto], duchy, ust, dzwiek, zapiszUst, test, onStart: () => window.hlRun.start('rajd'), onMeta: w => meta(t, w, duchy, test), onWyjscie: () => wyjdz(test), onNowy: () => { $('.rj-wynik').hidden = true; } });
+        zapomnijFilm(); gra = new Gra({ el: elGra, dane: t.data, nazwa: t.name, gracz: wrap.dataset.gracz, auto: ust.auto, kolor: ust.kolor[ust.auto], duchy, ust, dzwiek, zapiszUst, test, onStart: () => window.hlRun.start('rajd'), onMeta: w => meta(t, w, duchy, test), onWyjscie: () => wyjdz(test), onNowy: () => { $('.rj-wynik').hidden = true; zapomnijFilm(); } });
         window.hlRajd = gra; wczyt.classList.add('off');
     } catch (e) { console.error(e); wyjdz(test); blad(/WebGL/i.test(e.message) ? 'Ta przeglądarka nie ma włączonego WebGL, a bez niego gra 3D nie ruszy.' : 'Nie udało się uruchomić gry: ' + e.message); }
 }
@@ -92,7 +93,7 @@ async function wyjdz(test) {
 }
 async function meta(t, w, duchy, test) {
     const el = $('.rj-wynik'), wiersze = w.splits.map((s, i) => { const d = duchy[0] && duchy[0].splits.length === w.splits.length ? s - duchy[0].splits[i] : null; return `<tr><td>Checkpoint ${i + 1}</td><td>${czas(s)}${d === null ? '' : ` (${roznica(d)})`}</td></tr>`; }).join('');
-    const rysuj = (nagl, tresc) => { el.innerHTML = `<h3>${nagl}</h3><div class="duzy">${czas(w.time)}</div>${tresc}${wiersze ? `<table>${wiersze}</table>` : ''}<button type="button" class="btn btn-primary" data-w="nowy">Jeszcze raz</button>${test ? '' : '<button type="button" class="btn btn-outline-secondary" data-w="wybor">Wybierz trasę</button>'}${test ? '<button type="button" class="btn btn-success" data-w="wybor">Wróć do edytora</button>' : ''}`; };
+    const rysuj = (nagl, tresc) => { el.innerHTML = `<h3>${nagl}</h3><div class="duzy">${czas(w.time)}</div>${tresc}${wiersze ? `<table>${wiersze}</table>` : ''}<div class="rj-film"><button type="button" class="btn btn-outline-warning" data-w="powtorka">🎬 Powtórka</button>${mozeNagrac() ? '<button type="button" class="btn btn-outline-warning" data-w="film">⏺ Zrób film</button>' : ''}</div><button type="button" class="btn btn-primary" data-w="nowy">Jeszcze raz</button>${test ? '' : '<button type="button" class="btn btn-outline-secondary" data-w="wybor">Wybierz trasę</button>'}${test ? '<button type="button" class="btn btn-success" data-w="wybor">Wróć do edytora</button>' : ''}`; };
     rysuj('Meta', '<p>Zapisuję czas…</p>'); const moja = gra; setTimeout(() => { if (gra === moja && gra.stan === 'meta') { el.hidden = false; } }, 900);
     let d = null, err = '';
     for (let i = 0; i < 2 && !d; i++) {
@@ -106,9 +107,24 @@ async function meta(t, w, duchy, test) {
     rysuj(rek ? 'Rekord trasy!' : d.new_best ? 'Najlepszy czas!' : 'Meta', `<p>${m} ${d.place}. miejsce z ${d.players}${d.points === null ? '' : ` · ${d.points} pkt`}</p>` + (d.previous ? `<p>${d.new_best ? 'Poprzednio' : 'Twój rekord'}: ${czas(d.previous)} (${roznica(w.time - d.previous)})</p>` : '') + (!rek && d.record ? `<p>Rekord trasy: ${czas(d.record.time)}, ${esc(d.record.user)}</p>` : ''));
     if (d.new_best) zmienione = true;
 }
-let zmienione = false;
+let zmienione = false, film = null;
+function zapomnijFilm() { if (film) URL.revokeObjectURL(film.url); film = null; }
+function pokazFilm() {
+    const el = $('.rj-wynik .rj-film'); if (!el || !film) return; const udost = navigator.canShare && navigator.canShare({ files: [film.plik] });
+    el.innerHTML = `<video src="${film.url}" controls playsinline></video><a class="btn btn-warning" href="${film.url}" download="${esc(film.plik.name)}">⬇ Zapisz film</a>${udost ? '<button type="button" class="btn btn-outline-warning" data-w="wyslij">📤 Udostępnij</button>' : ''}<button type="button" class="btn btn-outline-warning" data-w="powtorka">🎬 Powtórka</button>`;
+}
+function powtorka(nagraj) {
+    const g = gra, el = $('.rj-wynik'), wroc = () => { if (gra === g) el.hidden = false; };
+    const f = nagraj ? { onKoniec: (blob, roz) => { if (gra !== g || !blob) return; zapomnijFilm(); const plik = new File([blob], `rajder-${String(g.o.nazwa || 'trasa').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L').replace(/[^A-Za-z0-9]+/g, '-').toLowerCase()}.${roz}`, { type: blob.type }); film = { plik, url: URL.createObjectURL(blob) }; pokazFilm(); } } : null;
+    if (g.powtorka(f, wroc)) el.hidden = true;
+}
+$('.rj-pow').addEventListener('click', e => { const b = e.target.closest('[data-pow]'); if (!b || !gra || !gra.pow) return; b.blur(); if (b.dataset.pow === 'pauza') gra.pow.przelacz(); else gra.pow.koniec(); });
+$('.rj-pow input').addEventListener('input', e => { if (gra && gra.pow && !gra.pow.film) gra.pow.skocz(e.target.value / 1000); });
+for (const [z, v] of [['pointerdown', true], ['pointerup', false], ['pointercancel', false]]) $('.rj-pow input').addEventListener(z, () => { if (gra && gra.pow) gra.pow.ciagnie = v; });
 $('.rj-wynik').addEventListener('click', async e => {
     const b = e.target.closest('[data-w]'); if (!b || !gra) return; const test = gra.o.test;
+    if (b.dataset.w === 'powtorka' || b.dataset.w === 'film') return powtorka(b.dataset.w === 'film');
+    if (b.dataset.w === 'wyslij') { if (film) navigator.share({ files: [film.plik], title: 'Rajder' }).catch(() => {}); return; }
     if (b.dataset.w === 'wybor') return gra.o.onWyjscie();
     if (zmienione && !test) {      // nowy rekord = od razu można ścigać się z własnym świeżym duchem
         zmienione = false; const t = (await api('/rajd/trasa/' + wybrana.id).catch(() => null)); if (t) { const stareMoje = wybrana.times.find(x => x.me), nowe = t.track.times.find(x => x.me); if (stareMoje) duchyWyb.delete(stareMoje.run); if (nowe) duchyWyb.add(nowe.run); wybrana = t.track; const ids = new Set(wybrana.times.map(x => x.run)); duchyWyb = new Set([...duchyWyb].filter(i => ids.has(i))); return graj(wybrana); }
